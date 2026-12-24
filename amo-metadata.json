@@ -1,0 +1,17 @@
+{
+  "summary": {
+    "en-US": "Reader mode with themes, bundled typefaces and typography that follows the rules of each language: quotation marks, dashes, dialogue, spacing and indents.",
+    "es-ES": "Modo lectura con temas, fuentes incluidas y la ortotipografía propia de cada idioma: comillas, rayas, diálogos, espacios y sangrías."
+  },
+  "description": {
+    "en-US": "ReadBetter opens the article in the current tab in a clean reader and typesets it following the conventions of its language.\n\n- Nine themes, plus automatic and custom colours.\n- Six bundled typefaces, including Literata, Atkinson Hyperlegible Next and OpenDyslexic.\n- Quotation marks, dashes, ellipses and spacing adjusted to the language. Words and figures are never changed, and every correction can be turned off.\n- Adjustable size, line width, line height, paragraph spacing, indents and alignment.\n\nIt only reads a page when you press its button. It collects no data.",
+    "es-ES": "ReadBetter abre el artículo de la pestaña actual en un lector limpio y lo compone según las normas de su idioma.\n\n- Nueve temas, además del automático y uno con tus colores.\n- Seis fuentes incluidas, entre ellas Literata, Atkinson Hyperlegible Next y OpenDyslexic.\n- Comillas, rayas, puntos suspensivos y espacios ajustados al idioma. Nunca cambia palabras ni cifras, y cada corrección se puede desactivar.\n- Tamaño, ancho de línea, interlineado, espacio entre párrafos, sangría y alineación ajustables.\n\nSolo lee una página cuando pulsas su botón. No recoge datos."
+  },
+  "homepage": { "en-US": "https://github.com/imigueldiaz/ReadBetter" },
+  "support_url": { "en-US": "https://github.com/imigueldiaz/ReadBetter/issues" },
+  "categories": ["appearance", "language-support"],
+  "tags": ["dark mode"],
+  "version": {
+    "approval_notes": "No minified or bundled code. vendor/ holds unmodified copies of @mozilla/readability (Readability.js) and dompurify (dist/purify.es.mjs, renamed purify.js) from npm; the innerHTML warnings come from those two files. Extracted page HTML is always sanitized with DOMPurify before being inserted. To test: open any news article and press the toolbar button."
+  }
+}

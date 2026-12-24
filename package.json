@@ -1,6 +1,6 @@
 {
   "name": "readbetter",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "Modo lectura con temas, tipografías y ortotipografía según el idioma",
@@ -12,6 +12,7 @@
     "test": "node --test \"test/*.test.js\"",
     "test:e2e": "npm run build && node test/e2e.mjs",
     "lint:firefox": "npm run build && npx --yes web-ext@10 lint -s dist/firefox",
+    "sign:firefox": "node scripts/sign.mjs",
     "package": "npm run build && npx --yes web-ext@10 build -s dist/firefox -a dist/packages -n readbetter-firefox.zip -o && npx --yes web-ext@10 build -s dist/chrome -a dist/packages -n readbetter-chrome.zip -o"
   },
   "dependencies": {

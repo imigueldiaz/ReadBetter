@@ -34,13 +34,13 @@ npm run build
 
 **Firefox o LibreWolf, para probar:** abre `about:debugging#/runtime/this-firefox`, pulsa «Cargar complemento temporal» y elige `dist/firefox/manifest.json`. Desaparece al cerrar el navegador.
 
-**Firefox o LibreWolf, permanente:** hay que firmarla. Con [credenciales de addons.mozilla.org](https://addons.mozilla.org/developers/addon/api/key/) en `WEB_EXT_API_KEY` y `WEB_EXT_API_SECRET`:
+**Firefox o LibreWolf, permanente:** hay que firmarla. El comando te pide tus [credenciales de addons.mozilla.org](https://addons.mozilla.org/developers/addon/api/key/) y no las guarda (también las acepta en `WEB_EXT_API_KEY` y `WEB_EXT_API_SECRET`):
 
 ```sh
-npx web-ext@10 sign -s dist/firefox --channel unlisted
+npm run sign:firefox
 ```
 
-Genera un `.xpi` firmado que no se publica en la tienda.
+Genera en `web-ext-artifacts/` un `.xpi` firmado que no se publica en la tienda, y actualiza la ficha con `amo-metadata.json`. Antes de cada firma sube la versión con `npm version patch --no-git-tag-version`: Mozilla no acepta dos veces la misma.
 
 ## Uso
 

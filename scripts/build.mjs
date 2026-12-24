@@ -15,6 +15,7 @@ const FONTS = {
   '@fontsource/opendyslexic': ['400', '400-italic', '700', '700-italic'],
 };
 
+const HOMEPAGE = 'https://github.com/imigueldiaz/ReadBetter';
 const icons = Object.fromEntries([16, 32, 48, 128].map((s) => [s, `icons/${s}.png`]));
 const manifest = {
   manifest_version: 3,
@@ -22,6 +23,7 @@ const manifest = {
   version,
   description: '__MSG_description__',
   default_locale: 'en',
+  homepage_url: HOMEPAGE,
   icons,
   permissions: ['activeTab', 'scripting', 'storage'],
   action: { default_title: '__MSG_actionTitle__', default_icon: icons },
@@ -32,9 +34,10 @@ const manifest = {
 };
 const targets = {
   firefox: {
+    developer: { name: 'imigueldiaz', url: HOMEPAGE },
     background: { scripts: ['background/background.js'], type: 'module' },
     browser_specific_settings: {
-      gecko: { id: 'readbetter@personal.local', strict_min_version: '140.0', data_collection_permissions: { required: ['none'] } },
+      gecko: { id: 'readbetter@personal.local', strict_min_version: '142.0', data_collection_permissions: { required: ['none'] } },
     },
   },
   chrome: {
