@@ -1,0 +1,26 @@
+# Dependencias y resultados de compilación
+node_modules/
+dist/
+web-ext-artifacts/
+*.zip
+*.xpi
+*.crx
+
+# Claves y secretos (firma en AMO, clave de empaquetado de Chrome)
+.env
+.env.*
+*.pem
+
+# Configuración local
+.claude/settings.local.json
+CLAUDE.local.md
+.vscode/
+.idea/
+
+# Temporales y sistema
+*.log
+*.tmp
+*.tmp.*
+Thumbs.db
+desktop.ini
+.DS_Store

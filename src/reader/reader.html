@@ -1,0 +1,76 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>ReadBetter</title>
+  <link rel="stylesheet" href="../vendor/fonts/fonts.css">
+  <link rel="stylesheet" href="reader.css">
+  <script type="module" src="reader.js"></script>
+</head>
+<body>
+  <nav class="bar">
+    <button type="button" id="close" data-i18n="close"></button>
+    <button type="button" popovertarget="panel" data-i18n="settings"></button>
+  </nav>
+
+  <form id="panel" popover autocomplete="off">
+    <fieldset>
+      <legend data-i18n="appearance"></legend>
+      <div class="swatches" id="themes" role="radiogroup" data-i18n-label="theme"></div>
+      <div class="custom" id="custom" hidden>
+        <label><input type="color" name="customBg"><span data-i18n="background"></span></label>
+        <label><input type="color" name="customFg"><span data-i18n="text"></span></label>
+        <label><input type="color" name="customLink"><span data-i18n="links"></span></label>
+      </div>
+      <label class="row"><span data-i18n="font"></span><select name="font"></select></label>
+      <label class="row"><span data-i18n="size"></span><input type="range" name="size" min="14" max="34" step="1"></label>
+      <label class="row"><span data-i18n="width"></span><input type="range" name="width" min="40" max="100" step="2"></label>
+      <label class="row"><span data-i18n="leading"></span><input type="range" name="leading" min="1.2" max="2.2" step="0.05"></label>
+    </fieldset>
+
+    <fieldset>
+      <legend data-i18n="typography"></legend>
+      <label class="row"><span data-i18n="articleLang"></span><select id="articleLang"></select></label>
+      <p class="hint" id="langHint"></p>
+      <label class="row"><span data-i18n="paragraph"></span>
+        <select name="paragraph">
+          <option value="auto" data-i18n="byLanguage"></option>
+          <option value="indent" data-i18n="indent"></option>
+          <option value="spaced" data-i18n="spaced"></option>
+        </select></label>
+      <label class="row"><span data-i18n="align"></span>
+        <select name="align">
+          <option value="auto" data-i18n="byLanguage"></option>
+          <option value="start" data-i18n="alignStart"></option>
+          <option value="justify" data-i18n="alignJustify"></option>
+        </select></label>
+      <label class="row"><span data-i18n="quotes"></span>
+        <select name="quotes">
+          <option value="auto" data-i18n="byLanguage"></option>
+          <option value="keep" data-i18n="keep"></option>
+          <option value="angular">« “ ” »</option>
+          <option value="curly">“ ‘ ’ ”</option>
+          <option value="single">‘ “ ” ’</option>
+          <option value="low">„ ‚ ‘ “</option>
+        </select></label>
+      <label class="check"><input type="checkbox" name="dashes"><span data-i18n="dashes"></span></label>
+      <label class="check"><input type="checkbox" name="ellipsis"><span data-i18n="ellipsis"></span></label>
+      <label class="check"><input type="checkbox" name="spaces"><span data-i18n="spaces"></span></label>
+      <label class="check"><input type="checkbox" name="hyphens"><span data-i18n="hyphens"></span></label>
+      <label class="row"><span data-i18n="fallbackLang"></span><select name="fallbackLang"></select></label>
+    </fieldset>
+    <button type="button" id="reset" data-i18n="reset"></button>
+  </form>
+
+  <main id="article">
+    <header>
+      <a id="source"></a>
+      <h1 id="title"></h1>
+      <p id="byline"></p>
+    </header>
+    <div id="content"></div>
+  </main>
+</body>
+</html>

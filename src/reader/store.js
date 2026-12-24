@@ -1,0 +1,47 @@
+// Los artículos viven solo en memoria (storage.session); los ajustes, en storage.local.
+const api = globalThis.browser ?? globalThis.chrome;
+const PREFIX = 'article:';
+const MAX_ARTICLES = 8;
+
+export const DEFAULTS = Object.freeze({
+  theme: 'auto',
+  font: 'literata',
+  size: 20,
+  width: 66,
+  leading: 1.6,
+  align: 'auto',
+  paragraph: 'auto',
+  hyphens: true,
+  quotes: 'auto',
+  dashes: true,
+  ellipsis: true,
+  spaces: true,
+  fallbackLang: '',
+  customBg: '#fdf6e3',
+  customFg: '#2b2b2b',
+  customLink: '#1a5fb4',
+});
+
+export async function loadSettings() {
+  const { settings } = await api.storage.local.get('settings');
+  return { ...DEFAULTS, ...settings };
+}
+export const saveSettings = (settings) => api.storage.local.set({ settings });
+
+export async function saveArticle(article) {
+  const all = await api.storage.session.get(null);
+  const old = Object.keys(all)
+    .filter((k) => k.startsWith(PREFIX))
+    .sort((a, b) => all[b].savedAt - all[a].savedAt)
+    .slice(MAX_ARTICLES - 1);
+  if (old.length) await api.storage.session.remove(old);
+  const id = crypto.randomUUID();
+  await api.storage.session.set({ [PREFIX + id]: { ...article, savedAt: Date.now() } });
+  return id;
+}
+
+export async function loadArticle(id) {
+  const key = PREFIX + id;
+  return (await api.storage.session.get(key))[key] ?? null;
+}
+export const updateArticle = (id, article) => api.storage.session.set({ [PREFIX + id]: article });

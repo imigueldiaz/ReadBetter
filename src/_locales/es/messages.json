@@ -1,0 +1,189 @@
+{
+  "uiLang": {
+    "message": "es"
+  },
+  "description": {
+    "message": "Modo lectura con temas, tipografías y ortotipografía propia de cada idioma."
+  },
+  "actionTitle": {
+    "message": "Leer con ReadBetter"
+  },
+  "noArticle": {
+    "message": "ReadBetter no ha encontrado un artículo en esta página"
+  },
+  "expired": {
+    "message": "El artículo ya no está en memoria. Vuelve a la página original para abrirlo de nuevo."
+  },
+  "close": {
+    "message": "Volver a la página"
+  },
+  "settings": {
+    "message": "Ajustes"
+  },
+  "appearance": {
+    "message": "Aspecto"
+  },
+  "theme": {
+    "message": "Tema"
+  },
+  "background": {
+    "message": "Fondo"
+  },
+  "text": {
+    "message": "Texto"
+  },
+  "links": {
+    "message": "Enlaces"
+  },
+  "font": {
+    "message": "Letra"
+  },
+  "size": {
+    "message": "Tamaño"
+  },
+  "width": {
+    "message": "Ancho de línea"
+  },
+  "leading": {
+    "message": "Interlineado"
+  },
+  "typography": {
+    "message": "Tipografía"
+  },
+  "articleLang": {
+    "message": "Idioma del texto"
+  },
+  "detected": {
+    "message": "Detectado"
+  },
+  "lang_override": {
+    "message": "Elegido a mano: $LANG$",
+    "placeholders": {
+      "lang": {
+        "content": "$1"
+      }
+    }
+  },
+  "lang_page": {
+    "message": "Indicado por la página: $LANG$",
+    "placeholders": {
+      "lang": {
+        "content": "$1"
+      }
+    }
+  },
+  "lang_fallback": {
+    "message": "La página no lo indica; se usa tu idioma de reserva: $LANG$",
+    "placeholders": {
+      "lang": {
+        "content": "$1"
+      }
+    }
+  },
+  "lang_browser": {
+    "message": "La página no lo indica; se usa el del navegador: $LANG$",
+    "placeholders": {
+      "lang": {
+        "content": "$1"
+      }
+    }
+  },
+  "lang_default": {
+    "message": "Idioma desconocido; se usa: $LANG$",
+    "placeholders": {
+      "lang": {
+        "content": "$1"
+      }
+    }
+  },
+  "paragraph": {
+    "message": "Párrafos"
+  },
+  "byLanguage": {
+    "message": "Según el idioma"
+  },
+  "indent": {
+    "message": "Primera línea sangrada"
+  },
+  "spaced": {
+    "message": "Separados por espacio"
+  },
+  "align": {
+    "message": "Alineación"
+  },
+  "alignStart": {
+    "message": "Al margen"
+  },
+  "alignJustify": {
+    "message": "Justificada"
+  },
+  "quotes": {
+    "message": "Comillas"
+  },
+  "keep": {
+    "message": "Sin cambios"
+  },
+  "dashes": {
+    "message": "Corregir rayas y diálogos"
+  },
+  "ellipsis": {
+    "message": "Unir los puntos suspensivos"
+  },
+  "spaces": {
+    "message": "Ajustar espacios y evitar cortes de línea"
+  },
+  "hyphens": {
+    "message": "Partir palabras a final de línea"
+  },
+  "fallbackLang": {
+    "message": "Si falta el idioma"
+  },
+  "browserLang": {
+    "message": "El del navegador"
+  },
+  "reset": {
+    "message": "Restablecer ajustes"
+  },
+  "embed": {
+    "message": "Contenido incrustado"
+  },
+  "theme_auto": {
+    "message": "Automático"
+  },
+  "theme_paper": {
+    "message": "Papel"
+  },
+  "theme_sepia": {
+    "message": "Sepia"
+  },
+  "theme_mist": {
+    "message": "Niebla"
+  },
+  "theme_sage": {
+    "message": "Salvia"
+  },
+  "theme_solarized": {
+    "message": "Solarized"
+  },
+  "theme_slate": {
+    "message": "Pizarra"
+  },
+  "theme_nord": {
+    "message": "Nord"
+  },
+  "theme_ember": {
+    "message": "Ascua"
+  },
+  "theme_night": {
+    "message": "Noche"
+  },
+  "theme_custom": {
+    "message": "A medida"
+  },
+  "font_systemSerif": {
+    "message": "Con remates del sistema"
+  },
+  "font_systemSans": {
+    "message": "De palo seco del sistema"
+  }
+}

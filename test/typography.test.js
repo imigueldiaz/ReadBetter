@@ -1,0 +1,103 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { parseHTML } from 'linkedom';
+import { typeset } from '../src/typography/typeset.js';
+import { resolveLang, normalizeLang } from '../src/typography/language.js';
+import { profileFor } from '../src/typography/profiles.js';
+
+const run = (html, lang, options) => {
+  const { document } = parseHTML(`<html><body><main>${html}</main></body></html>`);
+  const main = document.querySelector('main');
+  typeset(main, lang, options);
+  return main.innerHTML.replaceAll('&nbsp;', '\u00A0').replaceAll('&#160;', '\u00A0');
+};
+const cases = (lang, table) => {
+  for (const [input, expected] of table) {
+    test(`${lang}: ${input}`, () => {
+      const once = run(`<p>${input}</p>`, lang);
+      assert.equal(once, `<p>${expected}</p>`);
+      assert.equal(run(once, lang), once, 'debe ser idempotente');
+    });
+  }
+};
+
+cases('es', [
+  ['Dijo "hola" y se fue', 'Dijo «hola» y se fue'],
+  ['Dijo “hola ‘amigo’ mío” ayer', 'Dijo «hola “amigo” mío» ayer'],
+  ['Leyó "el <em>"Quijote"</em> entero".', 'Leyó «el <em>“Quijote”</em> entero».'],
+  ['Una "<a>cita</a>" con enlace', 'Una «<a>cita</a>» con enlace'],
+  ['"¿Vienes?", preguntó', '«¿Vienes?», preguntó'],
+  ['« hola » dijo', '«hola» dijo'],
+  ['Una "cita que sigue en otro párrafo', 'Una "cita que sigue en otro párrafo'],
+  ['Pantalla de 27" nueva', 'Pantalla de 27" nueva'],
+  ["O'Donnell y D’Ors", 'O’Donnell y D’Ors'],
+  ["significa 'casa' en vasco", 'significa ‘casa’ en vasco'],
+  ['- Hola - dijo Juan -. Vamos.', '—Hola —dijo Juan—. Vamos.'],
+  ['-Hola -dijo Juan.', '—Hola -dijo Juan.'],
+  ['— Hola — dijo Juan.', '—Hola —dijo Juan.'],
+  ['- Uno<br>- Dos', '—Uno<br>—Dos'],
+  ['El perro - viejo y cansado - dormía', 'El perro —viejo y cansado— dormía'],
+  ['El perro — viejo y cansado —, dormía', 'El perro —viejo y cansado—, dormía'],
+  ['El perro—viejo y cansado—dormía', 'El perro —viejo y cansado— dormía'],
+  ['El perro —viejo y cansado— dormía', 'El perro —viejo y cansado— dormía'],
+  ['Madrid - Barcelona - Valencia', 'Madrid - Barcelona - Valencia'],
+  ['Restar 5 - 3 es fácil', 'Restar 5 - 3 es fácil'],
+  ['teórico-práctico y ex-ministro', 'teórico-práctico y ex-ministro'],
+  ['usa npm --save siempre', 'usa npm --save siempre'],
+  ['La guerra (1936-1939)', 'La guerra (1936-1939)'],
+  ['Bueno... no sé', 'Bueno… no sé'],
+  ['Subió un 50 % ayer', 'Subió un 50\u00A0% ayer'],
+  ['El Sr. Pérez vino', 'El Sr.\u00A0Pérez vino'],
+  ['¿ Qué tal ?', '¿Qué tal?'],
+  ['Escribe <code>"a" - "b"</code> y "ya"', 'Escribe <code>"a" - "b"</code> y «ya»'],
+  ['Dijo <span lang="en">"hello"</span> "así"', 'Dijo <span lang="en">"hello"</span> «así»'],
+]);
+cases('en-US', [
+  ['He said "it\'s fine" twice', 'He said “it’s fine” twice'],
+  ['"She said \'no\' to me"', '“She said ‘no’ to me”'],
+  ['‘He said “no” to me’', '‘He said “no” to me’'],
+  ["the '90s and rock 'n' roll", 'the ’90s and rock ’n’ roll'],
+  ['The dog - old and tired - slept', 'The dog—old and tired—slept'],
+  ['World War (1939-1945), call 555-1234', 'World War (1939–1945), call 555-1234'],
+]);
+cases('en-GB', [
+  ['He said "she said \'no\' again"', 'He said ‘she said “no” again’'],
+  ['The dog — old — slept', 'The dog\u00A0– old\u00A0– slept'],
+]);
+cases('fr', [
+  ['Il dit "bonjour" !', 'Il dit «\u202Fbonjour\u202F»\u202F!'],
+  ["Quoi? L'\"ami\" vient: oui", 'Quoi\u202F? L’«\u202Fami\u202F» vient\u00A0: oui'],
+  ['Voir https://a.fr/?q=1 à 12:30', 'Voir https://a.fr/?q=1 à 12:30'],
+]);
+cases('de', [['Er sagte "ja" - sofort', 'Er sagte „ja“\u00A0– sofort'], ['Er sagte »ja« dann', 'Er sagte „ja“ dann']]);
+cases('de-CH', [['Er sagte "ja"', 'Er sagte «ja»']]);
+cases('pt-BR', [['- Olá, disse "ela"', '—\u00A0Olá, disse “ela”']]);
+cases('ru', [['Он сказал "да"', 'Он сказал «да»'], ['Москва - столица', 'Москва\u00A0— столица']]);
+cases('cs', [['Byl v domě', 'Byl v\u00A0domě']]);
+cases('sv', [['Han sa "hej"', 'Han sa ”hej”']]);
+cases('ja', [['彼は"はい"と...', '彼は"はい"と...']]);
+cases('sw', [['Alisema "ndiyo" - leo...', 'Alisema "ndiyo" - leo...']]);
+
+test('las opciones desactivan o cambian cada corrección', () => {
+  assert.equal(run('<p>"a"... b</p>', 'es', { quotes: 'keep' }), '<p>"a"… b</p>');
+  assert.equal(run('<p>"a"... b</p>', 'es', { quotes: 'curly', ellipsis: false }), '<p>“a”... b</p>');
+});
+test('ni títulos ni listas se convierten en diálogo', () => {
+  assert.equal(run('<h2>- Hola</h2><ul><li>- Uno</li></ul><blockquote><p>— Cervantes</p></blockquote>', 'es'),
+    '<h2>- Hola</h2><ul><li>- Uno</li></ul><blockquote><p>— Cervantes</p></blockquote>');
+});
+test('un bloque con lang propio usa su norma', () => {
+  assert.equal(run('<p>"a"</p><p lang="de">"b"</p>', 'es'), '<p>«a»</p><p lang="de">„b“</p>');
+});
+test('prioridad de idioma', () => {
+  assert.deepEqual(resolveLang({ page: ['es_ES'], browser: 'en' }), { lang: 'es-ES', source: 'page' });
+  assert.deepEqual(resolveLang({ page: ['', 'x-default'], browser: 'fr' }), { lang: 'fr', source: 'browser' });
+  assert.deepEqual(resolveLang({ page: [null], fallback: 'es', browser: 'en-US' }), { lang: 'es', source: 'fallback' });
+  assert.equal(resolveLang({ override: 'de', page: ['es'] }).lang, 'de');
+  assert.equal(normalizeLang('no es un idioma'), null);
+});
+test('las variantes regionales heredan', () => {
+  assert.equal(profileFor('es-MX'), profileFor('es'));
+  assert.equal(profileFor('en-AU'), profileFor('en-GB'));
+  assert.equal(profileFor('zh-Hant-TW').layout.indent, '2em');
+});

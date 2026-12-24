@@ -1,0 +1,51 @@
+# ReadBetter
+
+Extensión personal (Manifest V3) para Firefox/LibreWolf y Chrome: modo lectura con temas, fuentes y ortotipografía según el idioma. JavaScript sin transpilar ni empaquetador. Comentarios, documentación y textos de prueba en español; identificadores en inglés.
+
+## Comandos
+
+- `npm test`: pruebas unitarias (menos de un segundo). Ejecútalas tras cualquier cambio.
+- `npm run build`: genera `dist/firefox` y `dist/chrome`. No edites `dist/`.
+- `npm run test:e2e`: compila y prueba en Chrome y LibreWolf/Firefox reales. Ejecútala si tocas `background`, `extract`, `reader` o el manifiesto. `node test/e2e.mjs chrome|gecko` prueba uno solo; `SHOTS=carpeta` guarda capturas.
+- `npm run lint:firefox`: validador de Mozilla. Se aceptan los avisos de `vendor/` (innerHTML) y el de Android.
+- `npm run package`: zips en `dist/packages`.
+
+## Recorrido
+
+1. `src/background/background.js`: al pulsar el botón inyecta Readability y `src/extract/extract.js` en la pestaña.
+2. El artículo se guarda en `storage.session` (`src/reader/store.js`) y la pestaña navega a `reader/reader.html?id=…&src=…`.
+3. `src/reader/content.js` sanea el HTML, `src/typography/typeset.js` corrige el texto y `reader.js` aplica el estilo.
+
+El manifiesto y la copia de dependencias a `vendor/` están en `scripts/build.mjs`.
+
+## Motor tipográfico (`src/typography/`)
+
+- `profiles.js`: solo datos, una norma por idioma. Un idioma nuevo se añade aquí y en `LANGUAGES`.
+- `passes.js`: funciones puras `(texto, perfil) → ediciones`. No conocen el DOM.
+- `typeset.js`: une los nodos de un bloque en un texto y reparte las ediciones entre ellos.
+- `language.js`: prioridad manual → página → idioma de reserva → navegador.
+
+Reglas que no se deben romper:
+
+- Se cambian signos y espacios, nunca palabras ni cifras.
+- Ante la duda, no tocar: comillas descabaladas o incisos sin pareja se dejan como están.
+- Toda corrección es idempotente (las pruebas lo comprueban).
+- No se toca `code`, `pre`, `kbd`, `math`… ni los fragmentos en línea con otro `lang`.
+- Un idioma sin perfil no altera el texto.
+- Cada regla nueva lleva un caso positivo y otro que no deba cambiar en `test/typography.test.js`.
+
+## Seguridad y privacidad
+
+- El HTML de la página no es fiable: solo entra en el DOM a través de `safeFragment`. No uses `innerHTML`.
+- Permisos mínimos: `activeTab`, `scripting`, `storage`. No añadas `host_permissions` sin consultarlo.
+- Sin peticiones propias, telemetría ni recursos remotos, salvo las imágenes y vídeos del artículo.
+- Los artículos solo se guardan en memoria.
+
+## Trampas conocidas
+
+- Las extensiones no pueden modificar el modo lectura nativo (`about:reader`); por eso hay un lector propio.
+- Firefox usa `background.scripts` y Chrome `service_worker`. Chrome necesita `incognito: split`.
+- La protección antihuella de LibreWolf limita las fuentes del sistema: por eso van incluidas en la extensión.
+- La CSP de la extensión prohíbe `eval`: en las pruebas usa `waitForSelector`, no `waitForFunction`.
+- En Gecko la prueba no cubre el clic en el botón (WebDriver BiDi no lo admite).
+- Los textos de la interfaz están en `src/_locales/{es,en}`, con las mismas claves en ambos.

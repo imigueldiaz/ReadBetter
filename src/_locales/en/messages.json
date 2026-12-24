@@ -1,0 +1,189 @@
+{
+  "uiLang": {
+    "message": "en"
+  },
+  "description": {
+    "message": "Reader mode with themes, typefaces and language-aware typography."
+  },
+  "actionTitle": {
+    "message": "Read with ReadBetter"
+  },
+  "noArticle": {
+    "message": "ReadBetter found no article on this page"
+  },
+  "expired": {
+    "message": "This article is no longer in memory. Go back to the original page to open it again."
+  },
+  "close": {
+    "message": "Back to page"
+  },
+  "settings": {
+    "message": "Settings"
+  },
+  "appearance": {
+    "message": "Appearance"
+  },
+  "theme": {
+    "message": "Theme"
+  },
+  "background": {
+    "message": "Background"
+  },
+  "text": {
+    "message": "Text"
+  },
+  "links": {
+    "message": "Links"
+  },
+  "font": {
+    "message": "Typeface"
+  },
+  "size": {
+    "message": "Size"
+  },
+  "width": {
+    "message": "Line width"
+  },
+  "leading": {
+    "message": "Line height"
+  },
+  "typography": {
+    "message": "Typography"
+  },
+  "articleLang": {
+    "message": "Text language"
+  },
+  "detected": {
+    "message": "Detected"
+  },
+  "lang_override": {
+    "message": "Set by hand: $LANG$",
+    "placeholders": {
+      "lang": {
+        "content": "$1"
+      }
+    }
+  },
+  "lang_page": {
+    "message": "Declared by the page: $LANG$",
+    "placeholders": {
+      "lang": {
+        "content": "$1"
+      }
+    }
+  },
+  "lang_fallback": {
+    "message": "Not declared by the page; using your fallback: $LANG$",
+    "placeholders": {
+      "lang": {
+        "content": "$1"
+      }
+    }
+  },
+  "lang_browser": {
+    "message": "Not declared by the page; using the browser language: $LANG$",
+    "placeholders": {
+      "lang": {
+        "content": "$1"
+      }
+    }
+  },
+  "lang_default": {
+    "message": "Unknown language; using: $LANG$",
+    "placeholders": {
+      "lang": {
+        "content": "$1"
+      }
+    }
+  },
+  "paragraph": {
+    "message": "Paragraphs"
+  },
+  "byLanguage": {
+    "message": "By language"
+  },
+  "indent": {
+    "message": "First-line indent"
+  },
+  "spaced": {
+    "message": "Spaced apart"
+  },
+  "align": {
+    "message": "Alignment"
+  },
+  "alignStart": {
+    "message": "Ragged edge"
+  },
+  "alignJustify": {
+    "message": "Justified"
+  },
+  "quotes": {
+    "message": "Quotation marks"
+  },
+  "keep": {
+    "message": "Unchanged"
+  },
+  "dashes": {
+    "message": "Fix dashes and dialogue"
+  },
+  "ellipsis": {
+    "message": "Use a single ellipsis character"
+  },
+  "spaces": {
+    "message": "Fix spacing and prevent bad line breaks"
+  },
+  "hyphens": {
+    "message": "Hyphenate words"
+  },
+  "fallbackLang": {
+    "message": "If undeclared, use"
+  },
+  "browserLang": {
+    "message": "Browser language"
+  },
+  "reset": {
+    "message": "Reset settings"
+  },
+  "embed": {
+    "message": "Embedded content"
+  },
+  "theme_auto": {
+    "message": "Automatic"
+  },
+  "theme_paper": {
+    "message": "Paper"
+  },
+  "theme_sepia": {
+    "message": "Sepia"
+  },
+  "theme_mist": {
+    "message": "Mist"
+  },
+  "theme_sage": {
+    "message": "Sage"
+  },
+  "theme_solarized": {
+    "message": "Solarized"
+  },
+  "theme_slate": {
+    "message": "Slate"
+  },
+  "theme_nord": {
+    "message": "Nord"
+  },
+  "theme_ember": {
+    "message": "Ember"
+  },
+  "theme_night": {
+    "message": "Night"
+  },
+  "theme_custom": {
+    "message": "Custom"
+  },
+  "font_systemSerif": {
+    "message": "System serif"
+  },
+  "font_systemSans": {
+    "message": "System sans-serif"
+  }
+}

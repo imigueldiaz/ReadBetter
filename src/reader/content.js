@@ -1,0 +1,39 @@
+// Convierte el HTML (no fiable) extraído de la página en un fragmento seguro.
+import DOMPurify from '../vendor/purify.js';
+
+const ID_PREFIX = 'user-content-'; // el que añade SANITIZE_NAMED_PROPS
+
+export function safeFragment(html, { embedLabel }) {
+  const doc = new DOMParser().parseFromString(html, 'text/html'); // inerte: no ejecuta ni descarga nada
+
+  for (const frame of doc.querySelectorAll('iframe, embed, object')) {
+    const src = frame.getAttribute('src') ?? frame.getAttribute('data') ?? '';
+    if (!/^https?:/i.test(src)) { frame.remove(); continue; }
+    const link = doc.createElement('a');
+    link.href = src;
+    link.textContent = `${embedLabel} (${new URL(src).hostname})`;
+    const p = doc.createElement('p');
+    p.append(link);
+    frame.replaceWith(p);
+  }
+
+  const fragment = DOMPurify.sanitize(doc.body, {
+    USE_PROFILES: { html: true, mathMl: true },
+    FORBID_TAGS: ['style', 'form', 'input', 'button', 'select', 'textarea', 'dialog'],
+    FORBID_ATTR: ['style', 'class', 'align', 'bgcolor', 'color', 'face', 'width', 'height', 'popover', 'autoplay'],
+    ALLOW_DATA_ATTR: false,
+    SANITIZE_NAMED_PROPS: true,
+    RETURN_DOM_FRAGMENT: true,
+  });
+
+  for (const a of fragment.querySelectorAll('a[href]')) {
+    const href = a.getAttribute('href');
+    if (href.startsWith('#')) a.setAttribute('href', `#${ID_PREFIX}${href.slice(1)}`);
+    else a.rel = 'noreferrer';
+  }
+  for (const img of fragment.querySelectorAll('img')) {
+    img.loading = 'lazy';
+    img.referrerPolicy = 'no-referrer';
+  }
+  return fragment;
+}

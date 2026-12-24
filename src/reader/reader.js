@@ -1,0 +1,170 @@
+import { DEFAULTS, loadSettings, saveSettings, loadArticle, updateArticle } from './store.js';
+import { THEMES, FONTS, themeColors } from './themes.js';
+import { safeFragment } from './content.js';
+import { typeset } from '../typography/typeset.js';
+import { resolveLang } from '../typography/language.js';
+import { profileFor, LANGUAGES } from '../typography/profiles.js';
+
+const api = globalThis.browser ?? globalThis.chrome;
+const t = (key, ...args) => api.i18n.getMessage(key, args) || key;
+const $ = (id) => document.getElementById(id);
+const root = document.documentElement;
+const panel = $('panel');
+const darkQuery = matchMedia('(prefers-color-scheme: dark)');
+
+const params = new URLSearchParams(location.search);
+const articleId = params.get('id');
+const sourceUrl = /^https?:/i.test(params.get('src') ?? '') ? params.get('src') : null;
+
+let settings;
+let article;
+
+const uiLang = api.i18n.getUILanguage();
+const languageNames = new Intl.DisplayNames([uiLang], { type: 'language' });
+
+// ── Presentación ────────────────────────────────────────────────────────
+
+function currentLang() {
+  return resolveLang({
+    override: article.langOverride,
+    page: article.langs,
+    fallback: settings.fallbackLang,
+    browser: uiLang,
+  });
+}
+
+function applyStyle() {
+  const colors = themeColors(settings, darkQuery.matches);
+  root.style.colorScheme = colors.scheme;
+  for (const name of ['bg', 'fg', 'muted', 'link', 'line']) root.style.setProperty(`--${name}`, colors[name]);
+  root.style.setProperty('--font', (FONTS[settings.font] ?? FONTS.literata).stack);
+  root.style.setProperty('--size', `${settings.size}px`);
+  root.style.setProperty('--width', `${settings.width}ch`);
+  root.style.setProperty('--leading', settings.leading);
+  $('custom').hidden = settings.theme !== 'custom';
+  if (!article) return;
+
+  const { layout } = profileFor(currentLang().lang);
+  const indented = settings.paragraph === 'indent' || (settings.paragraph === 'auto' && layout.indent !== null);
+  const justified = settings.align === 'justify' || (settings.align === 'auto' && layout.justify);
+  const main = $('article');
+  main.style.setProperty('--indent', layout.indent ?? '1.5em');
+  main.classList.toggle('indented', indented);
+  main.classList.toggle('indent-first', indented && layout.indentFirst);
+  main.classList.toggle('justified', justified);
+  main.classList.toggle('hyphenated', settings.hyphens);
+}
+
+/** Siempre parte del HTML original: así cada corrección se puede activar y desactivar. */
+function renderText() {
+  const { lang, source } = currentLang();
+  const main = $('article');
+  main.lang = lang; // dirige la partición silábica, las comillas de <q> y las variantes de glifos
+  const rtl = new Intl.Locale(lang).language.match(/^(ar|fa|he|ur|yi|ps|ug|dv)$/);
+  main.dir = /^(rtl|ltr)$/i.test(article.dir ?? '') ? article.dir : rtl ? 'rtl' : 'ltr';
+
+  $('title').textContent = article.title;
+  $('byline').textContent = article.byline ?? '';
+  $('content').replaceChildren(safeFragment(article.content, { embedLabel: t('embed') }));
+  typeset(main, lang, settings);
+  document.title = $('title').textContent;
+  $('langHint').textContent = t(`lang_${source}`, languageNames.of(lang));
+}
+
+function showMissing() {
+  $('title').textContent = t('expired');
+  $('panel').remove();
+  document.querySelector('[popovertarget]').remove();
+}
+
+function leave() {
+  if (history.length > 1) history.back();
+  else if (sourceUrl) location.href = sourceUrl;
+}
+
+// ── Panel ───────────────────────────────────────────────────────────────
+
+function translate() {
+  root.lang = t('uiLang');
+  for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
+  for (const el of document.querySelectorAll('[data-i18n-label]')) el.setAttribute('aria-label', t(el.dataset.i18nLabel));
+}
+
+function buildPanel() {
+  for (const id of ['auto', ...Object.keys(THEMES), 'custom']) {
+    const label = document.createElement('label');
+    const input = Object.assign(document.createElement('input'), { type: 'radio', name: 'theme', value: id });
+    const name = document.createElement('span');
+    name.textContent = t(`theme_${id}`);
+    if (THEMES[id]) Object.assign(label.style, { background: THEMES[id].bg, color: THEMES[id].fg });
+    label.append(input, name);
+    $('themes').append(label);
+  }
+  for (const [id, font] of Object.entries(FONTS)) {
+    panel.elements.font.add(new Option(font.label ?? t(`font_${id}`), id));
+  }
+  const byName = LANGUAGES.map((l) => [languageNames.of(l), l]).sort((a, b) => a[0].localeCompare(b[0], uiLang));
+  $('articleLang').add(new Option(t('detected'), ''));
+  panel.elements.fallbackLang.add(new Option(t('browserLang'), ''));
+  for (const [name, lang] of byName) {
+    $('articleLang').add(new Option(name, lang));
+    panel.elements.fallbackLang.add(new Option(name, lang));
+  }
+  $('articleLang').value = article.langOverride ?? '';
+}
+
+function fillPanel() {
+  for (const [name, value] of Object.entries(settings)) {
+    const field = panel.elements[name];
+    if (!field) continue;
+    if (field.type === 'checkbox') field.checked = value;
+    else field.value = value;
+  }
+}
+
+const TEXT_SETTINGS = new Set(['quotes', 'dashes', 'ellipsis', 'spaces', 'fallbackLang']);
+
+function onInput({ target }) {
+  if (!(target.name in DEFAULTS)) return;
+  const value = target.type === 'checkbox' ? target.checked : target.type === 'range' ? Number(target.value) : target.value;
+  settings = { ...settings, [target.name]: value };
+  if (TEXT_SETTINGS.has(target.name)) renderText();
+  applyStyle();
+  saveSettings(settings);
+}
+
+// ── Arranque ────────────────────────────────────────────────────────────
+
+translate();
+$('close').addEventListener('click', leave);
+settings = await loadSettings();
+article = articleId ? await loadArticle(articleId) : null;
+applyStyle();
+darkQuery.addEventListener('change', applyStyle);
+
+const url = article?.url ?? sourceUrl;
+if (url) {
+  $('source').href = url;
+  $('source').textContent = article?.siteName ?? new URL(url).hostname;
+}
+
+if (article) {
+  buildPanel();
+  fillPanel();
+  renderText();
+  panel.addEventListener('input', onInput);
+  panel.addEventListener('submit', (e) => e.preventDefault());
+  $('articleLang').addEventListener('change', async ({ target }) => {
+    article = { ...article, langOverride: target.value || null };
+    renderText();
+    applyStyle();
+    await updateArticle(articleId, article);
+  });
+  $('reset').addEventListener('click', () => {
+    settings = { ...DEFAULTS };
+    fillPanel();
+    renderText();
+    applyStyle();
+    saveSettings(settings);
+  });
+} else showMissing();
