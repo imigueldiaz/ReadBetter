@@ -23,8 +23,8 @@ El manifiesto y la copia de dependencias a `vendor/` están en `scripts/build.mj
 
 - `profiles.js`: solo datos, una norma por idioma. Un idioma nuevo se añade aquí y en `LANGUAGES`.
 - `passes.js`: funciones puras `(texto, perfil) → ediciones`. No conocen el DOM.
-- `typeset.js`: une los nodos de un bloque en un texto y reparte las ediciones entre ellos.
-- `language.js`: prioridad manual → página → idioma de reserva → navegador.
+- `typeset.js`: une los nodos de un bloque en un texto, reparte las ediciones entre ellos y devuelve los tramos cambiados. No altera la estructura del DOM: el resaltado usa `CSS.highlights`.
+- `language.js`: prioridad manual → sitio → página → idioma de reserva → navegador. `suggestLang` solo propone; nunca cambia el idioma por su cuenta.
 
 Reglas que no se deben romper:
 
@@ -44,7 +44,7 @@ Módulo puro que devuelve fragmentos de texto y cursiva. Se redacta en el idioma
 - El HTML de la página no es fiable: solo entra en el DOM a través de `safeFragment`. No uses `innerHTML`.
 - Permisos mínimos: `activeTab`, `scripting`, `storage`. No añadas `host_permissions` sin consultarlo.
 - Sin peticiones propias, telemetría ni recursos remotos, salvo las imágenes y vídeos del artículo.
-- Los artículos solo se guardan en memoria.
+- Los artículos solo se guardan en memoria. En disco solo van los ajustes y los sitios que el usuario pide recordar, nunca desde una ventana privada.
 
 ## Licencia y ética
 

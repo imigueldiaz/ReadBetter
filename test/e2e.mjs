@@ -27,7 +27,7 @@ const page = (attr) => `<!doctype html><html ${attr}><head><meta charset="utf-8"
 const server = createServer((req, res) => {
   res.setHeader('content-type', 'text/html; charset=utf-8');
   res.setHeader('content-security-policy', "default-src 'self'"); // una CSP estricta no debe estorbar
-  res.end(page(req.url === '/es' ? 'lang="es_ES"' : ''));
+  res.end(page({ '/es': 'lang="es_ES"', '/mal': 'lang="en"' }[req.url.split('?')[0]] ?? ''));
 }).listen(0, '127.0.0.1');
 await new Promise((r) => server.once('listening', r));
 const origin = `http://127.0.0.1:${server.address().port}`;
@@ -167,6 +167,36 @@ async function check({ name, dist, options }) {
     await open('/sin-idioma');
     console.log(`${name}: sin lang → ${await tab.$eval('#langHint', (el) => el.textContent)}`);
     assert.match(await tab.$eval('#langHint', (el) => el.textContent), /navegador|browser/);
+    assert.equal(await tab.$eval('#langNotice', (el) => el.hidden), true, 'sin aviso si el idioma cuadra');
+
+    // Página en español que se declara en inglés
+    await set('quotes', 'auto');
+    await open('/mal');
+    await tab.waitForSelector('#langNotice:not([hidden])');
+    assert.match(await tab.$eval('#content', (el) => el.textContent), /“buenas tardes”/);
+    await shot('aviso');
+    await tab.click('#useLangSite');
+    await tab.waitForSelector('#langNotice[hidden]');
+    assert.match(await tab.$eval('#content', (el) => el.textContent), /«buenas tardes»/);
+    await open('/mal?otra');
+    assert.match(await tab.$eval('#langHint', (el) => el.textContent), /este sitio|this site/);
+    assert.equal(await tab.$eval('#langNotice', (el) => el.hidden), true);
+    assert.equal(await tab.$eval('#rememberSite', (el) => el.checked), true);
+
+    // Vistas del texto
+    const show = (value) => tab.$eval('#view', (el, v) => { el.value = v; el.dispatchEvent(new Event('change')); }, value);
+    await show('changes');
+    assert.ok(await tab.evaluate(() => CSS.highlights.get('changes').size) > 5);
+    await shot('cambios');
+    await show('original');
+    assert.match(await tab.$eval('#content', (el) => el.textContent), /bibliotecario - viejo y cansado - dijo "buenas tardes"/);
+    assert.equal(await tab.evaluate(() => CSS.highlights.has('changes')), false);
+
+    // Volver a «Detectado» olvida el sitio
+    await tab.$eval('#articleLang', (el) => { el.value = ''; el.dispatchEvent(new Event('change')); });
+    const savedSites = () => tab.evaluate(async () => Object.keys((await (globalThis.browser ?? chrome).storage.local.get('sites')).sites).length);
+    for (let i = 0; i < 20 && await savedSites(); i++) await new Promise((r) => setTimeout(r, 50));
+    assert.equal(await savedSites(), 0);
     console.log(`${name}: correcto (${await browser.version()})`);
   } catch (error) {
     process.exitCode = 1;

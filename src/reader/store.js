@@ -30,6 +30,17 @@ export async function loadSettings() {
 }
 export const saveSettings = (settings) => api.storage.local.set({ settings });
 
+/** Idiomas elegidos por el usuario para sitios concretos: { 'ejemplo.com': 'es' }. */
+export async function loadSites() {
+  return (await api.storage.local.get('sites')).sites ?? {};
+}
+export async function saveSiteLang(host, lang) {
+  const sites = await loadSites();
+  if (lang) sites[host] = lang;
+  else delete sites[host];
+  await api.storage.local.set({ sites });
+}
+
 export async function saveArticle(article) {
   const all = await api.storage.session.get(null);
   const old = Object.keys(all)

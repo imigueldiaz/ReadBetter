@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
 import { typeset } from '../src/typography/typeset.js';
-import { resolveLang, normalizeLang } from '../src/typography/language.js';
+import { resolveLang, normalizeLang, suggestLang } from '../src/typography/language.js';
 import { profileFor } from '../src/typography/profiles.js';
 
 const run = (html, lang, options) => {
@@ -100,4 +100,30 @@ test('las variantes regionales heredan', () => {
   assert.equal(profileFor('es-MX'), profileFor('es'));
   assert.equal(profileFor('en-AU'), profileFor('en-GB'));
   assert.equal(profileFor('zh-Hant-TW').layout.indent, '2em');
+});
+
+test('el idioma recordado para el sitio gana a la página, no a la elección manual', () => {
+  assert.deepEqual(resolveLang({ site: 'es', page: ['en'] }), { lang: 'es', source: 'site' });
+  assert.equal(resolveLang({ override: 'fr', site: 'es', page: ['en'] }).lang, 'fr');
+});
+test('solo se propone otro idioma si la detección es clara', () => {
+  const found = (language, percentage, isReliable = true) => ({ isReliable, languages: [{ language, percentage }] });
+  assert.equal(suggestLang('en-US', found('es', 97)), 'es');
+  assert.equal(suggestLang('es-MX', found('es', 97)), null);
+  assert.equal(suggestLang('nb', found('no', 97)), null);
+  assert.equal(suggestLang('en', found('es', 60)), null);
+  assert.equal(suggestLang('en', found('es', 97, false)), null);
+  assert.equal(suggestLang('en', { isReliable: true, languages: [] }), null);
+});
+test('typeset informa de los tramos cambiados', () => {
+  const marked = (html, lang = 'es') => {
+    const { document } = parseHTML(`<html><body><main>${html}</main></body></html>`);
+    const changes = typeset(document.querySelector('main'), lang);
+    return [...changes].flatMap(([node, spans]) => spans.sort((a, b) => a.start - b.start).map((s) => node.data.slice(s.start, s.end)));
+  };
+  assert.deepEqual(marked('<p>Nada que cambiar</p>'), []);
+  assert.deepEqual(marked('<p>Dijo "hola"... un 5 % y "ya"</p>'), ['«', '»', '…', '\u00A0', '«', '»']);
+  assert.deepEqual(marked('<p>El perro - viejo - dormía</p>'), [' —', '— ']);
+  assert.deepEqual(marked('<p>¿ Qué ?</p>'), ['', '']);
+  assert.deepEqual(marked('<p>Una "<em>cita</em>" aquí</p>').sort(), ['«', '»']); // el orden entre nodos no importa
 });

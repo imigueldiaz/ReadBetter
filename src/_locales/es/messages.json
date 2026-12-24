@@ -212,5 +212,68 @@
   },
   "copyFailed": {
     "message": "No se ha podido copiar; el texto queda seleccionado."
+  },
+  "view": {
+    "message": "Texto que se muestra"
+  },
+  "viewCorrected": {
+    "message": "Texto corregido"
+  },
+  "viewChanges": {
+    "message": "Cambios marcados ($FIRST$)",
+    "placeholders": {
+      "first": {
+        "content": "$1"
+      }
+    }
+  },
+  "viewOriginal": {
+    "message": "Texto original"
+  },
+  "lang_site": {
+    "message": "Recordado para este sitio: $FIRST$",
+    "placeholders": {
+      "first": {
+        "content": "$1"
+      }
+    }
+  },
+  "rememberSite": {
+    "message": "Recordar para $FIRST$",
+    "placeholders": {
+      "first": {
+        "content": "$1"
+      }
+    }
+  },
+  "langNotice": {
+    "message": "Este texto parece estar en $FIRST$, pero se está componiendo como $SECOND$.",
+    "placeholders": {
+      "first": {
+        "content": "$1"
+      },
+      "second": {
+        "content": "$2"
+      }
+    }
+  },
+  "useLang": {
+    "message": "Usar $FIRST$",
+    "placeholders": {
+      "first": {
+        "content": "$1"
+      }
+    }
+  },
+  "useLangSite": {
+    "message": "Usarlo siempre en $FIRST$",
+    "placeholders": {
+      "first": {
+        "content": "$1"
+      }
+    }
+  },
+  "keepLang": {
+    "message": "Dejarlo así"
   }
 }

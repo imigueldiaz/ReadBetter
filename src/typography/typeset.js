@@ -16,7 +16,20 @@ function planFor(lang, options) {
   return { profile, passes: names.map((n) => PASSES[n]) };
 }
 
-function applyEdits(segments, edits) {
+/** Anota [from, from + length) como cambiado y desplaza lo ya anotado en el nodo. */
+function recordChange(changes, node, from, to, length) {
+  const shift = length - (to - from);
+  let merged = { start: from, end: from + length };
+  const rest = [];
+  for (const span of changes.get(node) ?? []) {
+    if (span.end < from || (span.end === from && span.start < span.end)) rest.push(span);
+    else if (span.start >= to && span.start > from) rest.push({ start: span.start + shift, end: span.end + shift });
+    else merged = { start: Math.min(span.start, merged.start), end: Math.max(span.end + shift, merged.end) };
+  }
+  changes.set(node, [...rest, merged]);
+}
+
+function applyEdits(segments, edits, changes) {
   for (const e of [...edits].reverse()) {
     let inserted = false;
     const touched = segments.filter((s) => s.node && (e.start === e.end
@@ -27,13 +40,15 @@ function applyEdits(segments, edits) {
       const from = Math.max(e.start, s.start) - s.start;
       const to = Math.min(e.end, s.end) - s.start;
       const data = s.node.data;
-      s.node.data = data.slice(0, from) + (inserted ? '' : e.text) + data.slice(to);
+      const text = inserted ? '' : e.text;
+      s.node.data = data.slice(0, from) + text + data.slice(to);
+      recordChange(changes, s.node, from, to, text.length);
       inserted = true;
     }
   }
 }
 
-function typesetRun(run, plan, context) {
+function typesetRun(run, plan, context, changes) {
   for (const pass of plan.passes) {
     let text = '';
     const segments = run.map((item) => {
@@ -42,11 +57,13 @@ function typesetRun(run, plan, context) {
       return { node: item.node, start, end: text.length };
     });
     if (!text.trim()) return;
-    applyEdits(segments, pass(text, plan.profile, context));
+    applyEdits(segments, pass(text, plan.profile, context), changes);
   }
 }
 
+/** Corrige el texto de `root` y devuelve un Map: nodo de texto → tramos cambiados (vacíos si solo se borró). */
 export function typeset(root, lang, options = {}) {
+  const changes = new Map();
   const plans = new Map();
   let run = [];
 
@@ -54,7 +71,7 @@ export function typeset(root, lang, options = {}) {
     if (run.some((item) => item.node)) {
       if (!plans.has(blockLang)) plans.set(blockLang, planFor(blockLang, options));
       const dialogue = /^(P|DIV)$/.test(block.tagName) && !block.closest('blockquote, figure, li');
-      typesetRun(run, plans.get(blockLang), { dialogue });
+      typesetRun(run, plans.get(blockLang), { dialogue }, changes);
     }
     run = [];
   };
@@ -80,4 +97,5 @@ export function typeset(root, lang, options = {}) {
 
   visit(root, root, lang);
   flush(root, lang);
+  return changes;
 }

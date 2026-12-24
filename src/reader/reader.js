@@ -1,9 +1,9 @@
-import { DEFAULTS, loadSettings, saveSettings, loadArticle, updateArticle } from './store.js';
+import { DEFAULTS, loadSettings, saveSettings, loadArticle, updateArticle, loadSites, saveSiteLang } from './store.js';
 import { THEMES, FONTS, themeColors } from './themes.js';
 import { safeFragment } from './content.js';
 import { CITATION_STYLES, cite, guessAuthors, toPlain } from './citation.js';
 import { typeset } from '../typography/typeset.js';
-import { resolveLang } from '../typography/language.js';
+import { resolveLang, suggestLang } from '../typography/language.js';
 import { profileFor, LANGUAGES } from '../typography/profiles.js';
 
 const api = globalThis.browser ?? globalThis.chrome;
@@ -19,6 +19,10 @@ const sourceUrl = /^https?:/i.test(params.get('src') ?? '') ? params.get('src') 
 
 let settings;
 let article;
+let host = '';
+let siteLang = null;
+let view = 'corrected'; // 'corrected' | 'changes' | 'original'; no se guarda
+const isPrivate = Boolean(api.extension?.inIncognitoContext);
 
 const uiLang = api.i18n.getUILanguage();
 const languageNames = new Intl.DisplayNames([uiLang], { type: 'language' });
@@ -28,6 +32,7 @@ const languageNames = new Intl.DisplayNames([uiLang], { type: 'language' });
 function currentLang() {
   return resolveLang({
     override: article.langOverride,
+    site: siteLang,
     page: article.langs,
     fallback: settings.fallbackLang,
     browser: uiLang,
@@ -70,7 +75,7 @@ function renderText() {
   $('title').textContent = article.title;
   $('byline').textContent = article.byline ?? '';
   $('content').replaceChildren(safeFragment(article.content, { embedLabel: t('embed') }));
-  typeset(main, lang, settings);
+  showChanges(view === 'original' ? null : typeset(main, lang, settings));
   document.title = $('title').textContent;
   $('langHint').textContent = t(`lang_${source}`, languageNames.of(lang));
 }
@@ -109,6 +114,84 @@ async function copyCitation() {
     getSelection().selectAllChildren($('citationText'));
     $('copyStatus').textContent = t('copyFailed');
   }
+}
+
+// ── Correcciones a la vista ─────────────────────────────────────────────
+
+/** Marca los cambios con la API de resaltado, que pinta sin tocar el DOM. */
+function showChanges(changes) {
+  const canHighlight = Boolean(globalThis.CSS?.highlights);
+  CSS.highlights?.delete('changes');
+  $('view').hidden = !canHighlight;
+  if (!changes || !canHighlight) return;
+
+  const ranges = [];
+  for (const [node, spans] of changes) {
+    for (const { start, end } of spans) {
+      const range = document.createRange();
+      // Si solo se borró algo, se marca el carácter contiguo para que se vea dónde.
+      const from = start === end ? Math.max(0, start - 1) : start;
+      range.setStart(node, from);
+      range.setEnd(node, Math.min(node.length, Math.max(end, from + 1)));
+      if (!range.collapsed) ranges.push(range);
+    }
+  }
+  $('view').options[1].textContent = t('viewChanges', String(ranges.length));
+  if (view === 'changes') CSS.highlights.set('changes', new Highlight(...ranges));
+}
+
+// ── Idioma del texto y del sitio ────────────────────────────────────────
+
+const chosenLang = () => article.langOverride ?? siteLang ?? '';
+
+function showLangChoice() {
+  const select = $('articleLang');
+  const lang = chosenLang();
+  // Un idioma detectado puede no estar en la lista («en», «tr»…).
+  if (lang && ![...select.options].some((o) => o.value === lang)) select.add(new Option(languageNames.of(lang), lang));
+  select.value = lang;
+  $('siteRow').hidden = isPrivate || !host; // en privado no se deja rastro del sitio visitado
+  $('rememberLabel').textContent = t('rememberSite', host);
+  $('rememberSite').checked = Boolean(siteLang);
+  $('rememberSite').disabled = !lang;
+}
+
+/** Aplica el idioma al artículo y, si `remember`, también al sitio. Sin idioma vuelve a lo detectado. */
+async function chooseLang(lang, remember) {
+  const previous = siteLang;
+  article = { ...article, langOverride: lang || null, langChecked: true };
+  siteLang = remember && lang ? lang : null;
+  $('langNotice').hidden = true;
+  renderText();
+  renderCitation();
+  applyStyle();
+  showLangChoice();
+  await Promise.all([
+    updateArticle(articleId, article),
+    !isPrivate && siteLang !== previous && saveSiteLang(host, siteLang),
+  ]);
+}
+
+async function checkLang() {
+  const { lang, source } = currentLang();
+  if (article.langChecked || source === 'override' || source === 'site') return;
+  const sample = [...$('content').querySelectorAll('p')].map((p) => p.textContent).join('\n').slice(0, 5000);
+  if (sample.length < 200) return; // con poco texto la detección no es fiable
+  const detected = suggestLang(lang, await api.i18n.detectLanguage(sample)); // local: no envía nada
+  if (!detected || article.langChecked) return;
+  const name = languageNames.of(detected);
+  $('langNoticeText').textContent = t('langNotice', name, languageNames.of(lang));
+  $('useLang').textContent = t('useLang', name);
+  $('useLangSite').textContent = t('useLangSite', host);
+  $('useLangSite').hidden = isPrivate || !host;
+  $('useLang').onclick = () => chooseLang(detected, false);
+  $('useLangSite').onclick = () => chooseLang(detected, true);
+  $('keepLang').onclick = () => {
+    article = { ...article, langChecked: true };
+    $('langNotice').hidden = true;
+    updateArticle(articleId, article);
+  };
+  $('langNotice').hidden = false;
 }
 
 function showMissing() {
@@ -151,7 +234,7 @@ function buildPanel() {
     $('articleLang').add(new Option(name, lang));
     panel.elements.fallbackLang.add(new Option(name, lang));
   }
-  $('articleLang').value = article.langOverride ?? '';
+  showLangChoice();
 }
 
 function fillPanel() {
@@ -182,6 +265,10 @@ translate();
 $('close').addEventListener('click', leave);
 settings = await loadSettings();
 article = articleId ? await loadArticle(articleId) : null;
+if (article) {
+  host = new URL(article.url).hostname;
+  siteLang = (await loadSites())[host] ?? null;
+}
 applyStyle();
 darkQuery.addEventListener('change', applyStyle);
 
@@ -204,12 +291,11 @@ if (article) {
   });
   panel.addEventListener('input', onInput);
   panel.addEventListener('submit', (e) => e.preventDefault());
-  $('articleLang').addEventListener('change', async ({ target }) => {
-    article = { ...article, langOverride: target.value || null };
+  $('articleLang').addEventListener('change', ({ target }) => chooseLang(target.value, $('rememberSite').checked));
+  $('rememberSite').addEventListener('change', ({ target }) => chooseLang(chosenLang(), target.checked));
+  $('view').addEventListener('change', ({ target }) => {
+    view = target.value;
     renderText();
-    renderCitation();
-    applyStyle();
-    await updateArticle(articleId, article);
   });
   $('reset').addEventListener('click', () => {
     settings = { ...DEFAULTS };
@@ -219,4 +305,5 @@ if (article) {
     applyStyle();
     saveSettings(settings);
   });
+  checkLang().catch((error) => console.warn('ReadBetter: no se pudo detectar el idioma', error));
 } else showMissing();

@@ -12,6 +12,11 @@
 <body>
   <nav class="bar">
     <button type="button" id="close" data-i18n="close"></button>
+    <select id="view" data-i18n-label="view" hidden>
+      <option value="corrected" data-i18n="viewCorrected"></option>
+      <option value="changes"></option>
+      <option value="original" data-i18n="viewOriginal"></option>
+    </select>
     <button type="button" popovertarget="panel" data-i18n="settings"></button>
   </nav>
 
@@ -34,6 +39,7 @@
       <legend data-i18n="typography"></legend>
       <label class="row"><span data-i18n="articleLang"></span><select id="articleLang"></select></label>
       <p class="hint" id="langHint"></p>
+      <label class="check" id="siteRow"><input type="checkbox" id="rememberSite"><span id="rememberLabel"></span></label>
       <label class="row"><span data-i18n="paragraph"></span>
         <select name="paragraph">
           <option value="auto" data-i18n="byLanguage"></option>
@@ -69,6 +75,13 @@
     </fieldset>
     <button type="button" id="reset" data-i18n="reset"></button>
   </form>
+
+  <section id="langNotice" role="status" hidden>
+    <p id="langNoticeText"></p>
+    <button type="button" id="useLang"></button>
+    <button type="button" id="useLangSite"></button>
+    <button type="button" id="keepLang" data-i18n="keepLang"></button>
+  </section>
 
   <main id="article">
     <header>
