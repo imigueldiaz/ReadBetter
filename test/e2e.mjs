@@ -22,7 +22,7 @@ const body = `
   <p>${filler}${filler}</p><p>${filler}El 50 % de las salas estaba vacío. <code>"a" - "b"</code></p>
   <p>${filler}<img src="x" onerror="document.title='pwned'"><a href="javascript:alert(1)">trampa</a></p>
   <blockquote><p>${filler}</p></blockquote><p>${filler}</p>`;
-const page = (attr) => `<!doctype html><html ${attr}><head><meta charset="utf-8"><title>La biblioteca bajo la lluvia</title></head><body><nav>Menú</nav><article>${body}</article><script>1</script></body></html>`;
+const page = (attr) => `<!doctype html><html ${attr}><head><meta charset="utf-8"><title>La biblioteca bajo la lluvia</title></head><body><nav>Menú</nav><article><p class="byline" rel="author">Gabriel García Márquez</p><time datetime="2026-12-20T23:30:00-05:00">20/12</time>${body}</article><script>1</script></body></html>`;
 
 const server = createServer((req, res) => {
   res.setHeader('content-type', 'text/html; charset=utf-8');
@@ -125,6 +125,28 @@ async function check({ name, dist, options }) {
     await set('gap', '0.5');
     assert.equal(await gap(), 0.5);
 
+    const citation = () => tab.$eval('#citationText', (el) => el.textContent);
+    assert.match(await citation(), /^García Márquez, G\. \(2026, (20 de diciembre|December 20)\)\. La biblioteca bajo la lluvia\. .*http:\/\/127/);
+    await tab.evaluate(() => {
+      window.copied = null;
+      navigator.clipboard.write = async ([item]) => {
+        window.copied = await Promise.all(['text/plain', 'text/html'].map(async (type) => (await item.getType(type)).text()));
+      };
+    });
+    await tab.click('#copyCitation');
+    await tab.waitForSelector('#copyStatus:not(:empty)');
+    const [plain, html] = await tab.evaluate(() => window.copied);
+    assert.equal(plain, await citation());
+    assert.match(html, /<i>La biblioteca bajo la lluvia<\/i>/);
+    await tab.$eval('#citationAuthors', (el) => { el.value = 'Pérez, Ana'; el.dispatchEvent(new Event('input')); });
+    assert.match(await citation(), /^Pérez, A\. \(/);
+    await tab.$eval('#citation', (el) => el.scrollIntoView({ block: 'end' }));
+    await shot('cita');
+    await set('citation', 'none');
+    assert.equal(await tab.$eval('#citation', (el) => el.hidden), true);
+    await set('citation', 'apa');
+    await tab.evaluate(() => scrollTo(0, 0));
+
     await set('quotes', 'curly');
     assert.match(await tab.$eval('#content', (el) => el.textContent), /“buenas tardes”/);
     await set('theme', 'ember');
@@ -134,6 +156,7 @@ async function check({ name, dist, options }) {
     await tab.evaluate(() => { document.querySelector('#content').remove(); location.reload(); });
     await tab.waitForSelector('#content p');
     assert.equal(await tab.$eval('[name=quotes]', (el) => el.value), 'curly', 'los ajustes persisten');
+    assert.match(await citation(), /^Pérez, A\. \(/, 'la autoría corregida persiste');
     assert.equal(await gap(), 0.5);
     assert.equal(await tab.$eval('[name=gap]', (el) => el.value), '0.5');
 

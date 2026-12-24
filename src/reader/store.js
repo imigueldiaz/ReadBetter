@@ -18,6 +18,7 @@ export const DEFAULTS = Object.freeze({
   ellipsis: true,
   spaces: true,
   fallbackLang: '',
+  citation: 'apa',
   customBg: '#fdf6e3',
   customFg: '#2b2b2b',
   customLink: '#1a5fb4',

@@ -188,5 +188,29 @@
   },
   "font_systemSans": {
     "message": "System sans-serif"
+  },
+  "citation": {
+    "message": "Citation"
+  },
+  "citationStyle": {
+    "message": "Style"
+  },
+  "citationNone": {
+    "message": "Hide"
+  },
+  "citationAuthors": {
+    "message": "Authors (Surname, Name; …)"
+  },
+  "copy": {
+    "message": "Copy citation"
+  },
+  "citationHint": {
+    "message": "Details come from the page: check them before using the citation."
+  },
+  "copied": {
+    "message": "Copied."
+  },
+  "copyFailed": {
+    "message": "Could not copy; the text is now selected."
   }
 }

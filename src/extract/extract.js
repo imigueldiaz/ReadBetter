@@ -13,6 +13,7 @@
     url: location.href,
     title: parsed.title || document.title,
     byline: parsed.byline ?? null,
+    published: parsed.publishedTime || document.querySelector('article time[datetime], main time[datetime]')?.dateTime || null,
     siteName: parsed.siteName || location.hostname,
     dir: parsed.dir || document.documentElement.dir || null,
     langs: [

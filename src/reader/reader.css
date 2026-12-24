@@ -27,8 +27,19 @@ input[type=range] { width: 100%; }
 .custom label { display: flex; align-items: center; gap: .4rem; }
 .custom input { width: 2rem; height: 1.6rem; padding: 0; }
 
+/* Cita */
+#citation { max-width: var(--width); margin: 0 auto; padding: 0 1.2rem 5rem; font: 400 var(--size)/1.5 var(--font); }
+#citation > * { font-size: .8em; }
+#citation h2 { margin: 0; padding-top: 1.5em; border-top: 1px solid var(--line); font-weight: 600; }
+#citationText { margin: .8em 0 1.2em; padding-inline-start: 2em; text-indent: -2em; overflow-wrap: anywhere; }
+#citationText.code { padding: 0; text-indent: 0; white-space: pre-wrap; font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; }
+#citation .cite-tools { display: flex; flex-wrap: wrap; gap: .6rem; align-items: end; font: 15px/1.4 system-ui, sans-serif; }
+.cite-tools label { flex: 1 1 16rem; display: grid; gap: .25rem; color: var(--muted); }
+.cite-tools input { font: inherit; padding: .4rem .6rem; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+#citation .hint { margin: .6rem 0 0; font: 13px/1.4 system-ui, sans-serif; }
+
 /* Artículo */
-#article { max-width: var(--width); margin: 0 auto; padding: 2rem 1.2rem 6rem; font: 400 var(--size)/var(--leading) var(--font); font-kerning: normal; font-variant-ligatures: common-ligatures; overflow-wrap: break-word; }
+#article { max-width: var(--width); margin: 0 auto; padding: 2rem 1.2rem 3rem; font: 400 var(--size)/var(--leading) var(--font); font-kerning: normal; font-variant-ligatures: common-ligatures; overflow-wrap: break-word; }
 #article header { margin-bottom: 2.5em; }
 #byline { margin: 0; font-size: .85em; color: var(--muted); }
 #byline:empty { display: none; }
@@ -73,6 +84,6 @@ sup, sub { line-height: 0; }
   .justified :is(p, li, dd) { text-align: start; }
 }
 @media print {
-  .bar, #panel { display: none; }
+  .bar, #panel, .cite-tools, #citation .hint { display: none; }
   #article { max-width: none; padding: 0; }
 }

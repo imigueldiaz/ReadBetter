@@ -1,6 +1,7 @@
 import { DEFAULTS, loadSettings, saveSettings, loadArticle, updateArticle } from './store.js';
 import { THEMES, FONTS, themeColors } from './themes.js';
 import { safeFragment } from './content.js';
+import { CITATION_STYLES, cite, guessAuthors, toPlain } from './citation.js';
 import { typeset } from '../typography/typeset.js';
 import { resolveLang } from '../typography/language.js';
 import { profileFor, LANGUAGES } from '../typography/profiles.js';
@@ -74,6 +75,42 @@ function renderText() {
   $('langHint').textContent = t(`lang_${source}`, languageNames.of(lang));
 }
 
+// ── Cita ────────────────────────────────────────────────────────────────
+
+let citation = [];
+
+function renderCitation() {
+  const style = settings.citation in CITATION_STYLES ? settings.citation : null;
+  $('citation').hidden = !style;
+  $('copyStatus').textContent = '';
+  if (!style) return;
+  const authors = article.authors ?? guessAuthors(article.byline, { siteName: article.siteName, lang: currentLang().lang });
+  if (document.activeElement !== $('citationAuthors')) $('citationAuthors').value = authors;
+  citation = cite(style, { ...article, authors, accessedAt: article.savedAt }, t('uiLang'));
+  $('citationTitle').textContent = `${t('citation')} (${CITATION_STYLES[style]})`;
+  $('citationText').classList.toggle('code', style === 'bibtex');
+  $('citationText').replaceChildren(...citation.map((part) => {
+    if (typeof part === 'string') return part;
+    const italic = document.createElement('i');
+    italic.textContent = part.i;
+    return italic;
+  }));
+}
+
+/** Copia con formato (para conservar la cursiva en un procesador de textos) y como texto simple. */
+async function copyCitation() {
+  try {
+    const blobs = { 'text/plain': new Blob([toPlain(citation)], { type: 'text/plain' }) };
+    if (settings.citation !== 'bibtex') blobs['text/html'] = new Blob([$('citationText').innerHTML], { type: 'text/html' });
+    await navigator.clipboard.write([new ClipboardItem(blobs)]);
+    $('copyStatus').textContent = t('copied');
+  } catch (error) {
+    console.warn('ReadBetter: no se pudo copiar', error);
+    getSelection().selectAllChildren($('citationText'));
+    $('copyStatus').textContent = t('copyFailed');
+  }
+}
+
 function showMissing() {
   $('title').textContent = t('expired');
   $('panel').remove();
@@ -107,6 +144,7 @@ function buildPanel() {
     panel.elements.font.add(new Option(font.label ?? t(`font_${id}`), id));
   }
   const byName = LANGUAGES.map((l) => [languageNames.of(l), l]).sort((a, b) => a[0].localeCompare(b[0], uiLang));
+  for (const [id, name] of Object.entries(CITATION_STYLES)) panel.elements.citation.add(new Option(name, id));
   $('articleLang').add(new Option(t('detected'), ''));
   panel.elements.fallbackLang.add(new Option(t('browserLang'), ''));
   for (const [name, lang] of byName) {
@@ -133,6 +171,7 @@ function onInput({ target }) {
   settings = { ...settings, [target.name]: value };
   if (target.name === 'paragraph') settings.gap = null; // cada tipo de párrafo tiene su espacio habitual
   if (TEXT_SETTINGS.has(target.name)) renderText();
+  if (['citation', 'fallbackLang'].includes(target.name)) renderCitation();
   applyStyle();
   saveSettings(settings);
 }
@@ -156,11 +195,19 @@ if (article) {
   buildPanel();
   fillPanel();
   renderText();
+  renderCitation();
+  $('copyCitation').addEventListener('click', copyCitation);
+  $('citationAuthors').addEventListener('input', ({ target }) => {
+    article = { ...article, authors: target.value };
+    renderCitation();
+    updateArticle(articleId, article);
+  });
   panel.addEventListener('input', onInput);
   panel.addEventListener('submit', (e) => e.preventDefault());
   $('articleLang').addEventListener('change', async ({ target }) => {
     article = { ...article, langOverride: target.value || null };
     renderText();
+    renderCitation();
     applyStyle();
     await updateArticle(articleId, article);
   });
@@ -168,6 +215,7 @@ if (article) {
     settings = { ...DEFAULTS };
     fillPanel();
     renderText();
+    renderCitation();
     applyStyle();
     saveSettings(settings);
   });

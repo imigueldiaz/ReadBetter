@@ -188,5 +188,29 @@
   },
   "font_systemSans": {
     "message": "De palo seco del sistema"
+  },
+  "citation": {
+    "message": "Cita"
+  },
+  "citationStyle": {
+    "message": "Formato"
+  },
+  "citationNone": {
+    "message": "No mostrar"
+  },
+  "citationAuthors": {
+    "message": "Autoría (Apellidos, Nombre; …)"
+  },
+  "copy": {
+    "message": "Copiar cita"
+  },
+  "citationHint": {
+    "message": "Los datos salen de la página: compruébalos antes de usar la cita."
+  },
+  "copied": {
+    "message": "Copiada."
+  },
+  "copyFailed": {
+    "message": "No se ha podido copiar; el texto queda seleccionado."
   }
 }

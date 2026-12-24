@@ -35,6 +35,10 @@ Reglas que no se deben romper:
 - Un idioma sin perfil no altera el texto.
 - Cada regla nueva lleva un caso positivo y otro que no deba cambiar en `test/typography.test.js`.
 
+## Cita (`src/reader/citation.js`)
+
+Módulo puro que devuelve fragmentos de texto y cursiva. Se redacta en el idioma de la interfaz y se genera a partir de los datos originales, no del texto ya corregido. La separación de apellidos es una heurística: por eso la autoría es editable. Si falta un dato se omite o se marca (`s. f.`), nunca se inventa.
+
 ## Seguridad y privacidad
 
 - El HTML de la página no es fiable: solo entra en el DOM a través de `safeFragment`. No uses `innerHTML`.

@@ -6,6 +6,7 @@ Modo lectura para Firefox, LibreWolf y Chrome que compone cada artículo según 
 - **Fuentes incluidas:** Literata, Source Serif 4, EB Garamond, Inter, Atkinson Hyperlegible Next y OpenDyslexic.
 - **Composición:** tamaño, ancho de línea, interlineado, sangría, espacio entre párrafos y alineación.
 - **Idioma:** el que indica la página; si falta, tu idioma de reserva o el del navegador. Se puede cambiar a mano en cada artículo.
+- **Cita:** al final del artículo, en APA 7, MLA 9, Chicago, ISO 690 o BibTeX, con la autoría editable y lista para copiar.
 - **Privacidad:** solo lee la pestaña cuando pulsas el botón y no envía nada a ningún sitio.
 
 ## Qué corrige
