@@ -51,3 +51,29 @@ En LibreWolf, el navegador puede declararse en inglés: elige español en **Ajus
 ## Desarrollo
 
 `npm test` y `npm run test:e2e`. La estructura y las reglas del proyecto están en [AGENTS.md](AGENTS.md).
+
+El código se ha escrito en su mayor parte con IA (Claude), a partir de las indicaciones de imigueldiaz.
+
+## Licencia
+
+Copyright © 2026 imigueldiaz. ReadBetter es software libre: puedes usarlo, estudiarlo, modificarlo y redistribuirlo según la [Licencia Pública General de GNU](LICENSE), versión 3 o, si lo prefieres, cualquier versión posterior. Se ofrece sin ninguna garantía.
+
+Incluye componentes con sus propias licencias, que acompañan a la extensión en `vendor/`:
+
+| Componente | Licencia |
+|---|---|
+| Readability | Apache-2.0 |
+| DOMPurify | MPL-2.0 o Apache-2.0 |
+| Literata, Source Serif 4, EB Garamond, Inter, Atkinson Hyperlegible Next y OpenDyslexic | SIL OFL 1.1 |
+
+## Declaración ética
+
+Este proyecto adopta la [declaración ética](ETHICAL.es.md) de [ethicalcoding.zone](https://ethicalcoding.zone/) ([versión de referencia, en inglés](ETHICAL.md)). Expresa los valores del proyecto; no es una licencia ni limita los derechos que da la GPL.
+
+- **Proyecto:** ReadBetter
+- **Mantiene:** imigueldiaz
+- **Contacto:** https://github.com/imigueldiaz/ReadBetter/issues
+- **Adoptada el:** 2026-12-24
+- **Versión de ETHICAL.md:** 1.0.2
+
+El texto de la declaración se publica bajo [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es).

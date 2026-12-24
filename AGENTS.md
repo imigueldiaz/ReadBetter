@@ -42,6 +42,11 @@ Reglas que no se deben romper:
 - Sin peticiones propias, telemetría ni recursos remotos, salvo las imágenes y vídeos del artículo.
 - Los artículos solo se guardan en memoria.
 
+## Licencia y ética
+
+- El código es GPL-3.0-or-later. Una dependencia que se incluya en `vendor/` debe ser compatible con la GPLv3 y llevar su licencia en la compilación.
+- `ETHICAL.md` y `ETHICAL.es.md` son copias literales de https://ethicalcoding.zone/ (CC BY-SA 4.0): no se editan. Al actualizarlas, cambia la versión en el registro de adopción del README.
+
 ## Trampas conocidas
 
 - Las extensiones no pueden modificar el modo lectura nativo (`about:reader`); por eso hay un lector propio.

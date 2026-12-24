@@ -77,6 +77,7 @@ for (const [name, specific] of Object.entries(targets)) {
   await rm(out, { recursive: true, force: true });
   await cp(join(root, 'src'), out, { recursive: true });
   await vendor(out);
+  for (const file of ['LICENSE', 'ETHICAL.md', 'ETHICAL.es.md']) await cp(join(root, file), join(out, file));
   await writeFile(join(out, 'manifest.json'), JSON.stringify({ ...manifest, ...specific }, null, 2));
   console.log(`dist/${name}`);
 }

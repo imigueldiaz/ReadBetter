@@ -7,11 +7,28 @@
     "en-US": "ReadBetter opens the article in the current tab in a clean reader and typesets it following the conventions of its language.\n\n- Nine themes, plus automatic and custom colours.\n- Six bundled typefaces, including Literata, Atkinson Hyperlegible Next and OpenDyslexic.\n- Quotation marks, dashes, ellipses and spacing adjusted to the language. Words and figures are never changed, and every correction can be turned off.\n- Adjustable size, line width, line height, paragraph spacing, indents and alignment.\n\nIt only reads a page when you press its button. It collects no data.",
     "es-ES": "ReadBetter abre el artículo de la pestaña actual en un lector limpio y lo compone según las normas de su idioma.\n\n- Nueve temas, además del automático y uno con tus colores.\n- Seis fuentes incluidas, entre ellas Literata, Atkinson Hyperlegible Next y OpenDyslexic.\n- Comillas, rayas, puntos suspensivos y espacios ajustados al idioma. Nunca cambia palabras ni cifras, y cada corrección se puede desactivar.\n- Tamaño, ancho de línea, interlineado, espacio entre párrafos, sangría y alineación ajustables.\n\nSolo lee una página cuando pulsas su botón. No recoge datos."
   },
-  "homepage": { "en-US": "https://github.com/imigueldiaz/ReadBetter" },
-  "support_url": { "en-US": "https://github.com/imigueldiaz/ReadBetter/issues" },
-  "categories": ["appearance", "language-support"],
-  "tags": ["dark mode"],
+  "homepage": {
+    "en-US": "https://github.com/imigueldiaz/ReadBetter"
+  },
+  "support_url": {
+    "en-US": "https://github.com/imigueldiaz/ReadBetter/issues"
+  },
+  "categories": [
+    "appearance",
+    "language-support"
+  ],
+  "tags": [
+    "dark mode"
+  ],
   "version": {
+    "custom_license": {
+      "name": {
+        "en-US": "GNU General Public License v3.0 or later"
+      },
+      "text": {
+        "en-US": "Copyright (C) 2026 imigueldiaz\n\nThis program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.\n\nThis program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details: https://www.gnu.org/licenses/gpl-3.0.html\n\nThe full license text is included in the add-on as LICENSE. Bundled libraries and fonts keep their own licenses, included in vendor/."
+      }
+    },
     "approval_notes": "No minified or bundled code. vendor/ holds unmodified copies of @mozilla/readability (Readability.js) and dompurify (dist/purify.es.mjs, renamed purify.js) from npm; the innerHTML warnings come from those two files. Extracted page HTML is always sanitized with DOMPurify before being inserted. To test: open any news article and press the toolbar button."
   }
 }
