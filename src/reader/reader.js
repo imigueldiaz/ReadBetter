@@ -2,6 +2,7 @@ import { DEFAULTS, loadSettings, saveSettings, loadArticle, updateArticle, loadS
 import { THEMES, FONTS, themeColors } from './themes.js';
 import { safeFragment } from './content.js';
 import { CITATION_STYLES, cite, guessAuthors, toPlain } from './citation.js';
+import { articleMarkdown, fileName, quote } from './markdown.js';
 import { typeset } from '../typography/typeset.js';
 import { resolveLang, suggestLang } from '../typography/language.js';
 import { profileFor, LANGUAGES } from '../typography/profiles.js';
@@ -84,36 +85,131 @@ function renderText() {
 
 let citation = [];
 
+const citationStyle = () => (settings.citation in CITATION_STYLES ? settings.citation : null);
+const currentAuthors = () => article.authors ?? guessAuthors(article.byline, { siteName: article.siteName, lang: currentLang().lang });
+const citeAs = (style) => cite(style, { ...article, authors: currentAuthors(), accessedAt: article.savedAt }, t('uiLang'));
+
+const citationNodes = (parts) => parts.map((part) => {
+  if (typeof part === 'string') return part;
+  const italic = document.createElement('i');
+  italic.textContent = part.i;
+  return italic;
+});
+
 function renderCitation() {
-  const style = settings.citation in CITATION_STYLES ? settings.citation : null;
+  const style = citationStyle();
   $('citation').hidden = !style;
   $('copyStatus').textContent = '';
   if (!style) return;
-  const authors = article.authors ?? guessAuthors(article.byline, { siteName: article.siteName, lang: currentLang().lang });
-  if (document.activeElement !== $('citationAuthors')) $('citationAuthors').value = authors;
-  citation = cite(style, { ...article, authors, accessedAt: article.savedAt }, t('uiLang'));
+  if (document.activeElement !== $('citationAuthors')) $('citationAuthors').value = currentAuthors();
+  citation = citeAs(style);
   $('citationTitle').textContent = `${t('citation')} (${CITATION_STYLES[style]})`;
   $('citationText').classList.toggle('code', style === 'bibtex');
-  $('citationText').replaceChildren(...citation.map((part) => {
-    if (typeof part === 'string') return part;
-    const italic = document.createElement('i');
-    italic.textContent = part.i;
-    return italic;
-  }));
+  $('citationText').replaceChildren(...citationNodes(citation));
 }
 
-/** Copia con formato (para conservar la cursiva en un procesador de textos) y como texto simple. */
+/** Copia como texto simple y, si se da, con formato (conserva la cursiva en un procesador de textos). */
+function writeClipboard(plain, html) {
+  const blobs = { 'text/plain': new Blob([plain], { type: 'text/plain' }) };
+  if (html) blobs['text/html'] = new Blob([html], { type: 'text/html' });
+  return navigator.clipboard.write([new ClipboardItem(blobs)]);
+}
+
 async function copyCitation() {
   try {
-    const blobs = { 'text/plain': new Blob([toPlain(citation)], { type: 'text/plain' }) };
-    if (settings.citation !== 'bibtex') blobs['text/html'] = new Blob([$('citationText').innerHTML], { type: 'text/html' });
-    await navigator.clipboard.write([new ClipboardItem(blobs)]);
+    await writeClipboard(toPlain(citation), settings.citation !== 'bibtex' && $('citationText').innerHTML);
     $('copyStatus').textContent = t('copied');
   } catch (error) {
     console.warn('ReadBetter: no se pudo copiar', error);
     getSelection().selectAllChildren($('citationText'));
     $('copyStatus').textContent = t('copyFailed');
   }
+}
+
+// ── Exportar y copiar fragmentos ────────────────────────────────────────
+
+let toastTimer;
+function toast(message) {
+  $('toast').textContent = message;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $('toast').textContent = ''; }, 4000);
+}
+
+async function copyAndTell(message, plain, html) {
+  try {
+    await writeClipboard(plain, html);
+    toast(t(message));
+  } catch (error) {
+    console.warn('ReadBetter: no se pudo copiar', error);
+    toast(t('copyError'));
+  }
+}
+
+/** Exporta el texto tal como se ve: corregido u original. */
+const markdown = () => articleMarkdown({
+  article,
+  authors: currentAuthors(),
+  title: $('title').textContent,
+  lang: currentLang().lang,
+  content: $('content'),
+  citation: citationStyle() && citation,
+  style: citationStyle(),
+});
+
+function downloadMarkdown() {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([markdown()], { type: 'text/markdown;charset=utf-8' }));
+  link.download = fileName($('title').textContent);
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+}
+
+/** La parte de la selección que cae dentro del texto del artículo, o null. */
+function selectedRange() {
+  const selection = getSelection();
+  const content = $('content');
+  if (!selection.rangeCount || !selection.getRangeAt(0).intersectsNode(content)) return null;
+  const selected = selection.getRangeAt(0);
+  // Rango nuevo, no cloneRange(): en Gecko el clon de la selección conserva el final antiguo tras recortarlo.
+  const range = document.createRange();
+  range.selectNodeContents(content);
+  if (selected.compareBoundaryPoints(Range.START_TO_START, range) > 0) range.setStart(selected.startContainer, selected.startOffset);
+  if (selected.compareBoundaryPoints(Range.END_TO_END, range) < 0) range.setEnd(selected.endContainer, selected.endOffset);
+  return range.toString().trim() ? range : null;
+}
+
+function placeFragmentButton() {
+  const button = $('copyFragment');
+  const range = selectedRange();
+  button.hidden = !range;
+  if (!range) return;
+  const box = [...range.getClientRects()].at(-1) ?? range.getBoundingClientRect();
+  // Junto al final de la selección, pero siempre a la vista.
+  const top = Math.min(Math.max(box.bottom + 8, 60), innerHeight - button.offsetHeight - 8);
+  const left = Math.min(Math.max(box.right - button.offsetWidth / 2, 8), root.clientWidth - button.offsetWidth - 8);
+  button.style.top = `${top + scrollY}px`;
+  button.style.left = `${left + scrollX}px`;
+}
+
+/** Copia la selección como cita en bloque, seguida de la referencia. */
+async function copyFragment() {
+  const range = selectedRange();
+  if (!range) return;
+  const selection = getSelection();
+  $('copyFragment').hidden = true;
+  selection.removeAllRanges();
+  selection.addRange(range); // se copia exactamente lo que queda seleccionado
+  const text = selection.toString().replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+
+  const style = citationStyle() ?? 'apa';
+  const parts = citeAs(style);
+  const block = document.createElement('blockquote');
+  block.lang = $('article').lang;
+  block.append(range.cloneContents());
+  for (const a of block.querySelectorAll('a[href^="#"]')) a.replaceWith(...a.childNodes); // notas: fuera del artículo no llevan a nada
+  const reference = document.createElement(style === 'bibtex' ? 'pre' : 'p');
+  reference.append(...citationNodes(parts));
+  await copyAndTell('copiedFragment', `${quote(text)}\n\n${toPlain(parts)}`, block.outerHTML + reference.outerHTML);
 }
 
 // ── Correcciones a la vista ─────────────────────────────────────────────
@@ -197,7 +293,7 @@ async function checkLang() {
 function showMissing() {
   $('title').textContent = t('expired');
   $('panel').remove();
-  document.querySelector('[popovertarget]').remove();
+  for (const button of document.querySelectorAll('[popovertarget]')) button.remove();
 }
 
 function leave() {
@@ -284,6 +380,21 @@ if (article) {
   renderText();
   renderCitation();
   $('copyCitation').addEventListener('click', copyCitation);
+  $('copyMarkdown').addEventListener('click', () => {
+    $('exportMenu').hidePopover();
+    copyAndTell('copiedMarkdown', markdown());
+  });
+  $('downloadMarkdown').addEventListener('click', () => {
+    $('exportMenu').hidePopover();
+    downloadMarkdown();
+  });
+  let selectionTimer;
+  document.addEventListener('selectionchange', () => {
+    clearTimeout(selectionTimer);
+    selectionTimer = setTimeout(placeFragmentButton, 150);
+  });
+  $('copyFragment').addEventListener('mousedown', (e) => e.preventDefault()); // que el clic no deshaga la selección
+  $('copyFragment').addEventListener('click', copyFragment);
   $('citationAuthors').addEventListener('input', ({ target }) => {
     article = { ...article, authors: target.value };
     renderCitation();

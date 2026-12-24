@@ -39,6 +39,10 @@ Reglas que no se deben romper:
 
 Módulo puro que devuelve fragmentos de texto y cursiva. Se redacta en el idioma de la interfaz y se genera a partir de los datos originales, no del texto ya corregido. La separación de apellidos es una heurística: por eso la autoría es editable. Si falta un dato se omite o se marca (`s. f.`), nunca se inventa.
 
+## Markdown (`src/reader/markdown.js`)
+
+Módulo puro: recibe el DOM ya saneado y no lo modifica. Exporta el texto que se ve, corregido u original. Lo que Markdown no puede expresar va como HTML en línea; un signo del texto que Markdown interpretaría se escapa. Las combinaciones de celdas se rellenan con celdas vacías.
+
 ## Seguridad y privacidad
 
 - El HTML de la página no es fiable: solo entra en el DOM a través de `safeFragment`. No uses `innerHTML`.

@@ -42,14 +42,14 @@ export function guessAuthors(byline, { siteName, lang } = {}) {
   return names.map((n) => n.done ?? (n.toLowerCase() === siteName?.toLowerCase() ? n : invert(n, lang))).join('; ');
 }
 
-const parseAuthors = (text) => String(text ?? '').split(';').map((s) => s.trim()).filter(Boolean).map((s) => {
+export const parseAuthors = (text) => String(text ?? '').split(';').map((s) => s.trim()).filter(Boolean).map((s) => {
   const [family, ...given] = s.split(',').map((p) => p.trim());
   return { family, given: given.join(' ').trim() };
 });
 
 const initials = (given) => words(given).map((w) => w.split('-').filter(Boolean).map((p) => `${[...p][0].toUpperCase()}.`).join('-')).join(' ');
 const inverted = (a) => (a.given ? `${a.family}, ${a.given}` : a.family);
-const natural = (a) => (a.given ? `${a.given} ${a.family}` : a.family);
+export const natural = (a) => (a.given ? `${a.given} ${a.family}` : a.family);
 
 // ── Fechas ──────────────────────────────────────────────────────────────
 
@@ -59,11 +59,11 @@ export function parseDate(value) {
   if (!y || Number(m ?? 1) < 1 || Number(m ?? 1) > 12 || Number(d ?? 1) < 1 || Number(d ?? 1) > 31) return null;
   return { y, m: m ? Number(m) : null, d: d ? Number(d) : null };
 }
-const localDate = (ms) => {
+export const localDate = (ms) => {
   const now = new Date(ms);
   return { y: String(now.getFullYear()), m: now.getMonth() + 1, d: now.getDate() };
 };
-const isoDate = ({ y, m, d }) => [y, m, d].filter(Boolean).map((n) => String(n).padStart(2, '0')).join('-');
+export const isoDate = ({ y, m, d }) => [y, m, d].filter(Boolean).map((n) => String(n).padStart(2, '0')).join('-');
 
 const L10N = {
   es: {

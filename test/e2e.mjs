@@ -6,7 +6,7 @@
 //   SHOTS=carpeta npm run test:e2e   guarda además capturas
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import puppeteer from 'puppeteer-core';
@@ -62,7 +62,9 @@ api.tabs.onUpdated.addListener((id, change, tab) => {
 async function check({ name, dist, options }) {
   const isGecko = name === 'gecko';
   const dir = isGecko ? geckoTestCopy() : join(root, 'dist', dist);
-  const browser = await puppeteer.launch({ headless: true, ...options });
+  const downloads = mkdtempSync(join(tmpdir(), 'readbetter-descargas-'));
+  const extraPrefsFirefox = { ...options.extraPrefsFirefox, 'browser.download.folderList': 2, 'browser.download.dir': downloads, 'browser.download.useDownloadDir': true, 'browser.download.always_ask_before_handling_new_types': false };
+  const browser = await puppeteer.launch({ headless: true, ...options, ...(isGecko ? { extraPrefsFirefox } : { downloadBehavior: { policy: 'allow', downloadPath: downloads } }) });
   try {
     const extension = await browser.installExtension(dir);
     if (!isGecko) {
@@ -138,6 +140,50 @@ async function check({ name, dist, options }) {
     const [plain, html] = await tab.evaluate(() => window.copied);
     assert.equal(plain, await citation());
     assert.match(html, /<i>La biblioteca bajo la lluvia<\/i>/);
+
+    // Copiar un fragmento: la selección se sale del artículo y se recorta a él
+    const waitCopy = async () => {
+      await tab.waitForSelector('#toast:not(:empty)');
+      assert.doesNotMatch(await tab.$eval('#toast', (el) => el.textContent), /No se|Could not/);
+      return tab.evaluate(() => { document.querySelector('#toast').textContent = ''; return window.copied; });
+    };
+    await tab.evaluate(() => {
+      const last = document.querySelector('#content').querySelectorAll('p');
+      getSelection().setBaseAndExtent(last[last.length - 1].firstChild, 0, document.querySelector('#citationTitle').firstChild, 2);
+    });
+    await tab.waitForSelector('#copyFragment:not([hidden])');
+    const beside = await tab.evaluate(() => {
+      const button = document.querySelector('#copyFragment').getBoundingClientRect();
+      return button.bottom < document.querySelector('#citationTitle').getBoundingClientRect().top;
+    });
+    assert.ok(beside, 'el botón queda junto al texto, no junto a lo que sobra de la selección');
+    await tab.$eval('#copyFragment', (el) => el.scrollIntoView({ block: 'center' }));
+    await shot('fragmento');
+    await tab.click('#copyFragment');
+    const [quotePlain, quoteHtml] = await waitCopy();
+    assert.equal(quotePlain, `> ${filler.trim()}\n\n${await citation()}`);
+    assert.match(quoteHtml, /^<blockquote lang="es-ES">[^]*<\/blockquote><p>García Márquez, G\. .*<i>La biblioteca/);
+    await tab.evaluate(() => getSelection().removeAllRanges());
+    await tab.waitForSelector('#copyFragment[hidden]');
+
+    // Exportar
+    await tab.evaluate(() => {
+      navigator.clipboard.write = async ([item]) => { window.copied = await (await item.getType('text/plain')).text(); };
+    });
+    await tab.click('[popovertarget=exportMenu]');
+    await shot('exportar');
+    await tab.click('#copyMarkdown');
+    const exported = await waitCopy();
+    assert.match(exported, /^---\ntitle: "La biblioteca bajo la lluvia"\nauthor: \["Gabriel García Márquez"\]\n/);
+    assert.match(exported, /\n# La biblioteca bajo la lluvia\n\n20\/12\n\nEl bibliotecario —viejo y cansado— dijo «buenas tardes»/);
+    assert.match(exported, /\n## El segundo piso\n[^]*`"a" - "b"`[^]*\n> Era una tarde[^]*\n---\n\nGarcía Márquez, G\. .*\*La biblioteca bajo la lluvia\*.*<http:.*>\n$/);
+    await tab.click('[popovertarget=exportMenu]');
+    await tab.click('#downloadMarkdown');
+    const file = 'La biblioteca bajo la lluvia.md';
+    for (let i = 0; i < 100 && !readdirSync(downloads).includes(file); i++) await new Promise((r) => setTimeout(r, 50));
+    assert.deepEqual(readdirSync(downloads), [file]);
+    assert.equal(readFileSync(join(downloads, file), 'utf8'), exported);
+
     await tab.$eval('#citationAuthors', (el) => { el.value = 'Pérez, Ana'; el.dispatchEvent(new Event('input')); });
     assert.match(await citation(), /^Pérez, A\. \(/);
     await tab.$eval('#citation', (el) => el.scrollIntoView({ block: 'end' }));
@@ -150,7 +196,7 @@ async function check({ name, dist, options }) {
     await set('quotes', 'curly');
     assert.match(await tab.$eval('#content', (el) => el.textContent), /“buenas tardes”/);
     await set('theme', 'ember');
-    await tab.click('[popovertarget]');
+    await tab.click('[popovertarget=panel]');
     await shot('panel');
     // Recarga desde la página: BiDi no completa reload() en páginas de extensión.
     await tab.evaluate(() => { document.querySelector('#content').remove(); location.reload(); });
@@ -206,6 +252,7 @@ async function check({ name, dist, options }) {
     }
   } finally {
     await browser.close();
+    rmSync(downloads, { recursive: true, force: true });
     if (isGecko) rmSync(dir, { recursive: true, force: true });
   }
 }

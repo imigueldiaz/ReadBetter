@@ -275,5 +275,26 @@
   },
   "keepLang": {
     "message": "Keep as is"
+  },
+  "export": {
+    "message": "Export"
+  },
+  "copyMarkdown": {
+    "message": "Copy as Markdown"
+  },
+  "downloadMarkdown": {
+    "message": "Download as Markdown (.md)"
+  },
+  "copyFragment": {
+    "message": "Copy with citation"
+  },
+  "copiedMarkdown": {
+    "message": "Article copied as Markdown."
+  },
+  "copiedFragment": {
+    "message": "Excerpt copied with its citation."
+  },
+  "copyError": {
+    "message": "Could not copy."
   }
 }

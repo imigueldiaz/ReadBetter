@@ -17,8 +17,14 @@
       <option value="changes"></option>
       <option value="original" data-i18n="viewOriginal"></option>
     </select>
+    <button type="button" popovertarget="exportMenu" data-i18n="export"></button>
     <button type="button" popovertarget="panel" data-i18n="settings"></button>
   </nav>
+
+  <div id="exportMenu" popover>
+    <button type="button" id="copyMarkdown" data-i18n="copyMarkdown"></button>
+    <button type="button" id="downloadMarkdown" data-i18n="downloadMarkdown"></button>
+  </div>
 
   <form id="panel" popover autocomplete="off">
     <fieldset>
@@ -91,6 +97,7 @@
     </header>
     <div id="content"></div>
   </main>
+  <button type="button" id="copyFragment" data-i18n="copyFragment" hidden></button>
 
   <aside id="citation" aria-labelledby="citationTitle" hidden>
     <h2 id="citationTitle"></h2>
@@ -101,5 +108,6 @@
     </div>
     <p class="hint"><span data-i18n="citationHint"></span> <span id="copyStatus" role="status"></span></p>
   </aside>
+  <p id="toast" role="status"></p>
 </body>
 </html>
