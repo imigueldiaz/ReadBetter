@@ -48,7 +48,10 @@ function applyStyle() {
   const indented = settings.paragraph === 'indent' || (settings.paragraph === 'auto' && layout.indent !== null);
   const justified = settings.align === 'justify' || (settings.align === 'auto' && layout.justify);
   const main = $('article');
+  const gap = settings.gap ?? (indented ? 0 : 1);
   main.style.setProperty('--indent', layout.indent ?? '1.5em');
+  main.style.setProperty('--gap', `${gap}em`);
+  panel.elements.gap.value = gap;
   main.classList.toggle('indented', indented);
   main.classList.toggle('indent-first', indented && layout.indentFirst);
   main.classList.toggle('justified', justified);
@@ -128,6 +131,7 @@ function onInput({ target }) {
   if (!(target.name in DEFAULTS)) return;
   const value = target.type === 'checkbox' ? target.checked : target.type === 'range' ? Number(target.value) : target.value;
   settings = { ...settings, [target.name]: value };
+  if (target.name === 'paragraph') settings.gap = null; // cada tipo de párrafo tiene su espacio habitual
   if (TEXT_SETTINGS.has(target.name)) renderText();
   applyStyle();
   saveSettings(settings);

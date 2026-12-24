@@ -11,6 +11,7 @@ export const DEFAULTS = Object.freeze({
   leading: 1.6,
   align: 'auto',
   paragraph: 'auto',
+  gap: null, // espacio entre párrafos en em; null = el habitual del tipo de párrafo
   hyphens: true,
   quotes: 'auto',
   dashes: true,

@@ -99,6 +99,9 @@
   "paragraph": {
     "message": "Paragraphs"
   },
+  "gap": {
+    "message": "Paragraph spacing"
+  },
   "byLanguage": {
     "message": "By language"
   },

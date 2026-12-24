@@ -41,12 +41,11 @@ h2 { font-size: 1.4em; }
 h3 { font-size: 1.18em; }
 h4, h5, h6 { font-size: 1em; }
 
-#content p { margin: 0 0 1em; text-wrap: pretty; }
+#content p { margin: 0 0 var(--gap); text-wrap: pretty; }
 .hyphenated :is(p, li, dd) { hyphens: auto; hyphenate-limit-chars: 6 3 3; }
 .justified :is(p, li, dd) { text-align: justify; }
 
-/* Párrafo de libro: sangría en lugar de línea en blanco, salvo tras un título u otro bloque. */
-.indented #content p { margin: 0; }
+/* Párrafo de libro: con sangría, salvo tras un título u otro bloque. */
 .indented #content p + p { text-indent: var(--indent); }
 .indented.indent-first #content p { text-indent: var(--indent); }
 .indented #content p:has(img, video) { text-indent: 0; margin-block: 1em; }

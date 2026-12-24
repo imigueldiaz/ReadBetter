@@ -116,6 +116,15 @@ async function check({ name, dist, options }) {
     assert.equal(state.title, 'La biblioteca bajo la lluvia');
     await shot('es');
 
+    const gap = () => tab.$eval('#content p', (el) => parseFloat(getComputedStyle(el).marginBottom) / parseFloat(getComputedStyle(el).fontSize));
+    assert.equal(await gap(), 0, 'con sangría no hay espacio entre párrafos');
+    await set('paragraph', 'spaced');
+    assert.equal(await gap(), 1);
+    await set('paragraph', 'auto');
+    assert.equal(await gap(), 0, 'cambiar el tipo de párrafo recupera su espacio habitual');
+    await set('gap', '0.5');
+    assert.equal(await gap(), 0.5);
+
     await set('quotes', 'curly');
     assert.match(await tab.$eval('#content', (el) => el.textContent), /“buenas tardes”/);
     await set('theme', 'ember');
@@ -125,6 +134,8 @@ async function check({ name, dist, options }) {
     await tab.evaluate(() => { document.querySelector('#content').remove(); location.reload(); });
     await tab.waitForSelector('#content p');
     assert.equal(await tab.$eval('[name=quotes]', (el) => el.value), 'curly', 'los ajustes persisten');
+    assert.equal(await gap(), 0.5);
+    assert.equal(await tab.$eval('[name=gap]', (el) => el.value), '0.5');
 
     await tab.keyboard.press('Escape');
     await tab.click('#close');
