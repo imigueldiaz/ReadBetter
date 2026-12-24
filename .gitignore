@@ -9,6 +9,7 @@ web-ext-artifacts/
 # Claves y secretos (firma en AMO, clave de empaquetado de Chrome)
 .env
 .env.*
+!.env.example
 *.pem
 
 # Configuración local

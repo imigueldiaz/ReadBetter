@@ -34,7 +34,7 @@ npm run build
 
 **Firefox o LibreWolf, para probar:** abre `about:debugging#/runtime/this-firefox`, pulsa «Cargar complemento temporal» y elige `dist/firefox/manifest.json`. Desaparece al cerrar el navegador.
 
-**Firefox o LibreWolf, permanente:** hay que firmarla. El comando te pide tus [credenciales de addons.mozilla.org](https://addons.mozilla.org/developers/addon/api/key/) y no las guarda (también las acepta en `WEB_EXT_API_KEY` y `WEB_EXT_API_SECRET`):
+**Firefox o LibreWolf, permanente:** hay que firmarla. El comando te pide tus [credenciales de addons.mozilla.org](https://addons.mozilla.org/developers/addon/api/key/) y no las guarda. Para no escribirlas cada vez, copia `.env.example` a `~/.readbetter.env` y rellénalo. También vale un `.env` en el proyecto, que git ignora, pero no si la carpeta se sincroniza con la nube.
 
 ```sh
 npm run sign:firefox

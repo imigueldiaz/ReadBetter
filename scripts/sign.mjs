@@ -1,7 +1,8 @@
-// Pide las credenciales de addons.mozilla.org, compila y firma la extensión para Firefox/LibreWolf.
-// Las credenciales solo existen en memoria y en el entorno del proceso web-ext; nunca se guardan.
+// Compila y firma la extensión para Firefox/LibreWolf con las credenciales de addons.mozilla.org.
+// Las busca en el entorno, en ~/.readbetter.env y en .env, por ese orden; si faltan, las pide y no las guarda.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { Writable } from 'node:stream';
@@ -17,6 +18,10 @@ function fail(message) {
 
 if (existsSync(artifacts) && readdirSync(artifacts).some((f) => f.endsWith(`-${version}.xpi`))) {
   fail(`La versión ${version} ya está firmada en web-ext-artifacts/.\nSúbela antes con: npm version patch --no-git-tag-version`);
+}
+
+for (const file of [join(homedir(), '.readbetter.env'), join(root, '.env')]) {
+  if (existsSync(file)) process.loadEnvFile(file); // no pisa lo que ya esté definido
 }
 
 let hidden = false;
