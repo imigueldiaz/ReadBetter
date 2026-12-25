@@ -4,8 +4,8 @@ import { PASSES, OPAQUE, BREAK } from './passes.js';
 import { profileFor, QUOTE_STYLES } from './profiles.js';
 import { baseLang, normalizeLang } from './language.js';
 
-const INLINE = new Set('A ABBR ACRONYM B BDI BDO BIG CITE DEL DFN EM FONT I INS LABEL MARK Q S SMALL SPAN STRIKE STRONG SUB SUP TIME U WBR'.split(' '));
-const SKIP = new Set('AUDIO BUTTON CANVAS CODE IMG KBD MATH OBJECT PICTURE PRE SAMP SCRIPT STYLE SVG TEXTAREA TT VAR VIDEO'.split(' '));
+const INLINE = new Set('A ABBR ACRONYM B BDI BDO BIG CITE DATA DEL DFN EM FONT I INS LABEL MARK NOBR Q RB RTC RUBY S SMALL SPAN STRIKE STRONG SUB SUP TIME U WBR'.split(' '));
+const SKIP = new Set('AUDIO BUTTON CANVAS CODE IMG KBD MATH OBJECT PICTURE PRE RP RT SAMP SCRIPT STYLE SVG TEXTAREA TT VAR VIDEO'.split(' '));
 
 /** options: { quotes: 'auto'|'keep'|estilo, dashes, ellipsis, spaces: boolean } */
 function planFor(lang, options) {

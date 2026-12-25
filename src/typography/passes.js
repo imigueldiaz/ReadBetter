@@ -197,7 +197,10 @@ export function dashes(text, profile, { dialogue = false } = {}) {
   }
 
   if (profile.ranges) {
-    for (const m of text.matchAll(YEAR_RANGE)) edits.push({ start: m.index + 4, end: m.index + 5, text: '–' });
+    for (const m of text.matchAll(YEAR_RANGE)) {
+      // Si no crece no es un intervalo de años, sino un teléfono o una referencia.
+      if (Number(m[2]) > Number(m[1])) edits.push({ start: m.index + 4, end: m.index + 5, text: '–' });
+    }
   }
   return edits.sort((a, b) => a.start - b.start);
 }
@@ -215,7 +218,8 @@ const AFTER_WORD = `(?<=[\\p{L}\\p{N}${OPAQUE}»”’)\\]…%])`;
 const BEFORE_GAP = `(?=${WS}|${BREAK}|[»”)]|$)`;
 const FR_THIN = new RegExp(`${AFTER_WORD}(${WS}*)(?=[;!?]+${BEFORE_GAP})`, 'gu');
 const FR_COLON = new RegExp(`${AFTER_WORD}(${WS}*)(?=:${BEFORE_GAP})`, 'gu');
-const strayBefore = (marks) => new RegExp(`${AFTER_WORD}(${WS}+)(?=[${marks}]+${BEFORE_GAP})`, 'gu');
+// El espacio de «:)» y «;)» es de un emoticono, no una errata.
+const strayBefore = (marks) => new RegExp(`${AFTER_WORD}(${WS}+)(?![:;]\\))(?=[${marks}]+${BEFORE_GAP})`, 'gu');
 // Signos ante los que sobra cualquier espacio, según el estilo de puntuación.
 const STRAY_BEFORE = { tidy: strayBefore(',;:!?'), fr: strayBefore(','), 'fr-CA': strayBefore(',;!?') };
 const STRAY_AFTER = new RegExp(`(?<=[¿¡])(${WS}+)(?=[\\p{L}¿¡])`, 'gu');

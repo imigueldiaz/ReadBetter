@@ -22,6 +22,10 @@ const cases = (lang, table) => {
 };
 
 cases('es', [
+  ['Ver <data>x</data> - Nota final', 'Ver <data>x</data> - Nota final'],
+  ['Ver <ruby>漢<rt>kan</rt></ruby> - Nota final', 'Ver <ruby>漢<rt>kan</rt></ruby> - Nota final'],
+  ['Genial :)', 'Genial :)'],
+  ['Vale ;) , sí', 'Vale ;), sí'],
   ['Dijo "hola" y se fue', 'Dijo «hola» y se fue'],
   ['Dijo “hola ‘amigo’ mío” ayer', 'Dijo «hola “amigo” mío» ayer'],
   ['Leyó "el <em>"Quijote"</em> entero".', 'Leyó «el <em>“Quijote”</em> entero».'],
@@ -127,3 +131,8 @@ test('typeset informa de los tramos cambiados', () => {
   assert.deepEqual(marked('<p>¿ Qué ?</p>'), ['', '']);
   assert.deepEqual(marked('<p>Una "<em>cita</em>" aquí</p>').sort(), ['«', '»']); // el orden entre nodos no importa
 });
+
+cases('en', [
+  ['From 1990-1995', 'From 1990–1995'],
+  ['Call 1900-1234', 'Call 1900-1234'],
+]);

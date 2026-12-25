@@ -3,15 +3,17 @@ import DOMPurify from '../vendor/purify.js';
 
 const ID_PREFIX = 'user-content-'; // el que añade SANITIZE_NAMED_PROPS
 
-export function safeFragment(html, { embedLabel }) {
+export function safeFragment(html, { embedLabel, baseUrl }) {
   const doc = new DOMParser().parseFromString(html, 'text/html'); // inerte: no ejecuta ni descarga nada
 
   for (const frame of doc.querySelectorAll('iframe, embed, object')) {
     const src = frame.getAttribute('src') ?? frame.getAttribute('data') ?? '';
-    if (!/^https?:/i.test(src)) { frame.remove(); continue; }
+    let url = null;
+    try { if (src) url = new URL(src, baseUrl); } catch { /* dirección mal formada: se descarta */ }
+    if (!/^https?:$/.test(url?.protocol)) { frame.remove(); continue; }
     const link = doc.createElement('a');
-    link.href = src;
-    link.textContent = `${embedLabel} (${new URL(src).hostname})`;
+    link.href = url.href;
+    link.textContent = `${embedLabel} (${url.hostname})`;
     const p = doc.createElement('p');
     p.append(link);
     frame.replaceWith(p);

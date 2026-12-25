@@ -19,6 +19,7 @@ const body = `
   <p>- ¿Cierran ya? - preguntó Inés -. Aún me falta un capítulo.</p>
   <p>- Quedan diez minutos - respondió él.</p>
   <h2>El segundo piso</h2>
+  <iframe src="//www.youtube.com/embed/abc"></iframe><iframe src="https://www.youtube.com:x/embed/abc"></iframe>
   <p>${filler}${filler}</p><p>${filler}El 50 % de las salas estaba vacío. <code>"a" - "b"</code></p>
   <p>${filler}<img src="x" onerror="document.title='pwned'"><a href="javascript:alert(1)">trampa</a></p>
   <blockquote><p>${filler}</p></blockquote><p>${filler}</p>`;
@@ -115,6 +116,7 @@ async function check({ name, dist, options }) {
     assert.ok(state.indent > 0 && state.first === 0, 'sangría salvo en el primer párrafo');
     assert.ok(state.font, 'la fuente incluida se carga');
     assert.equal(state.unsafe, 0);
+    assert.equal(await tab.$eval('#content a[href*="youtube"]', (el) => el.href), 'http://www.youtube.com/embed/abc', 'vídeo sin protocolo: queda como enlace');
     assert.equal(state.title, 'La biblioteca bajo la lluvia');
     await shot('es');
 
@@ -180,7 +182,8 @@ async function check({ name, dist, options }) {
     await tab.click('[popovertarget=exportMenu]');
     await tab.click('#downloadMarkdown');
     const file = 'La biblioteca bajo la lluvia.md';
-    for (let i = 0; i < 100 && !readdirSync(downloads).includes(file); i++) await new Promise((r) => setTimeout(r, 50));
+    // Gecko crea el archivo vacío antes de escribirlo: se espera a que tenga contenido.
+    for (let i = 0; i < 100 && !(readdirSync(downloads).includes(file) && readFileSync(join(downloads, file), 'utf8')); i++) await new Promise((r) => setTimeout(r, 50));
     assert.deepEqual(readdirSync(downloads), [file]);
     assert.equal(readFileSync(join(downloads, file), 'utf8'), exported);
 
@@ -198,6 +201,16 @@ async function check({ name, dist, options }) {
     await set('theme', 'ember');
     await tab.click('[popovertarget=panel]');
     await shot('panel');
+    // Un cambio hecho en otro lector se aplica en este
+    await tab.evaluate(async () => {
+      document.hasFocus = () => false;
+      const { storage } = globalThis.browser ?? chrome;
+      const { settings } = await storage.local.get('settings');
+      await storage.local.set({ settings: { ...settings, size: 30 } });
+    });
+    await tab.waitForSelector('html[style*="--size: 30px"]');
+    assert.equal(await tab.$eval('[name=size]', (el) => el.value), '30');
+    await tab.evaluate(() => { delete document.hasFocus; });
     // Recarga desde la página: BiDi no completa reload() en páginas de extensión.
     await tab.evaluate(() => { document.querySelector('#content').remove(); location.reload(); });
     await tab.waitForSelector('#content p');

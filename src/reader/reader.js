@@ -75,7 +75,7 @@ function renderText() {
 
   $('title').textContent = article.title;
   $('byline').textContent = article.byline ?? '';
-  $('content').replaceChildren(safeFragment(article.content, { embedLabel: t('embed') }));
+  $('content').replaceChildren(safeFragment(article.content, { embedLabel: t('embed'), baseUrl: article.url }));
   showChanges(view === 'original' ? null : typeset(main, lang, settings));
   document.title = $('title').textContent;
   $('langHint').textContent = t(`lang_${source}`, languageNames.of(lang));
@@ -401,6 +401,15 @@ if (article) {
     updateArticle(articleId, article);
   });
   panel.addEventListener('input', onInput);
+  // Cambios hechos en otro lector: sin esto, el siguiente guardado de este los desharía.
+  api.storage.onChanged.addListener((changes, area) => {
+    if (area !== 'local' || !changes.settings || document.hasFocus()) return; // con el foco, el cambio es propio
+    settings = { ...DEFAULTS, ...changes.settings.newValue };
+    fillPanel();
+    renderText();
+    renderCitation();
+    applyStyle();
+  });
   panel.addEventListener('submit', (e) => e.preventDefault());
   $('articleLang').addEventListener('change', ({ target }) => chooseLang(target.value, $('rememberSite').checked));
   $('rememberSite').addEventListener('change', ({ target }) => chooseLang(chosenLang(), target.checked));

@@ -25,6 +25,8 @@ test('autoría a partir de la firma', () => {
     ['García, Ana', 'García, Ana'],
     ['Ana García, Luis Pérez', 'García, Ana; Pérez, Luis'],
     ['El País', 'El País'],
+    ['Redacción El País', 'Redacción El País'],
+    ['Elena Paisano', 'Paisano, Elena'],
     ['Redacción', 'Redacción'],
     ['https://facebook.com/x', ''],
     [null, ''],

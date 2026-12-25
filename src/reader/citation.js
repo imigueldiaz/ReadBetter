@@ -39,7 +39,7 @@ export function guessAuthors(byline, { siteName, lang } = {}) {
       return a ? [a, b] : [part];
     });
   });
-  return names.map((n) => n.done ?? (n.toLowerCase() === siteName?.toLowerCase() ? n : invert(n, lang))).join('; ');
+  return names.map((n) => n.done ?? (siteName && ` ${n} `.toLowerCase().includes(` ${siteName.toLowerCase()} `) ? n : invert(n, lang))).join('; ');
 }
 
 export const parseAuthors = (text) => String(text ?? '').split(';').map((s) => s.trim()).filter(Boolean).map((s) => {

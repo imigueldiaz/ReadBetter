@@ -43,14 +43,22 @@ export async function saveSiteLang(host, lang) {
 
 export async function saveArticle(article) {
   const all = await api.storage.session.get(null);
-  const old = Object.keys(all)
+  const kept = Object.keys(all)
     .filter((k) => k.startsWith(PREFIX))
-    .sort((a, b) => all[b].savedAt - all[a].savedAt)
-    .slice(MAX_ARTICLES - 1);
+    .sort((a, b) => all[b].savedAt - all[a].savedAt);
+  const old = kept.splice(MAX_ARTICLES - 1);
   if (old.length) await api.storage.session.remove(old);
   const id = crypto.randomUUID();
-  await api.storage.session.set({ [PREFIX + id]: { ...article, savedAt: Date.now() } });
-  return id;
+  for (;;) {
+    try {
+      await api.storage.session.set({ [PREFIX + id]: { ...article, savedAt: Date.now() } });
+      return id;
+    } catch (error) {
+      // Sin espacio: se sacrifica el artículo más antiguo y se reintenta.
+      if (!kept.length) throw error;
+      await api.storage.session.remove(kept.pop());
+    }
+  }
 }
 
 export async function loadArticle(id) {

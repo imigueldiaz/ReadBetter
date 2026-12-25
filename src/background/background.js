@@ -18,7 +18,13 @@ async function openReader(tab) {
   }
   if (!article) return showFailure(tab.id);
 
-  const id = await saveArticle(article);
+  let id;
+  try {
+    id = await saveArticle(article);
+  } catch (error) {
+    console.warn('ReadBetter: no se pudo guardar el artículo', error);
+    return showFailure(tab.id);
+  }
   const query = new URLSearchParams({ id, src: article.url });
   return api.tabs.update(tab.id, { url: `${READER}?${query}` });
 }
