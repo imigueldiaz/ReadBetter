@@ -1,7 +1,7 @@
-// Se inyecta en la página tras Readability.js. Su última expresión es lo que recibe background.js.
+// Se inyecta en la página tras Readability.js, site-rules.js y rules.js. Su última expresión es lo que recibe background.js.
 (() => {
   if (!document.body) return null;
-  const parsed = new Readability(document.cloneNode(true)).parse();
+  const parsed = new Readability(applySiteRules(document.cloneNode(true), location.hostname)).parse();
   if (!parsed?.content) return null;
 
   const meta = (selector) => document.querySelector(selector)?.content;

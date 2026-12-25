@@ -37,5 +37,7 @@ export function safeFragment(html, { embedLabel, baseUrl }) {
     img.loading = 'lazy';
     img.referrerPolicy = 'no-referrer';
   }
+  // Un párrafo con solo imágenes se separa como una figura; con texto, pueden ser emojis o iconos.
+  for (const p of fragment.querySelectorAll('p:has(img, video)')) if (!p.textContent.trim()) p.className = 'media';
   return fragment;
 }

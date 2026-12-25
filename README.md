@@ -7,6 +7,7 @@ Modo lectura para Firefox, LibreWolf y Chrome que compone cada artículo según 
 - **Composición:** tamaño, ancho de línea, interlineado, sangría, espacio entre párrafos y alineación. El ancho, el interlineado y el espacio pueden tener valores por defecto distintos en cada idioma.
 - **Idioma:** el que indica la página; si falta, tu idioma de reserva o el del navegador. Se puede cambiar a mano en cada artículo.
 - **Avisos y memoria:** avisa si el texto parece estar en otro idioma que el declarado y puede recordar el idioma de un sitio.
+- **Arreglos por sitio:** limpia elementos ajenos al texto en sitios concretos, como los resaltes de otros lectores, el tiempo de lectura o la foto del autor en Medium, y los rótulos de los vídeos en El País.
 - **Cambios a la vista:** marca cada corrección o muestra el texto original.
 - **Cita:** al final del artículo, en APA 7, MLA 9, Chicago, ISO 690 o BibTeX, con la autoría editable y lista para copiar.
 - **Exportar:** copia o descarga el artículo en Markdown, tal como lo ves, con metadatos y cita.

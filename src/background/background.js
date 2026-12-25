@@ -10,7 +10,7 @@ async function openReader(tab) {
   try {
     const [injection] = await api.scripting.executeScript({
       target: { tabId: tab.id },
-      files: ['vendor/Readability.js', 'extract/extract.js'],
+      files: ['vendor/Readability.js', 'extract/site-rules.js', 'extract/rules.js', 'extract/extract.js'],
     });
     article = injection?.result ?? null;
   } catch (error) {

@@ -83,13 +83,15 @@ h4, h5, h6 { font-size: 1em; }
 .indented #content p + :is(ul, ol, dl) { margin-top: .8em; }
 .indented #content :is(ul, ol, dl, table) + p { margin-top: .8em; }
 
-#content :is(blockquote, figure, pre, table) { margin: 1.4em 0; }
+#content :is(blockquote, pre, table) { margin: 1.4em 0; }
+#article #content :is(figure, .media) { margin: 2.4em 0; text-indent: 0; }
 #content blockquote { padding-inline-start: 1.4em; border-inline-start: 1px solid var(--line); font-size: .95em; }
 #content :is(ul, ol) { padding-inline-start: 1.4em; }
 #content li { margin: .3em 0; }
 #content :is(img, video) { max-width: 100%; height: auto; }
-#content > img, figure img { display: block; margin-inline: auto; }
-figcaption { margin-top: .5em; font-size: .8em; line-height: 1.4; color: var(--muted); }
+#content > img, :is(figure, .media) img { display: block; margin-inline: auto; }
+figcaption { margin-top: .5em; font-size: .8em; line-height: 1.4; text-align: center; color: var(--muted); }
+#article #content figcaption p { margin: 0; text-align: center; text-indent: 0; }
 pre, code, kbd, samp { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-size: .85em; hyphens: none; }
 pre { overflow: auto; padding: 1em; line-height: 1.45; text-align: start; border: 1px solid var(--line); border-radius: 6px; }
 pre code { font-size: 1em; }

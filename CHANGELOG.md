@@ -4,6 +4,21 @@ All notable changes to ReadBetter are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-25
+
+### Added
+
+- Per-site clean-up rules, applied by domain before the article is extracted.
+
+### Changed
+
+- Image captions are centred below the image, and images have more space around them.
+
+### Fixed
+
+- Highlights made by other readers on Medium no longer appear as yellow text, including on publications with their own domain. The reading time, the author's photo and the "Press enter or click to view image" hints are removed too.
+- Video titles and durations no longer appear as loose text in El País articles.
+
 ## [0.7.0] - 2026-12-25
 
 ### Added

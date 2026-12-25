@@ -22,6 +22,7 @@ const body = `
   <iframe src="//www.youtube.com/embed/abc"></iframe><iframe src="https://www.youtube.com:x/embed/abc"></iframe>
   <p>${filler}${filler}</p><p>${filler}El 50 % de las salas estaba vacío. <code>"a" - "b"</code></p>
   <p>${filler}<img src="x" onerror="document.title='pwned'"><a href="javascript:alert(1)">trampa</a></p>
+  <p><img src="/foto.png" alt="Foto"></p><p>${filler}</p><figure><img src="/foto.png" alt="Foto"><figcaption>Pie</figcaption></figure>
   <blockquote><p>${filler}</p></blockquote><p>${filler}</p>`;
 const page = (attr, head = '') => `<!doctype html><html ${attr}><head><meta charset="utf-8"><link rel="license" href="https://creativecommons.org/licenses/by/4.0/">${head}<title>La biblioteca bajo la lluvia</title></head><body><nav>Menú</nav><article><p class="byline" rel="author">Gabriel García Márquez</p><time datetime="2026-12-20T23:30:00-05:00">20/12</time>${body}</article><script>1</script></body></html>`;
 
@@ -98,6 +99,8 @@ async function check({ name, dist, options }) {
 
     await open('/es');
     const text = await tab.$eval('#content', (el) => el.textContent);
+    const margins = await tab.$$eval('#content :is(p, figure):has(img)', (list) => list.map((el) => [el.className, parseFloat(getComputedStyle(el).marginTop) / parseFloat(getComputedStyle(el).fontSize)]));
+    assert.deepEqual(margins.map(([name, em]) => [name, em > 2]), [['', false], ['media', true], ['', true]], 'aire en las imágenes, no en los párrafos con iconos');
     assert.match(text, /El bibliotecario —viejo y cansado— dijo «buenas tardes» a todos…/);
     assert.match(text, /—¿Cierran ya\? —preguntó Inés—\. Aún/);
     assert.match(text, /"a" - "b"/);
