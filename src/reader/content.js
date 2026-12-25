@@ -19,8 +19,12 @@ export function safeFragment(html, { embedLabel, baseUrl }) {
     frame.replaceWith(p);
   }
 
+  // La fuente TeX de una fórmula: el saneado quita la etiqueta, pero dejaría su texto a la vista.
+  for (const note of doc.querySelectorAll('annotation, annotation-xml')) note.remove();
+
   const fragment = DOMPurify.sanitize(doc.body, {
     USE_PROFILES: { html: true, mathMl: true },
+    ADD_ATTR: ['alttext'], // la fórmula en TeX, para exportarla
     FORBID_TAGS: ['style', 'form', 'input', 'button', 'select', 'textarea', 'dialog'],
     FORBID_ATTR: ['style', 'class', 'align', 'bgcolor', 'color', 'face', 'width', 'height', 'popover', 'autoplay'],
     ALLOW_DATA_ATTR: false,

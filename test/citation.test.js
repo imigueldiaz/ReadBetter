@@ -22,6 +22,8 @@ test('autoría a partir de la firma', () => {
     ['José Ortega y Gasset', 'Ortega y Gasset, José'],
     ['Santiago Ramón y Cajal', 'Ramón y Cajal, Santiago'],
     ['Ignacio de Miguel Díaz', 'de Miguel Díaz, Ignacio'],
+    ['Silvia R. Pontevedra', 'Pontevedra, Silvia R.'],
+    ['J. R. R. Tolkien', 'Tolkien, J. R. R.'],
     ['García, Ana', 'García, Ana'],
     ['Ana García, Luis Pérez', 'García, Ana; Pérez, Luis'],
     ['El País', 'El País'],
@@ -38,6 +40,7 @@ test('APA', () => {
   assert.equal(text('apa', 'en'), `García Márquez, G., & Pérez, J. L. (2026, December 24). La soledad de América Latina. El País. ${URL_}`);
   assert.equal(text('apa', 'es', { authors: '', published: null, title: '¿Quién?' }), `¿Quién? (s. f.). El País. ${URL_}`);
   assert.equal(text('apa', 'es', { authors: 'El País', published: '2026' }), `El País. (2026). La soledad de América Latina. ${URL_}`);
+  assert.equal(text('apa', 'es', { siteName: ' El\n  País ' }), text('apa', 'es'), 'el nombre del sitio va en una línea');
   assert.deepEqual(cite('apa', article, 'es')[1], { i: article.title });
 });
 test('MLA', () => {

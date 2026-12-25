@@ -4,6 +4,17 @@ All notable changes to ReadBetter are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-25
+
+### Fixed
+
+- Formulas no longer show their TeX source next to them, and are exported to Markdown as TeX when the page provides it.
+- Changing a setting no longer freezes other open readers with long articles: they only recompose the text when the setting affects it.
+- Spanish dialogue that opens with an ellipsis ("- ...") gets its dash.
+- A middle initial is no longer taken for a surname in citations ("Silvia R. Pontevedra").
+- The toolbar button closes a reader that has no history, such as a duplicated tab, by opening the original page.
+- Line breaks in the site name no longer reach the citation.
+
 ## [0.9.0] - 2026-12-25
 
 ### Added

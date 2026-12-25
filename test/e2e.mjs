@@ -20,7 +20,8 @@ const body = `
   <p>- Quedan diez minutos - respondió él.</p>
   <h2>El segundo piso</h2>
   <iframe src="//www.youtube.com/embed/abc"></iframe><iframe src="https://www.youtube.com:x/embed/abc"></iframe>
-  <p>${filler}${filler}</p><p>${filler}El 50 % de las salas estaba vacío. <code>"a" - "b"</code></p>
+  <p>${filler}${filler}</p><p>${filler}El 50 % de las salas estaba vacío. <code>"a" - "b"</code>
+  <math alttext="x^{2}"><semantics><msup><mi>x</mi><mn>2</mn></msup><annotation encoding="application/x-tex">TeX oculto</annotation></semantics></math></p>
   <p>${filler}<img src="x" onerror="document.title='pwned'"><a href="javascript:alert(1)">trampa</a></p>
   <p><img src="/foto.png" alt="Foto"></p><p>${filler}</p><figure><img src="/foto.png" alt="Foto"><figcaption>Pie</figcaption></figure>
   <blockquote><p>${filler}</p></blockquote><p>${filler}<a href="#nota">1</a></p><p id="nota">${filler}</p>`;
@@ -104,6 +105,7 @@ async function check({ name, dist, options }) {
     assert.match(text, /El bibliotecario —viejo y cansado— dijo «buenas tardes» a todos…/);
     assert.match(text, /—¿Cierran ya\? —preguntó Inés—\. Aún/);
     assert.match(text, /"a" - "b"/);
+    assert.doesNotMatch(text, /TeX oculto/, 'la fuente de la fórmula no se ve');
     const state = await tab.evaluate(async () => {
       await document.fonts.ready;
       const second = document.querySelector('#content p + p');
@@ -196,6 +198,7 @@ async function check({ name, dist, options }) {
     const exported = await waitCopy();
     assert.match(exported, /^---\ntitle: "La biblioteca bajo la lluvia"\nauthor: \["Gabriel García Márquez"\]\n/);
     assert.match(exported, /\n# La biblioteca bajo la lluvia\n\n20\/12\n\nEl bibliotecario —viejo y cansado— dijo «buenas tardes»/);
+    assert.match(exported, /\$x\^\{2\}\$/, 'la fórmula se exporta en TeX');
     assert.match(exported, /\n## El segundo piso\n[^]*`"a" - "b"`[^]*\n> Era una tarde[^]*\n---\n\nGarcía Márquez, G\. .*\*La biblioteca bajo la lluvia\*.*<http:.*>\n$/);
     await tab.click('[popovertarget=exportMenu]');
     await tab.click('#downloadMarkdown');
@@ -231,14 +234,21 @@ async function check({ name, dist, options }) {
     });
     assert.equal(overflow, 0, 'un nombre largo no ensancha el panel');
     // Un cambio hecho en otro lector se aplica en este
-    await tab.evaluate(async () => {
+    const elsewhere = (patch) => tab.evaluate(async (values) => {
       document.hasFocus = () => false;
       const { storage } = globalThis.browser ?? chrome;
       const { settings } = await storage.local.get('settings');
-      await storage.local.set({ settings: { ...settings, size: 30 } });
-    });
+      await storage.local.set({ settings: { ...settings, ...values } });
+    }, patch);
+    await tab.$eval('#content p', (el) => el.classList.add('seen'));
+    await elsewhere({ size: 30 });
     await tab.waitForSelector('html[style*="--size: 30px"]');
     assert.equal(await tab.$eval('[name=size]', (el) => el.value), '30');
+    assert.ok(await tab.$('#content .seen'), 'cambiar el tamaño no recompone el texto');
+    await elsewhere({ quotes: 'auto' });
+    await tab.waitForSelector('#content:not(:has(.seen))');
+    assert.match(await tab.$eval('#content', (el) => el.textContent), /«buenas tardes»/);
+    await elsewhere({ quotes: 'curly' });
     await tab.evaluate(() => { delete document.hasFocus; });
     // Recarga desde la página: BiDi no completa reload() en páginas de extensión.
     await tab.evaluate(() => { document.querySelector('#content').remove(); location.reload(); });
@@ -268,6 +278,18 @@ async function check({ name, dist, options }) {
       await tab.waitForSelector('body > article');
       assert.equal(tab.url(), `${origin}/es?boton`);
       await open('/es?atras');
+      // Una copia del lector sin historial: no hay «atrás»
+      const [target] = await Promise.all([
+        browser.waitForTarget((t) => t.type() === 'page' && t !== tab.target() && t.url() === tab.url()),
+        tab.evaluate(() => { chrome.tabs.create({ url: location.href }); }),
+      ]);
+      const copy = await target.page();
+      await copy.waitForSelector('#content p');
+      await copy.triggerExtensionAction(extension);
+      await copy.waitForSelector('body > article', { timeout: 10000 });
+      assert.equal(copy.url(), `${origin}/es?atras`);
+      await copy.close();
+      await tab.bringToFront();
       await tab.triggerExtensionAction(extension);
       await tab.waitForSelector('body > article');
     }

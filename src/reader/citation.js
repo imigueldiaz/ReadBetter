@@ -19,7 +19,8 @@ function invert(name, lang) {
   let cut = parts.findIndex((w, i) => i > 0 && PARTICLE.test(w));
   if (cut === -1 && parts.at(-2) === 'y') cut = Math.max(1, parts.length - 3); // Ortega y Gasset
   if (cut === -1) {
-    const two = TWO_SURNAMES.has(baseLang(lang)) && (parts.length > 3 || (parts.length === 3 && !SECOND_NAMES.has(parts[1].toLowerCase())));
+    const two = TWO_SURNAMES.has(baseLang(lang)) && (parts.length > 3 || (parts.length === 3 && !SECOND_NAMES.has(parts[1].toLowerCase())))
+    && !/^\p{L}\.$/u.test(parts.at(-2)); // «Silvia R. Pontevedra»: una inicial no es un apellido
     cut = parts.length - (two ? 2 : 1);
   }
   return `${parts.slice(cut).join(' ')}, ${parts.slice(0, cut).join(' ')}`;
@@ -166,7 +167,7 @@ export function cite(style, { authors, title, siteName, published, accessedAt, u
   return styles[style]({
     authors: parseAuthors(authors),
     title: String(title ?? '').replace(/\s+/g, ' ').trim(),
-    site: siteName ?? '',
+    site: String(siteName ?? '').replace(/\s+/g, ' ').trim(),
     date: parseDate(published),
     accessed: localDate(accessedAt),
     url: cleanUrl(url),

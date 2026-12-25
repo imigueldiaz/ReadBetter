@@ -13,11 +13,13 @@ async function extract(tabId, userRules) {
   return injection?.result ?? null;
 }
 
-/** Como `leave` en reader.js: con un ancla, «atrás» solo la desharía, sin salir del lector. */
+/** Como `leave` en reader.js: con un ancla, «atrás» solo la desharía; una pestaña duplicada puede no tener «atrás». */
 function closeReader(tab) {
   const { hash, searchParams } = new URL(tab.url);
   const url = searchParams.get('src');
-  return hash && /^https?:/i.test(url ?? '') ? api.tabs.update(tab.id, { url }) : api.tabs.goBack(tab.id);
+  if (!/^https?:/i.test(url ?? '')) return api.tabs.goBack(tab.id);
+  const openSource = () => api.tabs.update(tab.id, { url });
+  return hash ? openSource() : api.tabs.goBack(tab.id).catch(openSource);
 }
 
 async function openReader(tab) {

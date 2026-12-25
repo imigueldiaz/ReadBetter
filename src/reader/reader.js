@@ -484,8 +484,14 @@ if (article) {
   // Cambios hechos en otro lector: sin esto, el siguiente guardado de este los desharía.
   api.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local' || !changes.settings || document.hasFocus()) return; // con el foco, el cambio es propio
+    const previous = settings;
     settings = { ...DEFAULTS, ...changes.settings.newValue };
-    repaint();
+    const changed = (name) => settings[name] !== previous[name];
+    fillPanel();
+    // Recomponer el texto es lento: mover un control en un lector no debe bloquear los demás.
+    if ([...TEXT_SETTINGS].some(changed)) renderText();
+    if (['citation', 'fallbackLang'].some(changed)) renderCitation();
+    applyStyle();
   });
   panel.addEventListener('submit', (e) => e.preventDefault());
   $('articleLang').addEventListener('change', ({ target }) => chooseLang(target.value, $('rememberSite').checked));

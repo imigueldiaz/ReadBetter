@@ -40,6 +40,7 @@ cases('expresiones de SilverBullet: no deben ejecutarse', [
   ['<p>5 $ {a} $x</p>', '5 $ {a} $x'],
   ['<p><a href="https://a.es/${x}">a</a> https://a.es/${x}</p>', '[a](https://a.es/$%7Bx%7D) <https://a.es/$%7Bx}>'],
   ['<p><math alttext="{\\displaystyle x}"></math></p>', '$\\relax{\\displaystyle x}$'],
+  ['<p>a <math alttext="x\n  \\text{si $y$ \\$ ${z}}"></math> b</p>', 'a $x \\text{si \\$y\\$ \\$ \\$\\relax{z}}$ b'],
 ]);
 cases('enlaces e imágenes', [
   ['<p><a href="https://a.es/x_(y)">a <b>b</b></a>.</p>', '[a **b**](https://a.es/x_%28y%29).'],

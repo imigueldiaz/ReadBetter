@@ -52,6 +52,8 @@ cases('es', [
   ['usa npm --save siempre', 'usa npm --save siempre'],
   ['La guerra (1936-1939)', 'La guerra (1936-1939)'],
   ['Bueno... no sé', 'Bueno… no sé'],
+  ['- ...pero no quiero - dijo Inés.', '—…pero no quiero —dijo Inés.'],
+  ['Restar 5 - ... es fácil', 'Restar 5 - … es fácil'],
   ['Subió un 50 % ayer', 'Subió un 50\u00A0% ayer'],
   ['El Sr. Pérez vino', 'El Sr.\u00A0Pérez vino'],
   ['¿ Qué tal ?', '¿Qué tal?'],

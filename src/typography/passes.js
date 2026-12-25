@@ -243,4 +243,4 @@ export function spaces(text, profile) {
   return [...found.values()].sort((a, b) => a.start - b.start);
 }
 
-export const PASSES = { quotes, dashes, ellipsis, spaces };
+export const PASSES = { quotes, ellipsis, dashes, spaces }; // los puntos suspensivos antes que las rayas: «- ...» abre diálogo

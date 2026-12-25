@@ -36,6 +36,9 @@ const escapeStart = (text) => text
   .replace(/^(?:>|[-+](?=\s|$)|#{1,6}(?=\s|$)|-{2,}\s*$|=+\s*$)/gm, '\\$&')
   .replace(/^(\d{1,9})([.)])(?=\s|$)/gm, '$1\\$2');
 
+/** En una sola línea y sin un $ suelto que cierre la fórmula. SilverBullet ejecutaría ${…}. */
+const formula = (tex) => `$${tex.replace(SPACE, ' ').trim().replace(/\\[^]|\$/g, (m) => (m === '$' ? '\\$' : m))}$`.replaceAll('${', '$\\relax{');
+
 const target = (url) => url.trim().replace(/[\s()<>{}\\]/g, (c) => `%${c.charCodeAt(0).toString(16).padStart(2, '0').toUpperCase()}`);
 const isWeb = (url) => /^(?:https?|mailto):/i.test(url ?? '');
 
@@ -61,7 +64,7 @@ function pieces(node) {
     const src = attr('src') ?? node.querySelector('source')?.getAttribute('src');
     return isWeb(src) ? [`<${target(src)}>`] : [];
   }
-  if (name === 'math') return attr('alttext') ? [`$${attr('alttext').trim()}$`.replaceAll('${', '$\\relax{')] : [escapeText(node.textContent.replace(SPACE, ' '))];
+  if (name === 'math') return attr('alttext') ? [formula(attr('alttext'))] : [escapeText(node.textContent.replace(SPACE, ' '))];
 
   if (!(name in MARKS) && name !== 'a' && !AS_HTML.has(name)) {
     const inner = [...node.childNodes].flatMap(pieces);
