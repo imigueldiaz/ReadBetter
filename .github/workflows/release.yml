@@ -1,0 +1,67 @@
+# Al subir una etiqueta vX.Y.Z: prueba, firma en Mozilla y publica la versión en GitHub.
+# Lanzado a mano solo prueba: ni firma ni publica.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest # trae Chrome y Firefox donde los busca test/e2e.mjs
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm run lint:firefox
+      - run: node test/e2e.mjs chrome
+      - run: node test/e2e.mjs gecko
+
+  release:
+    if: github.event_name == 'push'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write # crear la versión
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      # Antes de firmar: Mozilla no acepta dos veces la misma versión.
+      - name: Comprobar versión y notas
+        run: |
+          version=$(node -p "require('./package.json').version")
+          [ "$TAG" = "v$version" ] || { echo "::error::La etiqueta $TAG no coincide con package.json ($version)"; exit 1; }
+          awk -v head="## [$version]" '/^## \[/ { found = index($0, head) == 1; next } found' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md || { echo "::error::CHANGELOG.md no tiene notas de la $version"; exit 1; }
+      - run: npm ci --ignore-scripts
+      - run: npm run package
+      - name: Firmar en Mozilla
+        run: npm run sign:firefox
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.WEB_EXT_API_KEY }}
+          WEB_EXT_API_SECRET: ${{ secrets.WEB_EXT_API_SECRET }}
+      - name: Publicar la versión
+        run: |
+          mv web-ext-artifacts/*.xpi "readbetter-firefox-$TAG.xpi"
+          mv dist/packages/readbetter-chrome.zip "readbetter-chrome-$TAG.zip"
+          gh release create "$TAG" "readbetter-firefox-$TAG.xpi" "readbetter-chrome-$TAG.zip" --verify-tag --title "ReadBetter $TAG" --notes-file notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

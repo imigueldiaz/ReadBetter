@@ -9,6 +9,7 @@ Extensión personal (Manifest V3) para Firefox/LibreWolf y Chrome: modo lectura 
 - `npm run test:e2e`: compila y prueba en Chrome y LibreWolf/Firefox reales. Ejecútala si tocas `background`, `extract`, `reader` o el manifiesto. `node test/e2e.mjs chrome|gecko` prueba uno solo; `SHOTS=carpeta` guarda capturas.
 - `npm run lint:firefox`: validador de Mozilla. Se aceptan los avisos de `vendor/` (innerHTML), ninguno más.
 - `npm run sign:firefox`: firma en Mozilla; la lanza el usuario, con sus credenciales (`~/.readbetter.env` o `.env`: no los leas ni los muestres). La ficha sale de `amo-metadata.json`: en las actualizaciones Mozilla ignora los datos del manifiesto.
+- `.github/workflows/release.yml`: al subir una etiqueta `vX.Y.Z` prueba, firma y crea la versión en GitHub. La etiqueta la sube el usuario o se sube solo si lo pide.
 - `npm run package`: zips en `dist/packages`.
 
 Los cambios que note el usuario se anotan en `CHANGELOG.md` (en inglés, como los demás documentos para colaboradores). Si cambian los datos que se guardan o los permisos, actualiza `PRIVACY.md`.

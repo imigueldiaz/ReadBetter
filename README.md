@@ -47,6 +47,24 @@ npm run sign:firefox
 
 Genera en `web-ext-artifacts/` un `.xpi` firmado que no se publica en la tienda, y actualiza la ficha con `amo-metadata.json`. Antes de cada firma sube la versión con `npm version patch --no-git-tag-version`: Mozilla no acepta dos veces la misma.
 
+### Publicar una versión
+
+Al subir una etiqueta `vX.Y.Z`, GitHub Actions pasa las pruebas, firma en Mozilla y crea la versión en [Releases](https://github.com/imigueldiaz/ReadBetter/releases) con el `.xpi` firmado, el zip para Chrome y las notas de `CHANGELOG.md`. La etiqueta debe coincidir con la versión de `package.json` y no puede estar ya firmada.
+
+```sh
+git tag -s vX.Y.Z -m "ReadBetter X.Y.Z"
+git push origin vX.Y.Z
+```
+
+La primera vez hay que guardar las credenciales de Mozilla como secretos del repositorio. Cada comando pide el valor sin mostrarlo:
+
+```sh
+gh secret set WEB_EXT_API_KEY
+gh secret set WEB_EXT_API_SECRET
+```
+
+Para pasar solo las pruebas, sin firmar ni publicar: `gh workflow run release.yml`. Si la firma termina pero falla la publicación, no se puede repetir con la misma versión: descarga el `.xpi` desde [addons.mozilla.org](https://addons.mozilla.org/developers/addons) y crea la versión a mano.
+
 ## Uso
 
 Pulsa el botón de la extensión o `Alt+Mayús+R`. Si aparece «!», la página no contiene un artículo reconocible o el navegador no permite acceder a ella.
