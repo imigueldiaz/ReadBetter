@@ -34,6 +34,13 @@ cases('signos con significado en Markdown', [
   ['<p>—Hola - dijo</p><p>#hashtag</p><p>1.5 km</p><p>-5 °C</p>', '—Hola - dijo\n\n#hashtag\n\n1.5 km\n\n-5 °C'],
   ['<p>a<br>---</p>', 'a\\\n\\---'],
 ]);
+cases('expresiones de SilverBullet: no deben ejecutarse', [
+  ['<p>a ${x()} b</p>', 'a $\\{x()} b'],
+  ['<p>a <span>$</span><span>{x()}</span></p>', 'a $\\{x()}'],
+  ['<p>5 $ {a} $x</p>', '5 $ {a} $x'],
+  ['<p><a href="https://a.es/${x}">a</a> https://a.es/${x}</p>', '[a](https://a.es/$%7Bx%7D) <https://a.es/$%7Bx}>'],
+  ['<p><math alttext="{\\displaystyle x}"></math></p>', '$\\relax{\\displaystyle x}$'],
+]);
 cases('enlaces e imágenes', [
   ['<p><a href="https://a.es/x_(y)">a <b>b</b></a>.</p>', '[a **b**](https://a.es/x_%28y%29).'],
   ['<p>¡Mira!<a href="https://a.es/">esto</a></p>', '¡Mira\\![esto](https://a.es/)'],
@@ -74,6 +81,8 @@ published: "2026-12-20"
 source: "https://a.es/b_c"
 accessed: "2026-12-24"
 lang: "es"
+content: full
+typography: corrected
 ---
 
 # El «caso» \\*A\\*
@@ -88,6 +97,31 @@ García Márquez, G. (2026, 20 de diciembre). *El "caso" \\*A\\**. El País. <ht
 `);
   assert.match(make('chicago'), /<https:\/\/a\.es\/b_c>\.\n$/);
   assert.match(make('bibtex'), /\n```bibtex\n@online\{[^]+\}\n```\n$/);
+});
+test('fragmento con nota, licencia y etiquetas', () => {
+  const article = { title: 'T ${x}', siteName: 'S', url: 'https://a.es/', savedAt: new Date(2026, 11, 24, 12).getTime(), license: 'https://creativecommons.org/licenses/by/4.0/' };
+  const make = (changes) => articleMarkdown({ article, title: 'T', lang: 'es', content: dom('<p>Uno</p><p>Dos</p>'), tags: '#captura, ia', corrected: false, excerpt: true, note: ' Mi *nota*\n', ...changes });
+  assert.equal(make(), `---
+title: "T $\\u007bx}"
+site: "S"
+source: "https://a.es/"
+accessed: "2026-12-24"
+lang: "es"
+license: "https://creativecommons.org/licenses/by/4.0/"
+content: excerpt
+typography: original
+tags: ["captura","ia"]
+---
+
+# T
+
+> Uno
+>
+> Dos
+
+Mi *nota*
+`);
+  assert.doesNotMatch(make({ article: { ...article, license: 'javascript:alert(1)' } }), /license/);
 });
 test('cita en bloque', () => assert.equal(quote('a\n\nb'), '> a\n>\n> b'));
 test('nombre de archivo', () => {

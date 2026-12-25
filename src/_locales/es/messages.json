@@ -280,10 +280,10 @@
     "message": "Exportar"
   },
   "copyMarkdown": {
-    "message": "Copiar en Markdown"
+    "message": "Copiar en Markdown con frontmatter"
   },
   "downloadMarkdown": {
-    "message": "Descargar en Markdown (.md)"
+    "message": "Descargar en Markdown con frontmatter (.md)"
   },
   "copyFragment": {
     "message": "Copiar con la cita"
@@ -296,5 +296,26 @@
   },
   "copyError": {
     "message": "No se ha podido copiar."
+  },
+  "noteFragment": {
+    "message": "Copiar con frontmatter…"
+  },
+  "note": {
+    "message": "Tu nota (opcional)"
+  },
+  "copyNote": {
+    "message": "Copiar"
+  },
+  "cancel": {
+    "message": "Cancelar"
+  },
+  "copiedNote": {
+    "message": "Fragmento copiado con frontmatter."
+  },
+  "tags": {
+    "message": "Etiquetas al exportar"
+  },
+  "paywalled": {
+    "message": "La página se declara de pago: selecciona un fragmento para copiarlo."
   }
 }

@@ -146,7 +146,7 @@ async function copyAndTell(message, plain, html) {
 }
 
 /** Exporta el texto tal como se ve: corregido u original. */
-const markdown = () => articleMarkdown({
+const markdown = (options) => articleMarkdown({
   article,
   authors: currentAuthors(),
   title: $('title').textContent,
@@ -154,6 +154,9 @@ const markdown = () => articleMarkdown({
   content: $('content'),
   citation: citationStyle() && citation,
   style: citationStyle(),
+  tags: settings.tags,
+  corrected: view !== 'original',
+  ...options,
 });
 
 function downloadMarkdown() {
@@ -178,17 +181,26 @@ function selectedRange() {
   return range.toString().trim() ? range : null;
 }
 
-function placeFragmentButton() {
-  const button = $('copyFragment');
+function placeFragmentTools() {
+  const tools = $('fragment');
   const range = selectedRange();
-  button.hidden = !range;
+  tools.hidden = !range;
   if (!range) return;
   const box = [...range.getClientRects()].at(-1) ?? range.getBoundingClientRect();
   // Junto al final de la selección, pero siempre a la vista.
-  const top = Math.min(Math.max(box.bottom + 8, 60), innerHeight - button.offsetHeight - 8);
-  const left = Math.min(Math.max(box.right - button.offsetWidth / 2, 8), root.clientWidth - button.offsetWidth - 8);
-  button.style.top = `${top + scrollY}px`;
-  button.style.left = `${left + scrollX}px`;
+  const top = Math.min(Math.max(box.bottom + 8, 60), innerHeight - tools.offsetHeight - 8);
+  const left = Math.min(Math.max(box.right - tools.offsetWidth / 2, 8), root.clientWidth - tools.offsetWidth - 8);
+  tools.style.top = `${top + scrollY}px`;
+  tools.style.left = `${left + scrollX}px`;
+}
+
+/** Copia de lo seleccionado en un <blockquote>. */
+function fragmentBlock(range) {
+  const block = document.createElement('blockquote');
+  block.lang = $('article').lang;
+  block.append(range.cloneContents());
+  for (const a of block.querySelectorAll('a[href^="#"]')) a.replaceWith(...a.childNodes); // notas: fuera del artículo no llevan a nada
+  return block;
 }
 
 /** Copia la selección como cita en bloque, seguida de la referencia. */
@@ -196,20 +208,35 @@ async function copyFragment() {
   const range = selectedRange();
   if (!range) return;
   const selection = getSelection();
-  $('copyFragment').hidden = true;
+  $('fragment').hidden = true;
   selection.removeAllRanges();
   selection.addRange(range); // se copia exactamente lo que queda seleccionado
   const text = selection.toString().replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 
   const style = citationStyle() ?? 'apa';
   const parts = citeAs(style);
-  const block = document.createElement('blockquote');
-  block.lang = $('article').lang;
-  block.append(range.cloneContents());
-  for (const a of block.querySelectorAll('a[href^="#"]')) a.replaceWith(...a.childNodes); // notas: fuera del artículo no llevan a nada
+  const block = fragmentBlock(range);
   const reference = document.createElement(style === 'bibtex' ? 'pre' : 'p');
   reference.append(...citationNodes(parts));
   await copyAndTell('copiedFragment', `${quote(text)}\n\n${toPlain(parts)}`, block.outerHTML + reference.outerHTML);
+}
+
+let noted = null; // fragmento a la espera de la nota: al escribirla se pierde la selección
+
+function openNote() {
+  const range = selectedRange();
+  if (!range) return;
+  noted = fragmentBlock(range);
+  $('fragment').hidden = true;
+  $('note').value = '';
+  $('noteDialog').showModal();
+}
+
+/** Copia el fragmento como documento Markdown con metadatos, nota y cita. */
+function copyNote() {
+  $('noteDialog').close();
+  const style = citationStyle() ?? 'apa';
+  copyAndTell('copiedNote', markdown({ content: noted, excerpt: true, note: $('note').value, style, citation: citeAs(style) }));
 }
 
 // ── Correcciones a la vista ─────────────────────────────────────────────
@@ -391,10 +418,16 @@ if (article) {
   let selectionTimer;
   document.addEventListener('selectionchange', () => {
     clearTimeout(selectionTimer);
-    selectionTimer = setTimeout(placeFragmentButton, 150);
+    selectionTimer = setTimeout(placeFragmentTools, 150);
   });
-  $('copyFragment').addEventListener('mousedown', (e) => e.preventDefault()); // que el clic no deshaga la selección
+  // Copiar entera una página de pago es dudoso: solo se ofrecen fragmentos.
+  $('copyMarkdown').hidden = $('downloadMarkdown').hidden = Boolean(article.paywalled);
+  $('paywalled').hidden = !article.paywalled;
+  $('fragment').addEventListener('mousedown', (e) => e.preventDefault()); // que el clic no deshaga la selección
   $('copyFragment').addEventListener('click', copyFragment);
+  $('noteFragment').addEventListener('click', openNote);
+  $('copyNote').addEventListener('click', copyNote);
+  $('cancelNote').addEventListener('click', () => $('noteDialog').close());
   $('citationAuthors').addEventListener('input', ({ target }) => {
     article = { ...article, authors: target.value };
     renderCitation();

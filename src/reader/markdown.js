@@ -20,20 +20,23 @@ const indent = (text, prefix) => text.replace(/\n(?!\n)/g, `\n${prefix}`);
 const escapeSigns = (text) => text
   .replace(/[\\*`[\]<~]/g, '\\$&')
   .replace(/(?<![\p{L}\p{N}])_|_(?![\p{L}\p{N}])/gu, '\\_')
+  .replace(/(\$|^)\{/g, '$1\\{') // SilverBullet ejecuta ${…}; el $ puede venir del nodo anterior
   .replace(/&(?=#?\w+;|$)/g, '\\&'); // o al final del nodo: el resto de la entidad puede ir en el siguiente
 
 const URLS = /(https?:\/\/(?:\([^\s<>()]*\)|[^\s<>()])*(?:\([^\s<>()]*\)|[^\s<>().,;:!?'"»”’*\]\\]))/;
 
+const autolink = (url) => `<${url.replaceAll('{', '%7B')}>`;
+
 /** Una dirección suelta no admite signos escapados: si los necesita, va entre < >. */
 const escapeText = (text) => text.split(URLS)
-  .map((part, i) => (i % 2 && escapeSigns(part) !== part ? `<${part}>` : escapeSigns(part))).join('');
+  .map((part, i) => (i % 2 && escapeSigns(part) !== part ? autolink(part) : escapeSigns(part))).join('');
 
 /** Signos que solo significan algo a principio de línea. */
 const escapeStart = (text) => text
   .replace(/^(?:>|[-+](?=\s|$)|#{1,6}(?=\s|$)|-{2,}\s*$|=+\s*$)/gm, '\\$&')
   .replace(/^(\d{1,9})([.)])(?=\s|$)/gm, '$1\\$2');
 
-const target = (url) => url.trim().replace(/[\s()<>\\]/g, (c) => `%${c.charCodeAt(0).toString(16).padStart(2, '0').toUpperCase()}`);
+const target = (url) => url.trim().replace(/[\s()<>{}\\]/g, (c) => `%${c.charCodeAt(0).toString(16).padStart(2, '0').toUpperCase()}`);
 const isWeb = (url) => /^(?:https?|mailto):/i.test(url ?? '');
 
 function code(text) {
@@ -58,7 +61,7 @@ function pieces(node) {
     const src = attr('src') ?? node.querySelector('source')?.getAttribute('src');
     return isWeb(src) ? [`<${target(src)}>`] : [];
   }
-  if (name === 'math') return attr('alttext') ? [`$${attr('alttext').trim()}$`] : [escapeText(node.textContent.replace(SPACE, ' '))];
+  if (name === 'math') return attr('alttext') ? [`$${attr('alttext').trim()}$`.replaceAll('${', '$\\relax{')] : [escapeText(node.textContent.replace(SPACE, ' '))];
 
   if (!(name in MARKS) && name !== 'a' && !AS_HTML.has(name)) {
     const inner = [...node.childNodes].flatMap(pieces);
@@ -219,13 +222,17 @@ export const toMarkdown = (node) => blocks(node).join('\n\n');
 function citationMarkdown(parts, style) {
   if (style === 'bibtex') return `\`\`\`bibtex\n${parts.join('')}\n\`\`\``;
   return escapeStart(join(parts.map((part) => (part.i ? { mark: '*', text: escapeText(part.i) }
-    : part.split(/(https?:\/\/\S+?)(?=[.,]?(?:\s|$))/).map((s, i) => (i % 2 ? `<${s}>` : escapeText(s))).join('')))));
+    : part.split(/(https?:\/\/\S+?)(?=[.,]?(?:\s|$))/).map((s, i) => (i % 2 ? autolink(s) : escapeText(s))).join('')))));
 }
 
-/** Documento completo: metadatos YAML, título, texto y, si la hay, cita. */
-export function articleMarkdown({ article, authors, title, lang, content, citation, style }) {
+/**
+ * Documento completo: metadatos YAML, título, texto y, si las hay, nota y cita.
+ * Con `excerpt`, `content` es solo un fragmento y va como cita en bloque. La nota es del usuario: no se escapa.
+ */
+export function articleMarkdown({ article, authors, title, lang, content, citation, style, tags = '', corrected = true, excerpt = false, note = '' }) {
   const published = parseDate(article.published);
-  const string = JSON.stringify; // una cadena JSON es también una cadena YAML
+  // Una cadena JSON es también una cadena YAML.
+  const string = (value) => JSON.stringify(value).replaceAll('${', '$\\u007b');
   const meta = {
     title: string(article.title),
     author: string(parseAuthors(authors).map(natural)),
@@ -234,9 +241,13 @@ export function articleMarkdown({ article, authors, title, lang, content, citati
     source: string(cleanUrl(article.url)),
     accessed: string(isoDate(localDate(article.savedAt))),
     lang: string(lang),
+    license: isWeb(article.license) && string(article.license),
+    content: excerpt ? 'excerpt' : 'full',
+    typography: corrected ? 'corrected' : 'original',
+    tags: string(tags.split(/[\s,#]+/).filter(Boolean)),
   };
   const front = Object.entries(meta).filter(([, v]) => v && v !== '[]').map(([k, v]) => `${k}: ${v}`).join('\n');
-  const parts = [`---\n${front}\n---`, `# ${escapeText(title.replace(SPACE, ' ').trim())}`, toMarkdown(content)];
+  const parts = [`---\n${front}\n---`, `# ${escapeText(title.replace(SPACE, ' ').trim())}`, excerpt ? quote(toMarkdown(content)) : toMarkdown(content), note.trim()];
   if (citation) parts.push('---', citationMarkdown(citation, style));
   return `${parts.filter(Boolean).join('\n\n')}\n`;
 }

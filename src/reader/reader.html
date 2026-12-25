@@ -24,6 +24,7 @@
   <div id="exportMenu" popover>
     <button type="button" id="copyMarkdown" data-i18n="copyMarkdown"></button>
     <button type="button" id="downloadMarkdown" data-i18n="downloadMarkdown"></button>
+    <p class="hint" id="paywalled" data-i18n="paywalled" hidden></p>
   </div>
 
   <form id="panel" popover autocomplete="off">
@@ -78,6 +79,7 @@
       <legend data-i18n="citation"></legend>
       <label class="row"><span data-i18n="citationStyle"></span>
         <select name="citation"><option value="none" data-i18n="citationNone"></option></select></label>
+      <label class="row"><span data-i18n="tags"></span><input type="text" name="tags" spellcheck="false" placeholder="captura, lectura"></label>
     </fieldset>
     <button type="button" id="reset" data-i18n="reset"></button>
   </form>
@@ -97,7 +99,15 @@
     </header>
     <div id="content"></div>
   </main>
-  <button type="button" id="copyFragment" data-i18n="copyFragment" hidden></button>
+  <div id="fragment" hidden>
+    <button type="button" id="copyFragment" data-i18n="copyFragment"></button>
+    <button type="button" id="noteFragment" data-i18n="noteFragment"></button>
+  </div>
+  <dialog id="noteDialog">
+    <label><span data-i18n="note"></span><textarea id="note" rows="6"></textarea></label>
+    <button type="button" id="copyNote" data-i18n="copyNote"></button>
+    <button type="button" id="cancelNote" data-i18n="cancel"></button>
+  </dialog>
 
   <aside id="citation" aria-labelledby="citationTitle" hidden>
     <h2 id="citationTitle"></h2>

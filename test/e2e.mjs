@@ -23,12 +23,13 @@ const body = `
   <p>${filler}${filler}</p><p>${filler}El 50 % de las salas estaba vacío. <code>"a" - "b"</code></p>
   <p>${filler}<img src="x" onerror="document.title='pwned'"><a href="javascript:alert(1)">trampa</a></p>
   <blockquote><p>${filler}</p></blockquote><p>${filler}</p>`;
-const page = (attr) => `<!doctype html><html ${attr}><head><meta charset="utf-8"><title>La biblioteca bajo la lluvia</title></head><body><nav>Menú</nav><article><p class="byline" rel="author">Gabriel García Márquez</p><time datetime="2026-12-20T23:30:00-05:00">20/12</time>${body}</article><script>1</script></body></html>`;
+const page = (attr, head = '') => `<!doctype html><html ${attr}><head><meta charset="utf-8"><link rel="license" href="https://creativecommons.org/licenses/by/4.0/">${head}<title>La biblioteca bajo la lluvia</title></head><body><nav>Menú</nav><article><p class="byline" rel="author">Gabriel García Márquez</p><time datetime="2026-12-20T23:30:00-05:00">20/12</time>${body}</article><script>1</script></body></html>`;
 
 const server = createServer((req, res) => {
   res.setHeader('content-type', 'text/html; charset=utf-8');
   res.setHeader('content-security-policy', "default-src 'self'"); // una CSP estricta no debe estorbar
-  res.end(page({ '/es': 'lang="es_ES"', '/mal': 'lang="en"' }[req.url.split('?')[0]] ?? ''));
+  const paid = '<script type="application/ld+json">{"@type":"NewsArticle","isAccessibleForFree":"False"}</script>';
+  res.end(page(...({ '/es': ['lang="es_ES"'], '/mal': ['lang="en"'], '/pago': ['lang="es"', paid] }[req.url.split('?')[0]] ?? [''])));
 }).listen(0, '127.0.0.1');
 await new Promise((r) => server.once('listening', r));
 const origin = `http://127.0.0.1:${server.address().port}`;
@@ -153,7 +154,7 @@ async function check({ name, dist, options }) {
       const last = document.querySelector('#content').querySelectorAll('p');
       getSelection().setBaseAndExtent(last[last.length - 1].firstChild, 0, document.querySelector('#citationTitle').firstChild, 2);
     });
-    await tab.waitForSelector('#copyFragment:not([hidden])');
+    await tab.waitForSelector('#fragment:not([hidden])');
     const beside = await tab.evaluate(() => {
       const button = document.querySelector('#copyFragment').getBoundingClientRect();
       return button.bottom < document.querySelector('#citationTitle').getBoundingClientRect().top;
@@ -166,12 +167,26 @@ async function check({ name, dist, options }) {
     assert.equal(quotePlain, `> ${filler.trim()}\n\n${await citation()}`);
     assert.match(quoteHtml, /^<blockquote lang="es-ES">[^]*<\/blockquote><p>García Márquez, G\. .*<i>La biblioteca/);
     await tab.evaluate(() => getSelection().removeAllRanges());
-    await tab.waitForSelector('#copyFragment[hidden]');
+    await tab.waitForSelector('#fragment[hidden]');
 
     // Exportar
     await tab.evaluate(() => {
       navigator.clipboard.write = async ([item]) => { window.copied = await (await item.getType('text/plain')).text(); };
     });
+    await set('tags', 'captura');
+    await tab.evaluate(() => {
+      const [first] = document.querySelectorAll('#content p + p');
+      getSelection().selectAllChildren(first);
+    });
+    await tab.waitForSelector('#fragment:not([hidden])');
+    await tab.click('#noteFragment');
+    await tab.type('#note', 'Mi nota');
+    await shot('nota');
+    await tab.click('#copyNote');
+    const noted = await waitCopy();
+    assert.match(noted, /\nlicense: "https:\/\/creativecommons[^\n]*\ncontent: excerpt\ntypography: corrected\ntags: \["captura"\]\n---\n\n# La biblioteca[^]*\n> [^]*\n\nMi nota\n\n---\n\nGarcía Márquez, G\. /);
+    await tab.evaluate(() => getSelection().removeAllRanges());
+    await tab.waitForSelector('#fragment[hidden]');
     await tab.click('[popovertarget=exportMenu]');
     await shot('exportar');
     await tab.click('#copyMarkdown');
@@ -227,6 +242,9 @@ async function check({ name, dist, options }) {
     console.log(`${name}: sin lang → ${await tab.$eval('#langHint', (el) => el.textContent)}`);
     assert.match(await tab.$eval('#langHint', (el) => el.textContent), /navegador|browser/);
     assert.equal(await tab.$eval('#langNotice', (el) => el.hidden), true, 'sin aviso si el idioma cuadra');
+
+    await open('/pago');
+    assert.deepEqual(await tab.evaluate(() => ['copyMarkdown', 'downloadMarkdown', 'paywalled'].map((id) => document.getElementById(id).hidden)), [true, true, false]);
 
     // Página en español que se declara en inglés
     await set('quotes', 'auto');

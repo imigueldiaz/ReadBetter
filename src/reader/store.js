@@ -19,6 +19,7 @@ export const DEFAULTS = Object.freeze({
   spaces: true,
   fallbackLang: '',
   citation: 'apa',
+  tags: '', // las que se añaden al frontmatter
   customBg: '#fdf6e3',
   customFg: '#2b2b2b',
   customLink: '#1a5fb4',

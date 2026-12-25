@@ -4,14 +4,23 @@ All notable changes to ReadBetter are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-25
+
 ### Added
 
+- Copy an excerpt with frontmatter, your own note and the citation, ready for Obsidian, SilverBullet and similar apps.
+- Frontmatter includes the license declared by the page, whether the text is complete or an excerpt, whether its typography was corrected, and the tags you choose in Settings.
 - Changelog, contributing guide, code of conduct, security and privacy policies, and issue and pull request templates.
 
 ### Changed
 
+- Pages that declare themselves as paid content can only be copied as excerpts.
 - Unit tests use jsdom instead of linkedom, whose `domutils` dependency had known vulnerabilities. The extension itself is unaffected.
 - Development now requires Node 22.12 or later.
+
+### Security
+
+- Exported Markdown neutralizes `${…}`, which SilverBullet would run as code.
 
 ## [0.4.1] - 2026-12-25
 

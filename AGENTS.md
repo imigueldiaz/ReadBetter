@@ -43,7 +43,7 @@ Módulo puro que devuelve fragmentos de texto y cursiva. Se redacta en el idioma
 
 ## Markdown (`src/reader/markdown.js`)
 
-Módulo puro: recibe el DOM ya saneado y no lo modifica. Exporta el texto que se ve, corregido u original. Lo que Markdown no puede expresar va como HTML en línea; un signo del texto que Markdown interpretaría se escapa. Las combinaciones de celdas se rellenan con celdas vacías.
+Módulo puro: recibe el DOM ya saneado y no lo modifica. Exporta el texto que se ve, corregido u original. Lo que Markdown no puede expresar va como HTML en línea; un signo del texto que Markdown interpretaría se escapa. Las combinaciones de celdas se rellenan con celdas vacías. SilverBullet ejecuta `${…}`: nada que venga de la página puede exportarlo sin neutralizar, tampoco en el frontmatter.
 
 ## Seguridad y privacidad
 

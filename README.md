@@ -10,7 +10,7 @@ Modo lectura para Firefox, LibreWolf y Chrome que compone cada artículo según 
 - **Cambios a la vista:** marca cada corrección o muestra el texto original.
 - **Cita:** al final del artículo, en APA 7, MLA 9, Chicago, ISO 690 o BibTeX, con la autoría editable y lista para copiar.
 - **Exportar:** copia o descarga el artículo en Markdown, tal como lo ves, con metadatos y cita.
-- **Copiar un fragmento:** selecciona un pasaje y cópialo con su referencia.
+- **Copiar un fragmento:** selecciona un pasaje y cópialo con su referencia, o con frontmatter y una nota tuya para Obsidian, SilverBullet y similares.
 - **Privacidad:** solo lee la pestaña cuando pulsas el botón y no envía nada a ningún sitio.
 
 ## Qué corrige
@@ -52,6 +52,8 @@ Genera en `web-ext-artifacts/` un `.xpi` firmado que no se publica en la tienda,
 Pulsa el botón de la extensión o `Alt+Mayús+R`. Si aparece «!», la página no contiene un artículo reconocible o el navegador no permite acceder a ella.
 
 Al copiar un fragmento, la referencia usa el formato elegido en **Ajustes → Cita** (APA si está en «No mostrar»).
+
+El frontmatter lleva título, autoría, sitio, fechas, dirección, idioma y, si la página la declara, la licencia. En **Ajustes → Etiquetas al exportar** puedes añadir las tuyas. Atribuir un texto no da permiso para publicarlo: si la página se declara de pago, solo se pueden copiar fragmentos.
 
 En LibreWolf, el navegador puede declararse en inglés: elige español en **Ajustes → Si falta el idioma**.
 
