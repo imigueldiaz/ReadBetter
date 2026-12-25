@@ -1,0 +1,27 @@
+name: Bug report / Informe de fallo
+description: Something does not work or a correction is wrong. In English or Spanish.
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happened and what you expected
+      description: For a typography problem, paste only the original sentence and the result.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Page address or minimal example
+      description: Public pages only.
+  - type: input
+    attributes:
+      label: Browser and version
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: ReadBetter version
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Article language

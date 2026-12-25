@@ -11,6 +11,8 @@ Extensión personal (Manifest V3) para Firefox/LibreWolf y Chrome: modo lectura 
 - `npm run sign:firefox`: firma en Mozilla; la lanza el usuario, con sus credenciales (`~/.readbetter.env` o `.env`: no los leas ni los muestres). La ficha sale de `amo-metadata.json`: en las actualizaciones Mozilla ignora los datos del manifiesto.
 - `npm run package`: zips en `dist/packages`.
 
+Los cambios que note el usuario se anotan en `CHANGELOG.md` (en inglés, como los demás documentos para colaboradores). Si cambian los datos que se guardan o los permisos, actualiza `PRIVACY.md`.
+
 ## Recorrido
 
 1. `src/background/background.js`: al pulsar el botón inyecta Readability y `src/extract/extract.js` en la pestaña.

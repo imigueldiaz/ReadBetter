@@ -1,0 +1,16 @@
+name: Idea or language rule / Propuesta o norma de un idioma
+description: Suggest a feature or a typography rule. In English or Spanish.
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes:
+      label: The problem it solves
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What you propose
+  - type: input
+    attributes:
+      label: Source for a language rule
+      description: Style guide or academy reference.

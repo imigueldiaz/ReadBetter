@@ -1,0 +1,75 @@
+# Changelog
+
+All notable changes to ReadBetter are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+
+- Changelog, contributing guide, code of conduct, security and privacy policies, and issue and pull request templates.
+
+### Changed
+
+- Unit tests use jsdom instead of linkedom, whose `domutils` dependency had known vulnerabilities. The extension itself is unaffected.
+- Development now requires Node 22.12 or later.
+
+## [0.4.1] - 2026-12-25
+
+### Fixed
+
+- Embedded videos with protocol-relative addresses were dropped; they now become links. A malformed address no longer leaves the reader blank.
+- When in-memory storage is full, older articles are discarded and, if that is not enough, the toolbar button shows a warning instead of doing nothing.
+- `<data>`, `<ruby>` and `<nobr>` no longer split a paragraph and create false dialogue dashes.
+- A byline containing the site name is no longer turned into "Surname, Name".
+- A reader in the background now picks up settings changed in another one instead of overwriting them.
+- A hyphen between years becomes a range dash only if the second year is greater.
+- The space before `:)` and `;)` is kept.
+
+## [0.4.0] - 2026-12-24
+
+### Added
+
+- Export the article to Markdown (copy or download).
+- Copy an excerpt together with its citation.
+
+## [0.3.0] - 2026-12-24
+
+### Added
+
+- Remember the language of a site.
+- Warning when the text does not seem to be in its declared language.
+- Highlight every correction or show the original text.
+
+## [0.2.0] - 2026-12-24
+
+### Added
+
+- Citation of the article in APA 7, MLA 9, Chicago, ISO 690 or BibTeX.
+
+## [0.1.2] - 2026-12-24
+
+### Added
+
+- GPL-3.0-or-later license and ethical source statement, both shipped with the extension.
+
+### Changed
+
+- The signing script reads credentials from the environment, `~/.readbetter.env` or `.env`.
+
+## [0.1.1] - 2026-12-24
+
+### Added
+
+- Store listing metadata and a guided signing script.
+- Project home page in the manifest.
+
+### Changed
+
+- Minimum Firefox version raised to 142.
+
+## [0.1.0] - 2026-12-24
+
+### Added
+
+- Reader mode for Firefox, LibreWolf and Chrome with themes, bundled typefaces and language-aware typography.
+- Paragraph spacing setting.

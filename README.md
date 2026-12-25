@@ -28,7 +28,7 @@ Todo se puede desactivar en **Ajustes**. Si una corrección es dudosa, el texto 
 
 ## Instalación
 
-Necesitas Node 22 o posterior.
+Necesitas Node 22.12 o posterior.
 
 ```sh
 npm install
@@ -60,6 +60,10 @@ En LibreWolf, el navegador puede declararse en inglés: elige español en **Ajus
 `npm test` y `npm run test:e2e`. La estructura y las reglas del proyecto están en [AGENTS.md](AGENTS.md).
 
 El código se ha escrito en su mayor parte con IA (Claude), a partir de las indicaciones de imigueldiaz.
+
+## Colaborar
+
+Lee la [guía de contribución](CONTRIBUTING.md) y el [código de conducta](CODE_OF_CONDUCT.md). Los cambios de cada versión están en el [registro de cambios](CHANGELOG.md); también hay [política de privacidad](PRIVACY.md) y [de seguridad](SECURITY.md) (en inglés).
 
 ## Licencia
 
