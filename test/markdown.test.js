@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseHTML } from 'linkedom';
+import { JSDOM } from 'jsdom';
 import { cite } from '../src/reader/citation.js';
 import { articleMarkdown, fileName, quote, toMarkdown } from '../src/reader/markdown.js';
+
+const parseHTML = (html) => new JSDOM(html).window;
 
 const dom = (html) => parseHTML(`<html><body><div id="c">${html}</div></body></html>`).document.querySelector('#c');
 const md = (html) => toMarkdown(dom(html));

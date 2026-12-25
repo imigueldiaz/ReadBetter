@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseHTML } from 'linkedom';
+import { JSDOM } from 'jsdom';
 import { typeset } from '../src/typography/typeset.js';
 import { resolveLang, normalizeLang, suggestLang } from '../src/typography/language.js';
 import { profileFor } from '../src/typography/profiles.js';
+
+const parseHTML = (html) => new JSDOM(html).window;
 
 const run = (html, lang, options) => {
   const { document } = parseHTML(`<html><body><main>${html}</main></body></html>`);

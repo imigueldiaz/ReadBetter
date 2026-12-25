@@ -4,7 +4,7 @@ Extensión personal (Manifest V3) para Firefox/LibreWolf y Chrome: modo lectura 
 
 ## Comandos
 
-- `npm test`: pruebas unitarias (menos de un segundo). Ejecútalas tras cualquier cambio.
+- `npm test`: pruebas unitarias (un par de segundos). Ejecútalas tras cualquier cambio.
 - `npm run build`: genera `dist/firefox` y `dist/chrome`. No edites `dist/`.
 - `npm run test:e2e`: compila y prueba en Chrome y LibreWolf/Firefox reales. Ejecútala si tocas `background`, `extract`, `reader` o el manifiesto. `node test/e2e.mjs chrome|gecko` prueba uno solo; `SHOTS=carpeta` guarda capturas.
 - `npm run lint:firefox`: validador de Mozilla. Se aceptan los avisos de `vendor/` (innerHTML), ninguno más.
