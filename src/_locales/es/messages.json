@@ -332,5 +332,8 @@
   },
   "paywalled": {
     "message": "La página se declara de pago: selecciona un fragmento para copiarlo."
+  },
+  "langDefault": {
+    "message": "Por defecto en $1: este ancho, interlineado y espacio entre párrafos"
   }
 }

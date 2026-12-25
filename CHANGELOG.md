@@ -4,6 +4,16 @@ All notable changes to ReadBetter are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-25
+
+### Added
+
+- Line width, line height and paragraph spacing can be set as the default for the language of the text. Other languages keep the general values or their own.
+
+### Fixed
+
+- The paragraph spacing slider showed a wrong value on opening when the spacing was automatic.
+
 ## [0.6.0] - 2026-12-25
 
 ### Added

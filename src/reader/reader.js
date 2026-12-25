@@ -4,7 +4,7 @@ import { safeFragment } from './content.js';
 import { CITATION_STYLES, cite, guessAuthors, toPlain } from './citation.js';
 import { articleMarkdown, fileName, quote } from './markdown.js';
 import { typeset } from '../typography/typeset.js';
-import { resolveLang, suggestLang } from '../typography/language.js';
+import { baseLang, resolveLang, suggestLang } from '../typography/language.js';
 import { profileFor, LANGUAGES } from '../typography/profiles.js';
 
 const api = globalThis.browser ?? globalThis.chrome;
@@ -40,14 +40,32 @@ function currentLang() {
   });
 }
 
+// Ajustes que un idioma puede tener propios; si no los tiene, valen los generales.
+const LANG_SETTINGS = ['width', 'leading', 'gap'];
+const langKey = () => baseLang(currentLang().lang);
+const effective = () => ({ ...settings, ...(article && settings.byLang[langKey()]) });
+
+function saveByLang(values) {
+  const { [langKey()]: _, ...others } = settings.byLang;
+  settings = { ...settings, byLang: values ? { ...others, [langKey()]: values } : others };
+}
+
+/** Cambia un ajuste donde esté en vigor: en el idioma del texto, si tiene valores propios, o en los generales. */
+function change(name, value) {
+  const own = settings.byLang[langKey()];
+  if (own && LANG_SETTINGS.includes(name)) saveByLang({ ...own, [name]: value });
+  else settings = { ...settings, [name]: value };
+}
+
 function applyStyle() {
+  const { width, leading, gap: chosenGap } = effective();
   const colors = themeColors(settings, darkQuery.matches);
   root.style.colorScheme = colors.scheme;
   for (const name of ['bg', 'fg', 'muted', 'link', 'line']) root.style.setProperty(`--${name}`, colors[name]);
   root.style.setProperty('--font', (FONTS[settings.font] ?? FONTS.literata).stack);
   root.style.setProperty('--size', `${settings.size}px`);
-  root.style.setProperty('--width', `${settings.width}ch`);
-  root.style.setProperty('--leading', settings.leading);
+  root.style.setProperty('--width', `${width}ch`);
+  root.style.setProperty('--leading', leading);
   $('custom').hidden = settings.theme !== 'custom';
   if (!article) return;
 
@@ -55,7 +73,7 @@ function applyStyle() {
   const indented = settings.paragraph === 'indent' || (settings.paragraph === 'auto' && layout.indent !== null);
   const justified = settings.align === 'justify' || (settings.align === 'auto' && layout.justify);
   const main = $('article');
-  const gap = settings.gap ?? (indented ? 0 : 1);
+  const gap = chosenGap ?? (indented ? 0 : 1);
   main.style.setProperty('--indent', layout.indent ?? '1.5em');
   main.style.setProperty('--gap', `${gap}em`);
   panel.elements.gap.value = gap;
@@ -287,6 +305,7 @@ async function chooseLang(lang, remember) {
   $('langNotice').hidden = true;
   renderText();
   renderCitation();
+  fillPanel();
   applyStyle();
   showLangChoice();
   await Promise.all([
@@ -361,12 +380,14 @@ function buildPanel() {
 }
 
 function fillPanel() {
-  for (const [name, value] of Object.entries(settings)) {
+  for (const [name, value] of Object.entries(effective())) {
     const field = panel.elements[name];
-    if (!field) continue;
+    if (!field || value === null) continue; // el espacio automático lo pone applyStyle
     if (field.type === 'checkbox') field.checked = value;
     else field.value = value;
   }
+  $('langDefault').checked = langKey() in settings.byLang;
+  $('langDefaultLabel').textContent = t('langDefault', languageNames.of(langKey()));
 }
 
 const TEXT_SETTINGS = new Set(['quotes', 'dashes', 'ellipsis', 'spaces', 'fallbackLang']);
@@ -374,10 +395,11 @@ const TEXT_SETTINGS = new Set(['quotes', 'dashes', 'ellipsis', 'spaces', 'fallba
 function onInput({ target }) {
   if (!(target.name in DEFAULTS)) return;
   const value = target.type === 'checkbox' ? target.checked : target.type === 'range' ? Number(target.value) : target.value;
-  settings = { ...settings, [target.name]: value };
-  if (target.name === 'paragraph') settings.gap = null; // cada tipo de párrafo tiene su espacio habitual
+  change(target.name, value);
+  if (target.name === 'paragraph') change('gap', null); // cada tipo de párrafo tiene su espacio habitual
   if (TEXT_SETTINGS.has(target.name)) renderText();
   if (['citation', 'fallbackLang'].includes(target.name)) renderCitation();
+  if (target.name === 'fallbackLang') fillPanel();
   applyStyle();
   saveSettings(settings);
 }
@@ -446,6 +468,13 @@ if (article) {
   panel.addEventListener('submit', (e) => e.preventDefault());
   $('articleLang').addEventListener('change', ({ target }) => chooseLang(target.value, $('rememberSite').checked));
   $('rememberSite').addEventListener('change', ({ target }) => chooseLang(chosenLang(), target.checked));
+  $('langDefault').addEventListener('change', ({ target }) => {
+    const now = effective();
+    saveByLang(target.checked && Object.fromEntries(LANG_SETTINGS.map((name) => [name, now[name]])));
+    fillPanel();
+    applyStyle();
+    saveSettings(settings);
+  });
   $('view').addEventListener('change', ({ target }) => {
     view = target.value;
     renderText();

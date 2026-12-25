@@ -11,7 +11,7 @@ The content of a page is read only when you press the toolbar button or its keyb
 | Data | Where | How long |
 |---|---|---|
 | Extracted articles (up to 8), with any authorship or language you correct | Memory (`storage.session`) | Until the browser closes or newer articles replace them |
-| Your settings | Disk (`storage.local`) | Until you remove the extension |
+| Your settings, including the defaults you set for each language | Disk (`storage.local`) | Until you remove the extension |
 | Host names of sites whose language you asked it to remember | Disk (`storage.local`) | Until you untick the option or remove the extension |
 
 Sites are never remembered from private windows. "Reset settings" does not forget remembered sites.

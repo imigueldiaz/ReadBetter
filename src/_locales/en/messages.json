@@ -332,5 +332,8 @@
   },
   "paywalled": {
     "message": "This page says it is paid content: select an excerpt to copy it."
+  },
+  "langDefault": {
+    "message": "Default for $1: this line width, line height and paragraph spacing"
   }
 }

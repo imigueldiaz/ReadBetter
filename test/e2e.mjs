@@ -280,6 +280,27 @@ async function check({ name, dist, options }) {
     assert.match(await tab.$eval('#content', (el) => el.textContent), /bibliotecario - viejo y cansado - dijo "buenas tardes"/);
     assert.equal(await tab.evaluate(() => CSS.highlights.has('changes')), false);
 
+    // Valores por defecto de cada idioma
+    const layout = () => tab.evaluate(() => [document.documentElement.style.getPropertyValue('--width'), document.querySelector('[name=width]').value, document.querySelector('#langDefault').checked]);
+    const read = (lang) => tab.$eval('#articleLang', (el, v) => { el.value = v; el.dispatchEvent(new Event('change')); }, lang);
+    const toggle = () => tab.$eval('#langDefault', (el) => el.click());
+    assert.deepEqual(await layout(), ['66ch', '66', false]);
+    await toggle();
+    await set('width', '80');
+    assert.deepEqual(await layout(), ['80ch', '80', true]);
+    await read('en-US');
+    assert.deepEqual(await layout(), ['66ch', '66', false], 'otro idioma usa los generales');
+    await toggle();
+    await set('width', '50');
+    await read('es-MX');
+    assert.deepEqual(await layout(), ['80ch', '80', true], 'cada idioma conserva los suyos');
+    await toggle();
+    assert.deepEqual(await layout(), ['66ch', '66', false], 'al desmarcar vuelve a los generales');
+    await open('/mal?tercera');
+    await read('en-US');
+    assert.deepEqual(await layout(), ['50ch', '50', true], 'persiste en otro artículo');
+    await toggle();
+
     // Volver a «Detectado» olvida el sitio
     await tab.$eval('#articleLang', (el) => { el.value = ''; el.dispatchEvent(new Event('change')); });
     const savedSites = () => tab.evaluate(async () => Object.keys((await (globalThis.browser ?? chrome).storage.local.get('sites')).sites).length);
