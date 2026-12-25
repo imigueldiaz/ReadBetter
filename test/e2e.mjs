@@ -23,13 +23,13 @@ const body = `
   <p>${filler}${filler}</p><p>${filler}El 50 % de las salas estaba vacío. <code>"a" - "b"</code></p>
   <p>${filler}<img src="x" onerror="document.title='pwned'"><a href="javascript:alert(1)">trampa</a></p>
   <p><img src="/foto.png" alt="Foto"></p><p>${filler}</p><figure><img src="/foto.png" alt="Foto"><figcaption>Pie</figcaption></figure>
-  <blockquote><p>${filler}</p></blockquote><p>${filler}</p>`;
+  <blockquote><p>${filler}</p></blockquote><p>${filler}<a href="#nota">1</a></p><p id="nota">${filler}</p>`;
 const page = (attr, head = '') => `<!doctype html><html ${attr}><head><meta charset="utf-8"><link rel="license" href="https://creativecommons.org/licenses/by/4.0/">${head}<title>La biblioteca bajo la lluvia</title></head><body><nav>Menú</nav><article><p class="byline" rel="author">Gabriel García Márquez</p><time datetime="2026-12-20T23:30:00-05:00">20/12</time>${body}</article><script>1</script></body></html>`;
 
 const server = createServer((req, res) => {
   res.setHeader('content-type', 'text/html; charset=utf-8');
   res.setHeader('content-security-policy', "default-src 'self'"); // una CSP estricta no debe estorbar
-  const paid = '<script type="application/ld+json">{"@type":"NewsArticle","isAccessibleForFree":"False"}</script>';
+  const paid = '<script type="application/ld+json">{"@graph":[{"@type":"WebSite"},{"@type":"NewsArticle","isAccessibleForFree":"False"}]}</script>';
   res.end(page(...({ '/es': ['lang="es_ES"'], '/mal': ['lang="en"'], '/pago': ['lang="es"', paid] }[req.url.split('?')[0]] ?? [''])));
 }).listen(0, '127.0.0.1');
 await new Promise((r) => server.once('listening', r));
@@ -92,7 +92,7 @@ async function check({ name, dist, options }) {
       await tab.screenshot({ path: join(process.env.SHOTS, `${name}-${label}.png`) });
     };
     const set = (field, value) => tab.evaluate((f, v) => {
-      const el = document.querySelector(`[name=${f}][value="${v}"]`) ?? document.querySelector(`[name=${f}]`);
+      const el = document.querySelector(`[name=${f}][value="${CSS.escape(v)}"]`) ?? document.querySelector(`[name=${f}]`);
       if (el.type === 'radio') el.checked = true; else el.value = v;
       el.dispatchEvent(new Event('input', { bubbles: true }));
     }, field, value);
@@ -252,6 +252,37 @@ async function check({ name, dist, options }) {
     await tab.click('#close');
     await tab.waitForSelector('body > article');
 
+    // Tras seguir una nota al pie, «atrás» no saldría del lector
+    const openNote = async (path) => {
+      await open(path);
+      await tab.$eval('#content a[href^="#"]', (el) => el.click());
+      assert.match(await tab.evaluate(() => location.hash), /nota$/);
+    };
+    await openNote('/es?nota');
+    await tab.click('#close');
+    await tab.waitForSelector('body > article');
+    assert.equal(tab.url().split('#')[0], `${origin}/es?nota`); // en Gecko lleva #read
+    if (!isGecko) {
+      await openNote('/es?boton');
+      await tab.triggerExtensionAction(extension);
+      await tab.waitForSelector('body > article');
+      assert.equal(tab.url(), `${origin}/es?boton`);
+      await open('/es?atras');
+      await tab.triggerExtensionAction(extension);
+      await tab.waitForSelector('body > article');
+    }
+
+    // Artículo caducado: sin panel, y sin errores al cambiar el ancla
+    await open('/es?caducado');
+    await tab.evaluate(() => { location.href = location.href.replace(/id=[^&]+/, 'id=caducado'); });
+    await tab.waitForSelector('body:not(:has(#panel))');
+    const failures = [];
+    const note = (e) => failures.push(e.message);
+    tab.on('pageerror', note);
+    await tab.evaluate(async () => { location.hash = 'x'; await new Promise((r) => setTimeout(r, 200)); });
+    tab.off('pageerror', note);
+    assert.deepEqual(failures, []);
+
     await open('/sin-idioma');
     console.log(`${name}: sin lang → ${await tab.$eval('#langHint', (el) => el.textContent)}`);
     assert.match(await tab.$eval('#langHint', (el) => el.textContent), /navegador|browser/);
@@ -312,6 +343,59 @@ async function check({ name, dist, options }) {
     const savedSites = () => tab.evaluate(async () => Object.keys((await (globalThis.browser ?? chrome).storage.local.get('sites')).sites).length);
     for (let i = 0; i < 20 && await savedSites(); i++) await new Promise((r) => setTimeout(r, 50));
     assert.equal(await savedSites(), 0);
+
+    // Avanzado: CSS y reglas del usuario
+    await tab.click('[popovertarget=panel]');
+    const tip = () => tab.$eval('#advancedTip', (el) => el.checkVisibility({ visibilityProperty: true }));
+    assert.equal(await tip(), false, 'el aviso está oculto');
+    await tab.hover('#openAdvanced');
+    assert.equal(await tip(), true, 'el aviso sale al pasar el ratón');
+    await shot('avanzado');
+    const modal = () => tab.$eval('#advanced', (el) => el.matches(':modal'));
+    await tab.click('#openAdvanced');
+    assert.equal(await modal(), true);
+    assert.equal(await tab.$('#panel:popover-open'), null, 'el diálogo sustituye al panel');
+    const box = await tab.$eval('#advanced', (el) => {
+      const { left, right, top, bottom } = el.getBoundingClientRect();
+      return { x: left + right - document.documentElement.clientWidth, y: top + bottom - innerHeight, extra: el.scrollWidth - el.clientWidth };
+    });
+    assert.ok(Math.abs(box.x) < 20 && Math.abs(box.y) < 20 && box.extra === 0, `centrado y sin desbordar: ${JSON.stringify(box)}`);
+    await shot('avanzado-modal');
+    for (const dismiss of [() => tab.click('#closeAdvanced'), () => tab.keyboard.press('Escape'), () => tab.mouse.click(5, 300)]) {
+      await dismiss();
+      assert.equal(await modal(), false, `se cierra: ${dismiss}`);
+      await tab.click('[popovertarget=panel]');
+      await tab.click('#openAdvanced');
+    }
+    await set('css', '#panel, #article { display: none }');
+    const hidden = () => tab.$eval('#article', (el) => getComputedStyle(el).display === 'none');
+    assert.equal(await hidden(), true, 'el CSS propio se aplica al momento');
+    await tab.evaluate(() => { location.hash = 'safe'; });
+    await tab.waitForSelector('#article', { visible: true });
+    await set('css', '#article { letter-spacing: 1px }');
+    const savedRules = () => tab.evaluate(async () => (await (globalThis.browser ?? chrome).storage.local.get('settings')).settings.rules);
+    const waitRules = async (value) => {
+      for (let i = 0; i < 20 && await savedRules() !== value; i++) await new Promise((r) => setTimeout(r, 50));
+      assert.equal(await savedRules(), value);
+    };
+    const good = '[{ "hosts": ["127.0.0.1"], "remove": "blockquote" }]';
+    await set('rules', good);
+    await waitRules(good);
+    await set('rules', '[{ "hosts": ["127.0.0.1"], "remove": "p:nope(" }]');
+    assert.match(await tab.$eval('#rulesError', (el) => el.textContent), /\[0\]\.remove/);
+    await tab.$eval('#rulesError', (el) => el.scrollIntoView({ block: 'center' }));
+    await shot('avanzado-error');
+    await waitRules(good); // lo inválido no se guarda
+    await open('/es?reglas');
+    assert.equal(await tab.$('#content blockquote'), null, 'la regla propia se aplica');
+    assert.equal(await tab.$eval('#article', (el) => getComputedStyle(el).letterSpacing), '1px', 'el CSS propio persiste');
+    await tab.$eval('#reset', (el) => el.click());
+    assert.equal(await tab.$eval('[name=rules]', (el) => el.value), good, 'restablecer conserva las reglas');
+    const greedy = '[{ "page": "html", "remove": "html" }]';
+    await set('rules', greedy);
+    await waitRules(greedy);
+    await open('/es?codicia');
+    assert.ok(await tab.$('#content blockquote'), 'si las reglas propias rompen la extracción, se prescinde de ellas');
     console.log(`${name}: correcto (${await browser.version()})`);
   } catch (error) {
     process.exitCode = 1;

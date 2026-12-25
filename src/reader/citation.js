@@ -137,7 +137,8 @@ const styles = {
   },
 
   bibtex({ authors, title, site, date, accessed, url }) {
-    const tex = (s) => s.replace(/[\\{}]/g, '').replace(/[&%$#_]/g, '\\$&');
+    const tex = (s) => s.replace(/[\\{}]/g, '').replace(/[&%$#_]/g, '\\$&')
+      .replaceAll('^', '\\textasciicircum{}').replaceAll('~', '\\textasciitilde{}');
     const ascii = (s) => s.normalize('NFD').replace(/[^A-Za-z0-9]/g, '').toLowerCase();
     const word = words(title).map(ascii).find((w) => w.length > 3) ?? 'web';
     const fields = {

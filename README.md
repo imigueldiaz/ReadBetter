@@ -8,6 +8,7 @@ Modo lectura para Firefox, LibreWolf y Chrome que compone cada artículo según 
 - **Idioma:** el que indica la página; si falta, tu idioma de reserva o el del navegador. Se puede cambiar a mano en cada artículo.
 - **Avisos y memoria:** avisa si el texto parece estar en otro idioma que el declarado y puede recordar el idioma de un sitio.
 - **Arreglos por sitio:** limpia elementos ajenos al texto en sitios concretos, como los resaltes de otros lectores, el tiempo de lectura o la foto del autor en Medium, y los rótulos de los vídeos en El País.
+- **Avanzado:** añade tu propio CSS al lector y tus propias reglas por sitio.
 - **Cambios a la vista:** marca cada corrección o muestra el texto original.
 - **Cita:** al final del artículo, en APA 7, MLA 9, Chicago, ISO 690 o BibTeX, con la autoría editable y lista para copiar.
 - **Exportar:** copia o descarga el artículo en Markdown, tal como lo ves, con metadatos y cita.
@@ -75,6 +76,22 @@ Al copiar un fragmento, la referencia usa el formato elegido en **Ajustes → Ci
 El frontmatter lleva título, autoría, sitio, fechas, dirección, idioma y, si la página la declara, la licencia. En **Ajustes → Etiquetas al exportar** puedes añadir las tuyas. Atribuir un texto no da permiso para publicarlo: si la página se declara de pago, solo se pueden copiar fragmentos.
 
 En LibreWolf, el navegador puede declararse en inglés: elige español en **Ajustes → Si falta el idioma**.
+
+### CSS y reglas propias
+
+En **Ajustes → Avanzado**. El CSS se aplica al momento; si te deja sin interfaz, añade `#safe` al final de la dirección del lector y se carga sin él. Los colores y medidas del tema son variables puestas en línea: para cambiarlas hace falta `!important` (`:root { --bg: #123 !important }`).
+
+Las reglas son una lista JSON con el formato de [`site-rules.js`](src/extract/site-rules.js) y actúan al volver a abrir el artículo:
+
+```json
+[{ "hosts": ["example.com"], "remove": ".promo, .related", "unwrap": "mark" }]
+```
+
+- `hosts`: dominios, con sus subdominios. En su lugar, o además, `page`: un selector que solo exista en ese sitio.
+- `remove`: selector de lo que se borra.
+- `unwrap`: selector de las etiquetas que se quitan dejando su texto.
+
+Las reglas que no sean válidas no se guardan. Si las tuyas impiden extraer un artículo, se abre sin ellas. «Restablecer» no borra ni el CSS ni las reglas.
 
 ## Desarrollo
 

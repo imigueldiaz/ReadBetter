@@ -4,6 +4,17 @@ All notable changes to ReadBetter are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-25
+
+### Added
+
+- An "Advanced" dialog, opened from the settings, with your own CSS for the reader and your own site rules. Invalid rules are reported and not saved. Adding `#safe` to the reader's address loads it without your CSS. "Reset settings" keeps both.
+
+### Fixed
+
+- Closing the reader after following a footnote or any other link within the article now returns to the original page.
+- BibTeX citations escape `^` and `~`.
+
 ## [0.8.0] - 2026-12-25
 
 ### Added

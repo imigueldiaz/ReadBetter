@@ -21,6 +21,8 @@ export const DEFAULTS = Object.freeze({
   fallbackLang: '',
   citation: 'apa',
   tags: '', // las que se añaden al frontmatter
+  css: '', // hoja de estilos del usuario
+  rules: '', // sus reglas por sitio, en JSON ya validado (user-rules.js)
   customBg: '#fdf6e3',
   customFg: '#2b2b2b',
   customLink: '#1a5fb4',

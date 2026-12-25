@@ -58,5 +58,6 @@ const run = (command, env = process.env) => {
   if (status !== 0) process.exit(status ?? 1);
 };
 run('node scripts/build.mjs');
-run('npx --yes web-ext@10 sign -s dist/firefox --channel unlisted --amo-metadata amo-metadata.json', { ...process.env, ...credentials });
+// --no: usa solo la versión del lockfile, nunca descarga otra con las credenciales a mano.
+run('npx --no web-ext -- sign -s dist/firefox --channel unlisted --amo-metadata amo-metadata.json', { ...process.env, ...credentials });
 console.log(`\nInstala el .xpi de ${artifacts} desde about:addons → engranaje → Instalar complemento desde archivo…`);

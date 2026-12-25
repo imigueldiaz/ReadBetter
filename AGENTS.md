@@ -16,7 +16,7 @@ Los cambios que note el usuario se anotan en `CHANGELOG.md` (en inglés, como lo
 
 ## Recorrido
 
-1. `src/background/background.js`: al pulsar el botón inyecta Readability y los archivos de `src/extract/` en la pestaña. Los arreglos para un sitio concreto son reglas de `site-rules.js` (solo datos; las aplica `rules.js`), con su caso en `test/extract.test.js`.
+1. `src/background/background.js`: al pulsar el botón inyecta Readability y los archivos de `src/extract/` en la pestaña. Los arreglos para un sitio concreto son reglas de `site-rules.js` (solo datos; las aplica `rules.js`), con su caso en `test/extract.test.js`. Las del usuario (Ajustes → Avanzado) las valida `src/reader/user-rules.js`; si con ellas no hay artículo, se extrae sin ellas.
 2. El artículo se guarda en `storage.session` (`src/reader/store.js`) y la pestaña navega a `reader/reader.html?id=…&src=…`.
 3. `src/reader/content.js` sanea el HTML, `src/typography/typeset.js` corrige el texto y `reader.js` aplica el estilo.
 

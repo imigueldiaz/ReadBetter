@@ -324,6 +324,9 @@
   "cancel": {
     "message": "Cancelar"
   },
+  "closeDialog": {
+    "message": "Cerrar"
+  },
   "copiedNote": {
     "message": "Fragmento copiado con frontmatter."
   },
@@ -335,5 +338,29 @@
   },
   "langDefault": {
     "message": "Por defecto en $1: este ancho, interlineado y espacio entre párrafos"
+  },
+  "advanced": {
+    "message": "Avanzado"
+  },
+  "advancedTip": {
+    "message": "sudo ./rómpelo.sh — Aquí no hay barandillas. Si «:not(:has(*))» te parece un error de tecleo, haz ^C y retírate con dignidad. Si sabes lo que haces, adelante: PEBKAC no se admite como bug."
+  },
+  "css": {
+    "message": "CSS propio"
+  },
+  "cssHint": {
+    "message": "Se aplica al momento, después de los estilos del lector. ¿Te has quedado sin interfaz? Añade #safe al final de la dirección y se carga sin tu CSS."
+  },
+  "rules": {
+    "message": "Reglas por sitio (JSON)"
+  },
+  "rulesHint": {
+    "message": "hosts o page (selector que delata al sitio) dicen dónde; remove borra y unwrap quita la etiqueta y deja el texto. Se suman a las incluidas y actúan al volver a abrir el artículo."
+  },
+  "rulesPrivate": {
+    "message": "Solo lectura: desde una ventana privada no se guardan nombres de sitios."
+  },
+  "rulesError": {
+    "message": "Sin guardar → $1"
   }
 }

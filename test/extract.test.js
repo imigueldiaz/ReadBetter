@@ -43,3 +43,11 @@ test('Una regla puede eliminar elementos enteros', () => {
   window.applySiteRules(window.document, 'x.es', [{ hosts: ['x.es'], remove: 'aside' }]);
   assert.equal(window.document.body.innerHTML, '<p>a</p>');
 });
+
+test('Las reglas del usuario se suman a las incluidas', () => {
+  const { window } = new JSDOM('<aside>x</aside><p class="ph-v_b">y</p>', { runScripts: 'outside-only' });
+  for (const script of scripts.slice(1, 3)) window.eval(script);
+  window.userRules = [{ hosts: ['elpais.com'], remove: 'aside' }];
+  window.applySiteRules(window.document, 'elpais.com');
+  assert.equal(window.document.body.children.length, 0);
+});

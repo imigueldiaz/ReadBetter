@@ -324,6 +324,9 @@
   "cancel": {
     "message": "Cancel"
   },
+  "closeDialog": {
+    "message": "Close"
+  },
   "copiedNote": {
     "message": "Excerpt copied with frontmatter."
   },
@@ -335,5 +338,29 @@
   },
   "langDefault": {
     "message": "Default for $1: this line width, line height and paragraph spacing"
+  },
+  "advanced": {
+    "message": "Advanced"
+  },
+  "advancedTip": {
+    "message": "sudo ./break-it.sh — No guard rails here. If “:not(:has(*))” looks like a typo to you, hit ^C and walk away with your dignity. If you know what you are doing, go ahead: PEBKAC is not a valid bug report."
+  },
+  "css": {
+    "message": "Custom CSS"
+  },
+  "cssHint": {
+    "message": "Applied live, after the reader’s own styles. Lost the interface? Add #safe to the end of the address to load without your CSS."
+  },
+  "rules": {
+    "message": "Site rules (JSON)"
+  },
+  "rulesHint": {
+    "message": "hosts or page (a selector that gives the site away) say where; remove deletes, unwrap drops the tag and keeps its text. They add to the built-in ones and apply when you reopen the article."
+  },
+  "rulesPrivate": {
+    "message": "Read-only: site names are not saved from a private window."
+  },
+  "rulesError": {
+    "message": "Not saved → $1"
   }
 }

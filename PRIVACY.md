@@ -11,16 +11,16 @@ The content of a page is read only when you press the toolbar button or its keyb
 | Data | Where | How long |
 |---|---|---|
 | Extracted articles (up to 8), with any authorship or language you correct | Memory (`storage.session`) | Until the browser closes or newer articles replace them |
-| Your settings, including the defaults you set for each language | Disk (`storage.local`) | Until you remove the extension |
+| Your settings, including the defaults you set for each language, your own CSS and your own site rules (with the host names you write in them) | Disk (`storage.local`) | Until you remove the extension |
 | Host names of sites whose language you asked it to remember | Disk (`storage.local`) | Until you untick the option or remove the extension |
 
-Sites are never remembered from private windows. "Reset settings" does not forget remembered sites.
+Sites are never remembered from private windows, where site rules cannot be edited either. "Reset settings" does not forget remembered sites, your CSS or your site rules: empty their fields to delete those.
 
 Text leaves the reader only when you copy it or download it. Language detection uses the browser's local API.
 
 ## Network requests
 
-ReadBetter makes no requests of its own. Showing an article loads its images, audio and video from the servers that host them, which therefore see your IP address, as when visiting the page. Images are requested without a referrer. Embedded frames are replaced by links and are not loaded.
+ReadBetter makes no requests of its own. Showing an article loads its images, audio and video from the servers that host them, which therefore see your IP address, as when visiting the page. Images are requested without a referrer. Embedded frames are replaced by links and are not loaded. If your own CSS refers to remote images, they are loaded too.
 
 ## Permissions
 

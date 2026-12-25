@@ -1,18 +1,34 @@
-import { saveArticle } from '../reader/store.js';
+import { loadSettings, saveArticle } from '../reader/store.js';
 
 const api = globalThis.browser ?? globalThis.chrome;
 const READER = api.runtime.getURL('reader/reader.html');
 
+async function extract(tabId, userRules) {
+  const target = { tabId };
+  await api.scripting.executeScript({ target, func: (rules) => { globalThis.userRules = rules; }, args: [userRules] });
+  const [injection] = await api.scripting.executeScript({
+    target,
+    files: ['vendor/Readability.js', 'extract/site-rules.js', 'extract/rules.js', 'extract/extract.js'],
+  });
+  return injection?.result ?? null;
+}
+
+/** Como `leave` en reader.js: con un ancla, «atrás» solo la desharía, sin salir del lector. */
+function closeReader(tab) {
+  const { hash, searchParams } = new URL(tab.url);
+  const url = searchParams.get('src');
+  return hash && /^https?:/i.test(url ?? '') ? api.tabs.update(tab.id, { url }) : api.tabs.goBack(tab.id);
+}
+
 async function openReader(tab) {
-  if (tab.url?.startsWith(READER)) return api.tabs.goBack(tab.id);
+  if (tab.url?.startsWith(READER)) return closeReader(tab);
 
   let article = null;
   try {
-    const [injection] = await api.scripting.executeScript({
-      target: { tabId: tab.id },
-      files: ['vendor/Readability.js', 'extract/site-rules.js', 'extract/rules.js', 'extract/extract.js'],
-    });
-    article = injection?.result ?? null;
+    const rules = JSON.parse((await loadSettings()).rules || '[]');
+    article = await extract(tab.id, rules);
+    // Una regla del usuario que borre de más no debe dejarlo sin lector: es donde se corrige.
+    if (!article && rules.length) article = await extract(tab.id, []);
   } catch (error) {
     console.warn('ReadBetter: página no accesible', error); // about:, tiendas de extensiones, visor de PDF…
   }

@@ -5,7 +5,7 @@ body { margin: 0; }
 
 /* Interfaz */
 .bar { position: sticky; top: 0; z-index: 1; display: flex; gap: .5rem; padding: .5rem 1rem; background: var(--bg); }
-.bar, #panel, #exportMenu, #fragment, #noteDialog, #toast, #langNotice { font: 15px/1.4 system-ui, sans-serif; }
+.bar, #panel, #exportMenu, #fragment, #noteDialog, #advanced, #toast, #langNotice { font: 15px/1.4 system-ui, sans-serif; }
 button { font: inherit; padding: .4rem .8rem; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
 button:hover { color: var(--fg); border-color: var(--muted); }
 :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
@@ -32,6 +32,21 @@ input[type=range] { width: 100%; }
 .custom label { display: flex; align-items: center; gap: .4rem; }
 .custom input { width: 2rem; height: 1.6rem; padding: 0; }
 
+/* Avanzado: la franja avisa de que aquí se puede romper algo */
+#advancedEntry { position: relative; margin-top: 1.2rem; }
+#openAdvanced { width: 100%; padding: .8rem; text-align: start; font-weight: 600; border: 1px dashed #d08700; border-inline-start: 5px solid #d08700; }
+#openAdvanced::after, #advancedTitle::after { content: ' ⚠' / ''; color: #d08700; }
+#advancedTip { position: absolute; inset: auto 0 calc(100% + .4rem); z-index: 1; margin: 0; padding: .6rem .8rem; font: 13px/1.45 ui-monospace, 'Cascadia Mono', Consolas, monospace; color: var(--bg); background: var(--fg); border-radius: 6px; visibility: hidden; pointer-events: none; }
+#openAdvanced:is(:hover, :focus-visible) + #advancedTip { visibility: visible; }
+#advanced { width: min(44rem, calc(100vw - 2rem)); border-top: 5px solid #d08700; }
+#advancedTitle { margin: 0; font-size: 1.1rem; }
+#closeAdvanced { display: block; margin: 1rem 0 0 auto; }
+#advanced label { display: grid; gap: .3rem; margin-top: .8rem; }
+#advanced .hint { margin-top: .3rem; overflow-wrap: anywhere; }
+#advanced textarea { font: 13px/1.45 ui-monospace, 'Cascadia Mono', Consolas, monospace; resize: vertical; }
+#rulesError { margin: .3rem 0 0; padding-inline-start: .5rem; border-inline-start: 3px solid #d33; font-size: 13px; overflow-wrap: anywhere; }
+#rulesError:empty { display: none; }
+
 #view { width: auto; min-width: 0; color: var(--muted); }
 #langNotice { max-width: var(--width); margin: 1rem auto 0; padding: .8rem 1rem; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; border: 1px solid var(--line); border-radius: 8px; }
 #langNotice p { flex: 1 1 100%; margin: 0; }
@@ -40,8 +55,9 @@ input[type=range] { width: 100%; }
 /* Copiar un fragmento */
 #fragment { position: absolute; user-select: none; z-index: 1; display: flex; flex-wrap: wrap; gap: .3rem; }
 #fragment button { color: var(--fg); background: var(--bg); border-color: var(--muted); box-shadow: 0 4px 14px rgb(0 0 0 / .25); }
-#noteDialog { width: min(32rem, calc(100vw - 2rem)); padding: 1rem; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
-#noteDialog::backdrop { background: rgb(0 0 0 / .4); }
+dialog { padding: 1rem; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
+#noteDialog { width: min(32rem, calc(100vw - 2rem)); }
+dialog::backdrop { background: rgb(0 0 0 / .4); }
 #noteDialog label { display: grid; gap: .4rem; margin-bottom: .8rem; }
 textarea, #panel input[type=text] { font: inherit; width: 100%; padding: .4rem .6rem; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
 #toast { position: fixed; inset: auto 0 1.5rem; z-index: 2; width: fit-content; max-width: calc(100vw - 2rem); margin: 0 auto; padding: .5rem 1rem; color: var(--bg); background: var(--fg); border-radius: 6px; }

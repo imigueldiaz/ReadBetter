@@ -7,6 +7,7 @@
   <title>ReadBetter</title>
   <link rel="stylesheet" href="../vendor/fonts/fonts.css">
   <link rel="stylesheet" href="reader.css">
+  <style id="userCss"></style>
   <script type="module" src="reader.js"></script>
 </head>
 <body>
@@ -83,7 +84,24 @@
       <label class="row"><span data-i18n="tags"></span><input type="text" name="tags" spellcheck="false" placeholder="captura, lectura"></label>
     </fieldset>
     <button type="button" id="reset" data-i18n="reset"></button>
+    <div id="advancedEntry">
+      <button type="button" id="openAdvanced" aria-haspopup="dialog" aria-describedby="advancedTip" data-i18n="advanced"></button>
+      <p id="advancedTip" role="tooltip" data-i18n="advancedTip"></p>
+    </div>
   </form>
+
+  <!-- Fuera del panel: al abrirse un diálogo modal, el panel se cierra. Los campos siguen siendo de su formulario. -->
+  <dialog id="advanced" aria-labelledby="advancedTitle" closedby="any">
+    <h2 id="advancedTitle" data-i18n="advanced"></h2>
+    <label><span data-i18n="css"></span>
+      <textarea form="panel" name="css" rows="6" spellcheck="false" aria-describedby="cssHint" placeholder="#article h2 { font-variant-caps: small-caps }"></textarea></label>
+    <p class="hint" id="cssHint" data-i18n="cssHint"></p>
+    <label><span data-i18n="rules"></span>
+      <textarea form="panel" name="rules" rows="8" spellcheck="false" aria-describedby="rulesHint rulesError" placeholder="[{ &quot;hosts&quot;: [&quot;example.com&quot;],&#10;   &quot;remove&quot;: &quot;.promo, .related&quot;,&#10;   &quot;unwrap&quot;: &quot;mark&quot; }]"></textarea></label>
+    <p id="rulesError" role="status"></p>
+    <p class="hint" id="rulesHint"></p>
+    <button type="button" id="closeAdvanced" data-i18n="closeDialog"></button>
+  </dialog>
 
   <section id="langNotice" role="status" hidden>
     <p id="langNoticeText"></p>

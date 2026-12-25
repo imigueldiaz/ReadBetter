@@ -1,5 +1,6 @@
 import { DEFAULTS, loadSettings, saveSettings, loadArticle, updateArticle, loadSites, saveSiteLang } from './store.js';
 import { THEMES, FONTS, themeColors } from './themes.js';
+import { parseRules } from './user-rules.js';
 import { safeFragment } from './content.js';
 import { CITATION_STYLES, cite, guessAuthors, toPlain } from './citation.js';
 import { articleMarkdown, fileName, quote } from './markdown.js';
@@ -66,8 +67,9 @@ function applyStyle() {
   root.style.setProperty('--size', `${settings.size}px`);
   root.style.setProperty('--width', `${width}ch`);
   root.style.setProperty('--leading', leading);
+  $('userCss').textContent = location.hash === '#safe' ? '' : settings.css; // rescate si el CSS propio oculta el panel
+  if (!article) return; // sin artículo tampoco hay panel
   $('custom').hidden = settings.theme !== 'custom';
-  if (!article) return;
 
   const { layout } = profileFor(currentLang().lang);
   const indented = settings.paragraph === 'indent' || (settings.paragraph === 'auto' && layout.indent !== null);
@@ -303,10 +305,7 @@ async function chooseLang(lang, remember) {
   article = { ...article, langOverride: lang || null, langChecked: true };
   siteLang = remember && lang ? lang : null;
   $('langNotice').hidden = true;
-  renderText();
-  renderCitation();
-  fillPanel();
-  applyStyle();
+  repaint();
   showLangChoice();
   await Promise.all([
     updateArticle(articleId, article),
@@ -343,8 +342,9 @@ function showMissing() {
 }
 
 function leave() {
-  if (history.length > 1) history.back();
-  else if (sourceUrl) location.href = sourceUrl;
+  // Con un ancla (una nota al pie, #safe), «atrás» solo la desharía, sin salir del lector.
+  if (sourceUrl && (location.hash || history.length === 1)) location.href = sourceUrl;
+  else history.back();
 }
 
 // ── Panel ───────────────────────────────────────────────────────────────
@@ -376,6 +376,9 @@ function buildPanel() {
     $('articleLang').add(new Option(name, lang));
     panel.elements.fallbackLang.add(new Option(name, lang));
   }
+  // Las reglas nombran sitios: desde una ventana privada no se escriben en disco.
+  panel.elements.rules.readOnly = isPrivate;
+  $('rulesHint').textContent = t(isPrivate ? 'rulesPrivate' : 'rulesHint');
   showLangChoice();
 }
 
@@ -383,6 +386,7 @@ function fillPanel() {
   for (const [name, value] of Object.entries(effective())) {
     const field = panel.elements[name];
     if (!field || value === null) continue; // el espacio automático lo pone applyStyle
+    if (name === 'rules' && $('rulesError').textContent) continue; // hay un borrador sin guardar
     if (field.type === 'checkbox') field.checked = value;
     else field.value = value;
   }
@@ -390,10 +394,27 @@ function fillPanel() {
   $('langDefaultLabel').textContent = t('langDefault', languageNames.of(langKey()));
 }
 
+/** Solo se guardan reglas válidas; si no lo son, dice por qué. */
+function checkRules(text) {
+  let problem = '';
+  try { parseRules(text); } catch (error) { problem = t('rulesError', error.message); }
+  $('rulesError').textContent = problem;
+  panel.elements.rules.setAttribute('aria-invalid', Boolean(problem));
+  return !problem;
+}
+
+function repaint() {
+  fillPanel();
+  renderText();
+  renderCitation();
+  applyStyle();
+}
+
 const TEXT_SETTINGS = new Set(['quotes', 'dashes', 'ellipsis', 'spaces', 'fallbackLang']);
 
 function onInput({ target }) {
   if (!(target.name in DEFAULTS)) return;
+  if (target.name === 'rules' && !checkRules(target.value)) return;
   const value = target.type === 'checkbox' ? target.checked : target.type === 'range' ? Number(target.value) : target.value;
   change(target.name, value);
   if (target.name === 'paragraph') change('gap', null); // cada tipo de párrafo tiene su espacio habitual
@@ -416,6 +437,7 @@ if (article) {
 }
 applyStyle();
 darkQuery.addEventListener('change', applyStyle);
+addEventListener('hashchange', applyStyle);
 
 const url = article?.url ?? sourceUrl;
 if (url) {
@@ -456,14 +478,14 @@ if (article) {
     updateArticle(articleId, article);
   });
   panel.addEventListener('input', onInput);
+  $('advanced').addEventListener('input', onInput);
+  $('openAdvanced').addEventListener('click', () => $('advanced').showModal());
+  $('closeAdvanced').addEventListener('click', () => $('advanced').close());
   // Cambios hechos en otro lector: sin esto, el siguiente guardado de este los desharía.
   api.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local' || !changes.settings || document.hasFocus()) return; // con el foco, el cambio es propio
     settings = { ...DEFAULTS, ...changes.settings.newValue };
-    fillPanel();
-    renderText();
-    renderCitation();
-    applyStyle();
+    repaint();
   });
   panel.addEventListener('submit', (e) => e.preventDefault());
   $('articleLang').addEventListener('change', ({ target }) => chooseLang(target.value, $('rememberSite').checked));
@@ -480,11 +502,8 @@ if (article) {
     renderText();
   });
   $('reset').addEventListener('click', () => {
-    settings = { ...DEFAULTS };
-    fillPanel();
-    renderText();
-    renderCitation();
-    applyStyle();
+    settings = { ...DEFAULTS, css: settings.css, rules: settings.rules }; // lo escrito a mano no se puede recuperar
+    repaint();
     saveSettings(settings);
   });
   checkLang().catch((error) => console.warn('ReadBetter: no se pudo detectar el idioma', error));

@@ -1,6 +1,6 @@
 {
   "name": "readbetter",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "private": true,
   "license": "GPL-3.0-or-later",
   "type": "module",
@@ -12,9 +12,9 @@
     "build": "node scripts/build.mjs",
     "test": "node --test \"test/*.test.js\"",
     "test:e2e": "npm run build && node test/e2e.mjs",
-    "lint:firefox": "npm run build && npx --yes web-ext@10 lint -s dist/firefox",
+    "lint:firefox": "npm run build && web-ext lint -s dist/firefox",
     "sign:firefox": "node scripts/sign.mjs",
-    "package": "npm run build && npx --yes web-ext@10 build -s dist/firefox -a dist/packages -n readbetter-firefox.zip -o && npx --yes web-ext@10 build -s dist/chrome -a dist/packages -n readbetter-chrome.zip -o"
+    "package": "npm run build && web-ext build -s dist/firefox -a dist/packages -n readbetter-firefox.zip -o && web-ext build -s dist/chrome -a dist/packages -n readbetter-chrome.zip -o"
   },
   "dependencies": {
     "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",
@@ -28,6 +28,7 @@
   },
   "devDependencies": {
     "jsdom": "^28.1.0",
-    "puppeteer-core": "^26.3.0"
+    "puppeteer-core": "^26.3.0",
+    "web-ext": "10.10.0"
   }
 }
