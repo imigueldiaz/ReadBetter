@@ -252,7 +252,10 @@ async function check({ name, dist, options }) {
     await open('/sin-idioma');
     console.log(`${name}: sin lang → ${await tab.$eval('#langHint', (el) => el.textContent)}`);
     assert.match(await tab.$eval('#langHint', (el) => el.textContent), /navegador|browser/);
-    assert.equal(await tab.$eval('#langNotice', (el) => el.hidden), true, 'sin aviso si el idioma cuadra');
+    // El texto es español: avisa solo si el navegador está en otro idioma (en GitHub, en inglés).
+    if (await tab.evaluate(() => (globalThis.browser ?? chrome).i18n.getUILanguage().startsWith('es'))) {
+      assert.equal(await tab.$eval('#langNotice', (el) => el.hidden), true, 'sin aviso si el idioma cuadra');
+    } else await tab.waitForSelector('#langNotice:not([hidden])');
 
     await open('/pago');
     assert.deepEqual(await tab.evaluate(() => ['copyMarkdown', 'downloadMarkdown', 'paywalled'].map((id) => document.getElementById(id).hidden)), [true, true, false]);
