@@ -2,7 +2,7 @@
 
 Modo lectura para Firefox, LibreWolf y Chrome que compone cada artículo según las normas tipográficas de su idioma.
 
-- **Temas:** nueve, más el automático y uno con tus colores.
+- **Temas:** catorce, con cinco claros de fondo mate, más el automático y uno con tus colores.
 - **Fuentes incluidas:** Literata, Source Serif 4, EB Garamond, Inter, Atkinson Hyperlegible Next y OpenDyslexic.
 - **Composición:** tamaño, ancho de línea, interlineado, sangría, espacio entre párrafos y alineación.
 - **Idioma:** el que indica la página; si falta, tu idioma de reserva o el del navegador. Se puede cambiar a mano en cada artículo.
@@ -35,7 +35,7 @@ npm install
 npm run build
 ```
 
-**Chrome:** abre `chrome://extensions`, activa el modo de desarrollador, pulsa «Cargar descomprimida» y elige `dist/chrome`.
+**Chrome:** abre `chrome://extensions`, activa el modo de desarrollador, pulsa «Cargar descomprimida» y elige `dist/chrome`. Tras cada compilación, pulsa el icono de recargar de ReadBetter en esa misma página: si no, Chrome mezcla los archivos nuevos con los textos antiguos.
 
 **Firefox o LibreWolf, para probar:** abre `about:debugging#/runtime/this-firefox`, pulsa «Cargar complemento temporal» y elige `dist/firefox/manifest.json`. Desaparece al cerrar el navegador.
 

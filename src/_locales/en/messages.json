@@ -168,6 +168,21 @@
   "theme_solarized": {
     "message": "Solarized"
   },
+  "theme_paperMatte": {
+    "message": "Matte paper"
+  },
+  "theme_sepiaMatte": {
+    "message": "Matte sepia"
+  },
+  "theme_mistMatte": {
+    "message": "Matte mist"
+  },
+  "theme_sageMatte": {
+    "message": "Matte sage"
+  },
+  "theme_solarizedMatte": {
+    "message": "Matte Solarized"
+  },
   "theme_slate": {
     "message": "Slate"
   },

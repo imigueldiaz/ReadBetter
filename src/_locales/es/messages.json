@@ -168,6 +168,21 @@
   "theme_solarized": {
     "message": "Solarized"
   },
+  "theme_paperMatte": {
+    "message": "Papel mate"
+  },
+  "theme_sepiaMatte": {
+    "message": "Sepia mate"
+  },
+  "theme_mistMatte": {
+    "message": "Niebla mate"
+  },
+  "theme_sageMatte": {
+    "message": "Salvia mate"
+  },
+  "theme_solarizedMatte": {
+    "message": "Solarized mate"
+  },
   "theme_slate": {
     "message": "Pizarra"
   },

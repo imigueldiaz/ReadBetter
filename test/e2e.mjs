@@ -216,6 +216,17 @@ async function check({ name, dist, options }) {
     await set('theme', 'ember');
     await tab.click('[popovertarget=panel]');
     await shot('panel');
+    assert.doesNotMatch(await tab.$eval('#panel', (el) => el.innerText), /theme_/, 'todos los temas tienen nombre');
+    const overflow = await tab.evaluate(() => {
+      const name = document.querySelector('#themes span');
+      const before = name.textContent;
+      name.textContent = 'x'.repeat(40);
+      const panel = document.querySelector('#panel');
+      const extra = panel.scrollWidth - panel.clientWidth;
+      name.textContent = before;
+      return extra;
+    });
+    assert.equal(overflow, 0, 'un nombre largo no ensancha el panel');
     // Un cambio hecho en otro lector se aplica en este
     await tab.evaluate(async () => {
       document.hasFocus = () => false;

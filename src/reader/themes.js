@@ -5,6 +5,12 @@ export const THEMES = {
   mist: { scheme: 'light', bg: '#e6eaed', fg: '#263038', muted: '#53616b', link: '#1b5682', line: '#c8d0d6' },
   sage: { scheme: 'light', bg: '#e4ecdf', fg: '#24301f', muted: '#4f5f48', link: '#1f5f4a', line: '#c6d3be' },
   solarized: { scheme: 'light', bg: '#fdf6e3', fg: '#4a5f67', muted: '#5f7078', link: '#1f6da3', line: '#e6dfc9' },
+  // Los mismos claros con el fondo apagado, para pantallas brillantes o poca luz.
+  paperMatte: { scheme: 'light', bg: '#dcd9d1', fg: '#22211f', muted: '#54514b', link: '#174a7c', line: '#bfbbb0' },
+  sepiaMatte: { scheme: 'light', bg: '#d8cbb0', fg: '#3a2d23', muted: '#594838', link: '#6f3110', line: '#bbab8a' },
+  mistMatte: { scheme: 'light', bg: '#c8cfd4', fg: '#222b32', muted: '#434f58', link: '#154668', line: '#a8b2b9' },
+  sageMatte: { scheme: 'light', bg: '#c4cfbd', fg: '#202b1c', muted: '#404e3a', link: '#184c3b', line: '#a4b29b' },
+  solarizedMatte: { scheme: 'light', bg: '#ddd5bd', fg: '#2f4148', muted: '#4a5a61', link: '#1a527b', line: '#c0b698' },
   slate: { scheme: 'dark', bg: '#23272e', fg: '#d5d9e0', muted: '#9ba3b0', link: '#8ab8ea', line: '#3a404a' },
   nord: { scheme: 'dark', bg: '#2e3440', fg: '#e0e5ee', muted: '#a9b4c6', link: '#8fc7d6', line: '#465064' },
   ember: { scheme: 'dark', bg: '#282320', fg: '#e6d8c3', muted: '#b3a28c', link: '#e8a765', line: '#453c35' },

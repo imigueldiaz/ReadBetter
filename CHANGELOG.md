@@ -4,6 +4,12 @@ All notable changes to ReadBetter are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-25
+
+### Added
+
+- Matte versions of the five light themes, with a dimmer background and WCAG AA text contrast.
+
 ## [0.5.0] - 2026-12-25
 
 ### Added
