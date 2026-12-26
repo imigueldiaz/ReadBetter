@@ -83,6 +83,7 @@
       <label class="row"><span data-i18n="citationStyle"></span>
         <select name="citation"><option value="none" data-i18n="citationNone"></option></select></label>
       <label class="row"><span data-i18n="tags"></span><input type="text" name="tags" spellcheck="false" placeholder="captura, lectura"></label>
+      <label class="check"><input type="checkbox" name="autoTags"><span data-i18n="autoTags"></span></label>
     </fieldset>
     <button type="button" id="reset" data-i18n="reset"></button>
     <div id="advancedEntry">
@@ -115,6 +116,7 @@
     <header>
       <a id="source"></a>
       <h1 id="title"></h1>
+      <ul id="keywords" data-i18n-label="keywords"></ul>
       <p id="byline"></p>
     </header>
     <div id="content"></div>

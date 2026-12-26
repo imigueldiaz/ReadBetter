@@ -26,9 +26,12 @@ function invert(name, lang) {
   return `${parts.slice(cut).join(' ')}, ${parts.slice(0, cut).join(' ')}`;
 }
 
+// Fechas de nacimiento y muerte de los catálogos: «Hobbes, Thomas, 1588-1679», «(1947-)», «, 751? BCE-651? BCE».
+const LIFESPAN = /\s*[,(]\s*\d{3,4}\??(?: BCE?)?\s*[-–—]\s*(?:\d{3,4}\??(?: BCE?)?)?\s*\)?(?=\s*(?:[;,|&]|$)|\s+(?:and|und|et|y|e)\s)/g;
+
 /** Propone la autoría a partir de la firma de la página. Es una heurística: el usuario puede corregirla. */
 export function guessAuthors(byline, { siteName, lang } = {}) {
-  const clean = String(byline ?? '').replace(/\s+/g, ' ').trim().replace(/^(?:por|by|par)[: ]\s*/i, '');
+  const clean = String(byline ?? '').replace(/\s+/g, ' ').trim().replace(/^(?:por|by|par)[: ]\s*/i, '').replace(LIFESPAN, '');
   if (!clean || /^https?:/i.test(clean)) return '';
   const names = clean.split(/\s*[;|&]\s*|\s+(?:and|und|et)\s+/).flatMap((chunk) => {
     const byComma = chunk.split(/\s*,\s*/).filter(Boolean);

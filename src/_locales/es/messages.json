@@ -333,6 +333,12 @@
   "copiedNote": {
     "message": "Fragmento copiado con frontmatter."
   },
+  "autoTags": {
+    "message": "Mostrar y exportar palabras clave"
+  },
+  "keywords": {
+    "message": "Palabras clave"
+  },
   "tags": {
     "message": "Etiquetas al exportar"
   },

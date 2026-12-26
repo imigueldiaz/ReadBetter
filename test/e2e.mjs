@@ -227,6 +227,21 @@ async function check({ name, dist, options }) {
       await tab.emulateMediaType(null);
     }
     const bare = await exportNow();
+    const autoTags = () => tab.$eval('[name=autoTags]', (el) => el.click());
+    const badges = () => tab.$$eval('#keywords li', (list) => list.map((el) => el.textContent));
+    assert.deepEqual(await badges(), []);
+    await autoTags();
+    const words = await badges();
+    assert.ok(words.length > 0 && await tab.$eval('#keywords', (el) => el.previousElementSibling.id === 'title' && el.checkVisibility()));
+    assert.ok((await exportNow()).includes(`\ntags: ${JSON.stringify(['captura', ...words])}\n`), 'se exportan las mismas palabras y en el mismo orden');
+    await tab.evaluate(() => scrollTo(0, 0));
+    for (const theme of ['sepia', 'nord']) {
+      await set('theme', theme);
+      await shot(`palabras-${theme}`);
+    }
+    await set('theme', 'auto');
+    await autoTags();
+    assert.deepEqual(await badges(), []);
     assert.doesNotMatch(bare, /!\[Foto\]|\nPie\n/);
     assert.match(bare, /El bibliotecario[^]*\n## El segundo piso/);
     await tab.evaluate(() => getSelection().selectAllChildren(document.querySelector('#content')));

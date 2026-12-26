@@ -82,7 +82,9 @@ textarea, #panel input[type=text] { font: inherit; width: 100%; padding: .4rem .
 #article { max-width: var(--width); margin: 0 auto; padding: 2rem 1.2rem 3rem; font: 400 var(--size)/var(--leading) var(--font); font-kerning: normal; font-variant-ligatures: common-ligatures; overflow-wrap: break-word; }
 #article header { margin-bottom: 2.5em; }
 #byline { margin: 0; font-size: .85em; color: var(--muted); }
-#byline:empty { display: none; }
+#byline:empty, #keywords:empty { display: none; }
+#keywords { display: flex; flex-wrap: wrap; gap: .5em; margin: 0 0 1.2em; padding: 0; list-style: none; font: .7em/1.4 system-ui, sans-serif; }
+#keywords li { padding: .2em .8em; hyphens: none; overflow-wrap: anywhere; background: color-mix(in srgb, var(--link) 12%, var(--bg)); border: 1px solid color-mix(in srgb, var(--link) 40%, var(--bg)); border-radius: 1em; }
 #article a { color: var(--link); text-underline-offset: .15em; text-decoration-thickness: from-font; }
 #article #source { font-size: .8em; color: var(--muted); }
 

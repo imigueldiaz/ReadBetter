@@ -5,6 +5,7 @@ import { safeFragment } from './content.js';
 import { removeImages } from './images.js';
 import { CITATION_STYLES, cite, guessAuthors, toPlain } from './citation.js';
 import { articleMarkdown, fileName, quote } from './markdown.js';
+import { keywords } from './keywords.js';
 import { typeset } from '../typography/typeset.js';
 import { baseLang, resolveLang, suggestLang } from '../typography/language.js';
 import { profileFor, LANGUAGES } from '../typography/profiles.js';
@@ -97,11 +98,25 @@ function renderText() {
 
   $('title').textContent = article.title;
   $('byline').textContent = article.byline ?? '';
+  $('keywords').replaceChildren(); // que no se corrijan ni cuenten como cambios
   $('content').replaceChildren(safeFragment(article.content, { embedLabel: t('embed'), baseUrl: article.url }));
   $('images').hidden = !$('content').querySelector('.image');
   showChanges(view === 'original' ? null : typeset(main, lang, settings));
+  renderKeywords();
   document.title = $('title').textContent;
   $('langHint').textContent = t(`lang_${source}`, languageNames.of(lang));
+}
+
+/** Las palabras clave del artículo entero, de más a menos peso, si el usuario las pide. */
+const articleKeywords = () => (settings.autoTags
+  ? keywords($('content'), { title: $('title').textContent, lang: currentLang().lang }) : []);
+
+function renderKeywords() {
+  $('keywords').replaceChildren(...articleKeywords().map((word) => {
+    const badge = document.createElement('li');
+    badge.textContent = word;
+    return badge;
+  }));
 }
 
 // ── Cita ────────────────────────────────────────────────────────────────
@@ -168,6 +183,9 @@ async function copyAndTell(message, plain, html) {
   }
 }
 
+/** Las etiquetas del usuario y, si lo pide, las palabras clave: siempre las del artículo entero, también en un fragmento. */
+const exportTags = () => [settings.tags, ...articleKeywords()].join(' ');
+
 /** Exporta el texto tal como se ve: corregido u original, con imágenes o sin ellas. */
 const markdown = (options) => articleMarkdown({
   article,
@@ -177,7 +195,7 @@ const markdown = (options) => articleMarkdown({
   content: images ? $('content') : removeImages($('content').cloneNode(true)),
   citation: citationStyle() && citation,
   style: citationStyle(),
-  tags: settings.tags,
+  tags: exportTags(),
   corrected: view !== 'original',
   ...options,
 });
@@ -425,6 +443,7 @@ function onInput({ target }) {
   change(target.name, value);
   if (target.name === 'paragraph') change('gap', null); // cada tipo de párrafo tiene su espacio habitual
   if (TEXT_SETTINGS.has(target.name)) renderText();
+  if (target.name === 'autoTags') renderKeywords();
   if (['citation', 'fallbackLang'].includes(target.name)) renderCitation();
   if (target.name === 'fallbackLang') fillPanel();
   applyStyle();
@@ -496,6 +515,7 @@ if (article) {
     fillPanel();
     // Recomponer el texto es lento: mover un control en un lector no debe bloquear los demás.
     if ([...TEXT_SETTINGS].some(changed)) renderText();
+    else if (changed('autoTags')) renderKeywords();
     if (['citation', 'fallbackLang'].some(changed)) renderCitation();
     applyStyle();
   });

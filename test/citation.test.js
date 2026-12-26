@@ -35,6 +35,20 @@ test('autoría a partir de la firma', () => {
   ]) assert.equal(guessAuthors(byline, es), expected, String(byline));
   assert.equal(guessAuthors('By Mary Ann Smith and John Doe', { lang: 'en' }), 'Smith, Mary Ann; Doe, John');
 });
+test('autoría: se quitan las fechas de nacimiento y muerte', () => {
+  for (const [byline, expected] of [
+    ['Hobbes, Thomas, 1588-1679', 'Hobbes, Thomas'],
+    ['Thomas Hobbes (1588–1679)', 'Hobbes, Thomas'],
+    ['Atwood, Margaret, 1939-', 'Atwood, Margaret'],
+    ['Homer, 751? BCE-651? BCE', 'Homer'],
+    ['Marx, Karl, 1818-1883; Engels, Friedrich, 1820-1895', 'Marx, Karl; Engels, Friedrich'],
+    ['Karl Marx (1818-1883) and Friedrich Engels (1820-1895)', 'Marx, Karl; Engels, Friedrich'],
+    // No son fechas de vida: se quedan como estaban.
+    ['Smith-Jones, Ana', 'Smith-Jones, Ana'],
+    ['Colectivo 1936-1939', '1936-1939, Colectivo'],
+    ['Hobbes, 1651', 'Hobbes, 1651'],
+  ]) assert.equal(guessAuthors(byline, { lang: 'en' }), expected, byline);
+});
 test('APA', () => {
   assert.equal(text('apa', 'es'), `García Márquez, G. y Pérez, J. L. (2026, 24 de diciembre). La soledad de América Latina. El País. ${URL_}`);
   assert.equal(text('apa', 'en'), `García Márquez, G., & Pérez, J. L. (2026, December 24). La soledad de América Latina. El País. ${URL_}`);

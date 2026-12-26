@@ -250,7 +250,8 @@ export function articleMarkdown({ article, authors, title, lang, content, citati
     license: isWeb(article.license) && string(article.license),
     content: excerpt ? 'excerpt' : 'full',
     typography: corrected ? 'corrected' : 'original',
-    tags: string(tags.split(/[\s,#]+/).filter(Boolean)),
+    // Sin repetidas, aunque cambien las mayúsculas: queda la primera.
+    tags: string(tags.split(/[\s,#]+/).filter((tag, i, all) => tag && all.findIndex((other) => other.toLowerCase() === tag.toLowerCase()) === i)),
   };
   const front = Object.entries(meta).filter(([, v]) => v && v !== '[]').map(([k, v]) => `${k}: ${v}`).join('\n');
   const parts = [`---\n${front}\n---`, `# ${escapeText(heading)}`, excerpt ? quote(toMarkdown(content)) : toMarkdown(content), note.trim()];

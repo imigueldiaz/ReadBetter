@@ -333,6 +333,12 @@
   "copiedNote": {
     "message": "Excerpt copied with frontmatter."
   },
+  "autoTags": {
+    "message": "Show and export keywords"
+  },
+  "keywords": {
+    "message": "Keywords"
+  },
   "tags": {
     "message": "Export tags"
   },

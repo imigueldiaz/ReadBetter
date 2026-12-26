@@ -84,7 +84,7 @@ Pulsa el botón de la extensión o `Alt+Mayús+R`. En Android no hay atajo: Read
 
 Al copiar un fragmento, la referencia usa el formato elegido en **Ajustes → Cita** (APA si está en «No mostrar»).
 
-El frontmatter lleva título, autoría, sitio, fechas, dirección, idioma y, si la página la declara, la licencia. SilverBullet usa `displayName`, el título tal como lo ves en el lector, al buscar la página y en algunos enlaces. En **Ajustes → Etiquetas al exportar** puedes añadir las tuyas. Atribuir un texto no da permiso para publicarlo: si la página se declara de pago, solo se pueden copiar fragmentos.
+El frontmatter lleva título, autoría, sitio, fechas, dirección, idioma y, si la página la declara, la licencia. SilverBullet usa `displayName`, el título tal como lo ves en el lector, al buscar la página y en algunos enlaces. En **Ajustes → Etiquetas al exportar** puedes añadir las tuyas y, si marcas **Mostrar y exportar palabras clave**, hasta cinco palabras que se repiten en el texto, que también verás bajo el título (solo en español e inglés; se calculan en tu navegador). Atribuir un texto no da permiso para publicarlo: si la página se declara de pago, solo se pueden copiar fragmentos.
 
 En LibreWolf, el navegador puede declararse en inglés: elige español en **Ajustes → Si falta el idioma**.
 

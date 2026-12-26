@@ -2,6 +2,17 @@
 
 All notable changes to ReadBetter are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.12.0] - 2026-12-26
+
+### Added
+
+- An optional setting, off by default, shows up to five keywords from the article as badges below the title, most relevant first, and adds them to the exported `tags`. It works for Spanish and English and runs entirely in the browser.
+
+### Fixed
+
+- Birth and death years in library catalogue names, such as those from Project Gutenberg ("Hobbes, Thomas, 1588-1679"), are no longer taken for authors.
+- Repeated tags are exported only once, even if their capitalisation differs.
+
 ## [0.11.0] - 2026-12-26
 
 ### Added
