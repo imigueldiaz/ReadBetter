@@ -291,6 +291,9 @@
   "keepLang": {
     "message": "Keep as is"
   },
+  "images": {
+    "message": "Images"
+  },
   "export": {
     "message": "Export"
   },

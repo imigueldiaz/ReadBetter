@@ -7,9 +7,13 @@ body { margin: 0; }
 .bar { position: sticky; top: 0; z-index: 1; display: flex; gap: .5rem; padding: .5rem 1rem; background: var(--bg); }
 .bar, #panel, #exportMenu, #fragment, #noteDialog, #advanced, #toast, #langNotice { font: 15px/1.4 system-ui, sans-serif; }
 button { font: inherit; padding: .4rem .8rem; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+button[aria-pressed=true] { color: var(--fg); border-color: var(--muted); }
 button:hover { color: var(--fg); border-color: var(--muted); }
 :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
 
+.bar button { flex: none; padding: .5rem .6rem; }
+.bar svg { display: block; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+[aria-pressed=true] .off { display: none; }
 #close { margin-inline-end: auto; }
 #panel, #exportMenu { color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 30px rgb(0 0 0 / .25); }
 #panel { inset: 3.4rem 1rem auto auto; margin: 0; width: min(23rem, calc(100vw - 2rem)); max-height: calc(100dvh - 4.4rem); overflow: auto; padding: 1rem; }
@@ -105,6 +109,7 @@ h4, h5, h6 { font-size: 1em; }
 #content :is(ul, ol) { padding-inline-start: 1.4em; }
 #content li { margin: .3em 0; }
 #content :is(img, video) { max-width: 100%; height: auto; }
+#article.no-images .image { display: none; }
 #content > img, :is(figure, .media) img { display: block; margin-inline: auto; }
 figcaption { margin-top: .5em; font-size: .8em; line-height: 1.4; text-align: center; color: var(--muted); }
 #article #content figcaption p { margin: 0; text-align: center; text-indent: 0; }
@@ -120,10 +125,6 @@ sup, sub { line-height: 0; }
 @media (max-width: 34rem) {
   /* En columnas estrechas la justificación abre ríos de blanco. */
   .justified :is(p, li, dd) { text-align: start; }
-  /* La barra cabe en una línea: los menús se abren justo debajo. */
-  .bar button { white-space: nowrap; }
-  #close { font-size: 0; }
-  #close::before { content: '←' / ''; font-size: 15px; }
 }
 @media print {
   .bar, #panel, #exportMenu, #fragment, #toast, #langNotice, .cite-tools, #citation .hint { display: none; }

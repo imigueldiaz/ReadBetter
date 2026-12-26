@@ -76,6 +76,7 @@ test('documento con metadatos y cita', () => {
   const make = (style) => articleMarkdown({ article, authors, title: 'El «caso» *A*', lang: 'es', content: dom('<p>Hola</p>'), style, citation: style && cite(style, { ...article, authors, accessedAt: article.savedAt }, 'es') });
   const head = `---
 title: "El \\"caso\\" *A*"
+displayName: "El «caso» *A*"
 author: ["Gabriel García Márquez"]
 site: "El País"
 published: "2026-12-20"
@@ -101,9 +102,10 @@ García Márquez, G. (2026, 20 de diciembre). *El "caso" \\*A\\**. El País. <ht
 });
 test('fragmento con nota, licencia y etiquetas', () => {
   const article = { title: 'T ${x}', siteName: 'S', url: 'https://a.es/', savedAt: new Date(2026, 11, 24, 12).getTime(), license: 'https://creativecommons.org/licenses/by/4.0/' };
-  const make = (changes) => articleMarkdown({ article, title: 'T', lang: 'es', content: dom('<p>Uno</p><p>Dos</p>'), tags: '#captura, ia', corrected: false, excerpt: true, note: ' Mi *nota*\n', ...changes });
+  const make = (changes) => articleMarkdown({ article, title: ' T ${y}', lang: 'es', content: dom('<p>Uno</p><p>Dos</p>'), tags: '#captura, ia', corrected: false, excerpt: true, note: ' Mi *nota*\n', ...changes });
   assert.equal(make(), `---
 title: "T $\\u007bx}"
+displayName: "T $\\u007by}"
 site: "S"
 source: "https://a.es/"
 accessed: "2026-12-24"
@@ -114,7 +116,7 @@ typography: original
 tags: ["captura","ia"]
 ---
 
-# T
+# T $\\{y}
 
 > Uno
 >

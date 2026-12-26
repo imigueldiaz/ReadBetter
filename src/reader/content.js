@@ -1,5 +1,6 @@
 // Convierte el HTML (no fiable) extraído de la página en un fragmento seguro.
 import DOMPurify from '../vendor/purify.js';
+import { markImages } from './images.js';
 
 const ID_PREFIX = 'user-content-'; // el que añade SANITIZE_NAMED_PROPS
 
@@ -43,5 +44,6 @@ export function safeFragment(html, { embedLabel, baseUrl }) {
   }
   // Un párrafo con solo imágenes se separa como una figura; con texto, pueden ser emojis o iconos.
   for (const p of fragment.querySelectorAll('p:has(img, video)')) if (!p.textContent.trim()) p.className = 'media';
+  markImages(fragment);
   return fragment;
 }

@@ -10,6 +10,7 @@ Modo lectura para Firefox (también en Android), LibreWolf y Chrome que compone 
 - **Arreglos por sitio:** limpia elementos ajenos al texto en sitios concretos, como los resaltes de otros lectores, el tiempo de lectura o la foto del autor en Medium, y los rótulos de los vídeos en El País.
 - **Avanzado:** añade tu propio CSS al lector y tus propias reglas por sitio.
 - **Cambios a la vista:** marca cada corrección o muestra el texto original.
+- **Imágenes:** un botón las oculta en ese artículo, con sus pies y los vídeos. Lo oculto tampoco se exporta ni se imprime.
 - **Cita:** al final del artículo, en APA 7, MLA 9, Chicago, ISO 690 o BibTeX, con la autoría editable y lista para copiar.
 - **Exportar:** copia o descarga el artículo en Markdown, tal como lo ves, con metadatos y cita.
 - **Copiar un fragmento:** selecciona un pasaje y cópialo con su referencia, o con frontmatter y una nota tuya para Obsidian, SilverBullet y similares.
@@ -83,7 +84,7 @@ Pulsa el botón de la extensión o `Alt+Mayús+R`. En Android no hay atajo: Read
 
 Al copiar un fragmento, la referencia usa el formato elegido en **Ajustes → Cita** (APA si está en «No mostrar»).
 
-El frontmatter lleva título, autoría, sitio, fechas, dirección, idioma y, si la página la declara, la licencia. En **Ajustes → Etiquetas al exportar** puedes añadir las tuyas. Atribuir un texto no da permiso para publicarlo: si la página se declara de pago, solo se pueden copiar fragmentos.
+El frontmatter lleva título, autoría, sitio, fechas, dirección, idioma y, si la página la declara, la licencia. SilverBullet usa `displayName`, el título tal como lo ves en el lector, al buscar la página y en algunos enlaces. En **Ajustes → Etiquetas al exportar** puedes añadir las tuyas. Atribuir un texto no da permiso para publicarlo: si la página se declara de pago, solo se pueden copiar fragmentos.
 
 En LibreWolf, el navegador puede declararse en inglés: elige español en **Ajustes → Si falta el idioma**.
 

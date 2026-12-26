@@ -101,7 +101,7 @@ async function check({ name, dist, options }) {
     await open('/es');
     const text = await tab.$eval('#content', (el) => el.textContent);
     const margins = await tab.$$eval('#content :is(p, figure):has(img)', (list) => list.map((el) => [el.className, parseFloat(getComputedStyle(el).marginTop) / parseFloat(getComputedStyle(el).fontSize)]));
-    assert.deepEqual(margins.map(([name, em]) => [name, em > 2]), [['', false], ['media', true], ['', true]], 'aire en las imágenes, no en los párrafos con iconos');
+    assert.deepEqual(margins.map(([name, em]) => [name, em > 2]), [['', false], ['media image', true], ['image', true]], 'aire en las imágenes, no en los párrafos con iconos');
     assert.match(text, /El bibliotecario —viejo y cansado— dijo «buenas tardes» a todos…/);
     assert.match(text, /—¿Cierran ya\? —preguntó Inés—\. Aún/);
     assert.match(text, /"a" - "b"/);
@@ -196,7 +196,7 @@ async function check({ name, dist, options }) {
     await shot('exportar');
     await tab.click('#copyMarkdown');
     const exported = await waitCopy();
-    assert.match(exported, /^---\ntitle: "La biblioteca bajo la lluvia"\nauthor: \["Gabriel García Márquez"\]\n/);
+    assert.match(exported, /^---\ntitle: "La biblioteca bajo la lluvia"\ndisplayName: "La biblioteca bajo la lluvia"\nauthor: \["Gabriel García Márquez"\]\n/);
     assert.match(exported, /\n# La biblioteca bajo la lluvia\n\n20\/12\n\nEl bibliotecario —viejo y cansado— dijo «buenas tardes»/);
     assert.match(exported, /\$x\^\{2\}\$/, 'la fórmula se exporta en TeX');
     assert.match(exported, /\n## El segundo piso\n[^]*`"a" - "b"`[^]*\n> Era una tarde[^]*\n---\n\nGarcía Márquez, G\. .*\*La biblioteca bajo la lluvia\*.*<http:.*>\n$/);
@@ -207,6 +207,43 @@ async function check({ name, dist, options }) {
     for (let i = 0; i < 100 && !(readdirSync(downloads).includes(file) && readFileSync(join(downloads, file), 'utf8')); i++) await new Promise((r) => setTimeout(r, 50));
     assert.deepEqual(readdirSync(downloads), [file]);
     assert.equal(readFileSync(join(downloads, file), 'utf8'), exported);
+
+    // Sin imágenes: ni se ven, ni se imprimen, ni se exportan; las de una frase se quedan
+    const shown = () => tab.$$eval('#content img', (list) => list.map((el) => el.checkVisibility()));
+    const exportNow = async () => {
+      await tab.click('[popovertarget=exportMenu]');
+      await tab.click('#copyMarkdown');
+      return waitCopy();
+    };
+    assert.match(exported, /!\[Foto\][^]*Pie/);
+    assert.deepEqual(await shown(), [true, true, true]);
+    await tab.click('#images');
+    assert.equal(await tab.$eval('#images', (el) => el.getAttribute('aria-pressed')), 'false');
+    assert.deepEqual(await shown(), [true, false, false]);
+    await shot('sin-imagenes');
+    if (!isGecko) { // BiDi no imita la impresión
+      await tab.emulateMediaType('print');
+      assert.deepEqual(await shown(), [true, false, false], 'al imprimir');
+      await tab.emulateMediaType(null);
+    }
+    const bare = await exportNow();
+    assert.doesNotMatch(bare, /!\[Foto\]|\nPie\n/);
+    assert.match(bare, /El bibliotecario[^]*\n## El segundo piso/);
+    await tab.evaluate(() => getSelection().selectAllChildren(document.querySelector('#content')));
+    await tab.waitForSelector('#fragment:not([hidden])');
+    await tab.$eval('#noteFragment', (el) => el.click());
+    await tab.click('#copyNote');
+    const bareNote = await waitCopy();
+    assert.match(bareNote, /> ## El segundo piso/);
+    assert.doesNotMatch(bareNote, /!\[Foto\]|> Pie/);
+    await tab.evaluate(() => getSelection().removeAllRanges());
+    await tab.waitForSelector('#fragment[hidden]');
+    await set('quotes', 'curly');
+    assert.deepEqual(await shown(), [true, false, false], 'recomponer el texto no las devuelve');
+    await set('quotes', 'auto');
+    await tab.click('#images');
+    assert.deepEqual(await shown(), [true, true, true]);
+    assert.equal(await exportNow(), exported);
 
     await tab.$eval('#citationAuthors', (el) => { el.value = 'Pérez, Ana'; el.dispatchEvent(new Event('input')); });
     assert.match(await citation(), /^Pérez, A\. \(/);
@@ -377,6 +414,7 @@ async function check({ name, dist, options }) {
       .map((el) => `${el.tagName}#${el.id}.${el.className}`).concat(document.documentElement.scrollWidth > innerWidth ? ['desborda'] : []));
     assert.deepEqual(await outside(), [], 'barra');
     assert.ok(await tab.$eval('.bar', (el) => el.offsetHeight) <= 54, 'la barra ocupa una línea'); // los menús se abren a 3.4rem
+    assert.deepEqual(await tab.$$eval('.bar button', (list) => list.map((el) => [el.title, el.ariaLabel, Boolean(el.querySelector('svg'))]).filter(([title, label, icon]) => !title || title !== label || !icon)), [], 'los botones con icono llevan nombre');
     await shot('movil');
     await tab.click('[popovertarget=exportMenu]');
     assert.deepEqual(await outside(), [], 'exportar');

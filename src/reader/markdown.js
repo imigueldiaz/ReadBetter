@@ -236,8 +236,11 @@ export function articleMarkdown({ article, authors, title, lang, content, citati
   const published = parseDate(article.published);
   // Una cadena JSON es también una cadena YAML.
   const string = (value) => JSON.stringify(value).replaceAll('${', '$\\u007b');
+  const heading = title.replace(SPACE, ' ').trim();
   const meta = {
     title: string(article.title),
+    // Título que muestra SilverBullet en lugar del nombre de la página.
+    displayName: heading && string(heading),
     author: string(parseAuthors(authors).map(natural)),
     site: article.siteName && string(article.siteName),
     published: published && string(isoDate(published)),
@@ -250,7 +253,7 @@ export function articleMarkdown({ article, authors, title, lang, content, citati
     tags: string(tags.split(/[\s,#]+/).filter(Boolean)),
   };
   const front = Object.entries(meta).filter(([, v]) => v && v !== '[]').map(([k, v]) => `${k}: ${v}`).join('\n');
-  const parts = [`---\n${front}\n---`, `# ${escapeText(title.replace(SPACE, ' ').trim())}`, excerpt ? quote(toMarkdown(content)) : toMarkdown(content), note.trim()];
+  const parts = [`---\n${front}\n---`, `# ${escapeText(heading)}`, excerpt ? quote(toMarkdown(content)) : toMarkdown(content), note.trim()];
   if (citation) parts.push('---', citationMarkdown(citation, style));
   return `${parts.filter(Boolean).join('\n\n')}\n`;
 }

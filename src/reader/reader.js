@@ -2,6 +2,7 @@ import { DEFAULTS, loadSettings, saveSettings, loadArticle, updateArticle, loadS
 import { THEMES, FONTS, themeColors } from './themes.js';
 import { parseRules } from './user-rules.js';
 import { safeFragment } from './content.js';
+import { removeImages } from './images.js';
 import { CITATION_STYLES, cite, guessAuthors, toPlain } from './citation.js';
 import { articleMarkdown, fileName, quote } from './markdown.js';
 import { typeset } from '../typography/typeset.js';
@@ -24,6 +25,7 @@ let article;
 let host = '';
 let siteLang = null;
 let view = 'corrected'; // 'corrected' | 'changes' | 'original'; no se guarda
+let images = true; // tampoco se guarda
 const isPrivate = Boolean(api.extension?.inIncognitoContext);
 
 const uiLang = api.i18n.getUILanguage();
@@ -96,6 +98,7 @@ function renderText() {
   $('title').textContent = article.title;
   $('byline').textContent = article.byline ?? '';
   $('content').replaceChildren(safeFragment(article.content, { embedLabel: t('embed'), baseUrl: article.url }));
+  $('images').hidden = !$('content').querySelector('.image');
   showChanges(view === 'original' ? null : typeset(main, lang, settings));
   document.title = $('title').textContent;
   $('langHint').textContent = t(`lang_${source}`, languageNames.of(lang));
@@ -165,13 +168,13 @@ async function copyAndTell(message, plain, html) {
   }
 }
 
-/** Exporta el texto tal como se ve: corregido u original. */
+/** Exporta el texto tal como se ve: corregido u original, con imágenes o sin ellas. */
 const markdown = (options) => articleMarkdown({
   article,
   authors: currentAuthors(),
   title: $('title').textContent,
   lang: currentLang().lang,
-  content: $('content'),
+  content: images ? $('content') : removeImages($('content').cloneNode(true)),
   citation: citationStyle() && citation,
   style: citationStyle(),
   tags: settings.tags,
@@ -220,6 +223,7 @@ function fragmentBlock(range) {
   const block = document.createElement('blockquote');
   block.lang = $('article').lang;
   block.append(range.cloneContents());
+  if (!images) removeImages(block);
   for (const a of block.querySelectorAll('a[href^="#"]')) a.replaceWith(...a.childNodes); // notas: fuera del artículo no llevan a nada
   return block;
 }
@@ -354,6 +358,7 @@ function translate() {
   root.lang = t('uiLang');
   for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
   for (const el of document.querySelectorAll('[data-i18n-label]')) el.setAttribute('aria-label', t(el.dataset.i18nLabel));
+  for (const el of document.querySelectorAll('.bar button')) el.title = el.ariaLabel; // solo llevan icono
 }
 
 function buildPanel() {
@@ -507,6 +512,11 @@ if (article) {
   $('view').addEventListener('change', ({ target }) => {
     view = target.value;
     renderText();
+  });
+  $('images').addEventListener('click', () => {
+    images = !images;
+    $('images').setAttribute('aria-pressed', images);
+    $('article').classList.toggle('no-images', !images);
   });
   $('reset').addEventListener('click', () => {
     settings = { ...DEFAULTS, css: settings.css, rules: settings.rules }; // lo escrito a mano no se puede recuperar

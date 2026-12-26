@@ -2,7 +2,16 @@
 
 All notable changes to ReadBetter are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.11.0] - 2026-12-26
+
+### Added
+
+- An Images button in the toolbar hides the article's images and videos, with their captions. Hidden images are left out when you copy, export or print. Images inside a sentence, such as formulas or icons, stay. Every article opens with its images shown.
+- Exported Markdown includes `displayName`, the title as shown in the reader, which SilverBullet uses when searching for the page and in some links.
+
+### Changed
+
+- Toolbar buttons show icons instead of text on every screen size. Their names remain as tooltips and for screen readers.
 
 ## [0.10.0] - 2026-12-26
 
