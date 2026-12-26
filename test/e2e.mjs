@@ -366,6 +366,33 @@ async function check({ name, dist, options }) {
     for (let i = 0; i < 20 && await savedSites(); i++) await new Promise((r) => setTimeout(r, 50));
     assert.equal(await savedSites(), 0);
 
+    // Pantalla de móvil: nada se sale por los lados ni tapa la barra
+    // Gecko no deja cambiar el tamaño dentro de la extensión
+    await tab.goto(origin);
+    await tab.setViewport({ width: 360, height: 740 });
+    await open('/es?movil');
+    const outside = () => tab.evaluate(() => [...document.querySelectorAll('html, .bar *, :popover-open, :popover-open *, dialog[open], dialog[open] *')]
+      .filter((el) => el.checkVisibility({ visibilityProperty: true }) && el.getClientRects().length)
+      .filter((el) => { const { left, right } = el.getBoundingClientRect(); return left < 0 || right > innerWidth; })
+      .map((el) => `${el.tagName}#${el.id}.${el.className}`).concat(document.documentElement.scrollWidth > innerWidth ? ['desborda'] : []));
+    assert.deepEqual(await outside(), [], 'barra');
+    assert.ok(await tab.$eval('.bar', (el) => el.offsetHeight) <= 54, 'la barra ocupa una línea'); // los menús se abren a 3.4rem
+    await shot('movil');
+    await tab.click('[popovertarget=exportMenu]');
+    assert.deepEqual(await outside(), [], 'exportar');
+    await shot('movil-exportar');
+    await tab.click('[popovertarget=exportMenu]');
+    await tab.click('[popovertarget=panel]');
+    assert.deepEqual(await outside(), [], 'panel');
+    await shot('movil-panel');
+    await tab.click('#openAdvanced');
+    assert.deepEqual(await outside(), [], 'avanzado');
+    await shot('movil-avanzado');
+    await tab.click('#closeAdvanced');
+    await tab.goto(origin);
+    await tab.setViewport({ width: 1100, height: 900 });
+    await open('/es?avanzado');
+
     // Avanzado: CSS y reglas del usuario
     await tab.click('[popovertarget=panel]');
     const tip = () => tab.$eval('#advancedTip', (el) => el.checkVisibility({ visibilityProperty: true }));

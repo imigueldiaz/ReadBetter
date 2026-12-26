@@ -13,7 +13,7 @@ button:hover { color: var(--fg); border-color: var(--muted); }
 #close { margin-inline-end: auto; }
 #panel, #exportMenu { color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 30px rgb(0 0 0 / .25); }
 #panel { inset: 3.4rem 1rem auto auto; margin: 0; width: min(23rem, calc(100vw - 2rem)); max-height: calc(100dvh - 4.4rem); overflow: auto; padding: 1rem; }
-#exportMenu { inset: 3.4rem 1rem auto auto; margin: 0; padding: .6rem; }
+#exportMenu { inset: 3.4rem 1rem auto auto; margin: 0; max-width: calc(100vw - 2rem); padding: .6rem; }
 #exportMenu:popover-open { display: grid; gap: .4rem; }
 #exportMenu button { text-align: start; }
 fieldset { border: 0; margin: 0 0 1.2rem; padding: 0; display: grid; gap: .7rem; min-width: 0; }
@@ -120,6 +120,10 @@ sup, sub { line-height: 0; }
 @media (max-width: 34rem) {
   /* En columnas estrechas la justificación abre ríos de blanco. */
   .justified :is(p, li, dd) { text-align: start; }
+  /* La barra cabe en una línea: los menús se abren justo debajo. */
+  .bar button { white-space: nowrap; }
+  #close { font-size: 0; }
+  #close::before { content: '←' / ''; font-size: 15px; }
 }
 @media print {
   .bar, #panel, #exportMenu, #fragment, #toast, #langNotice, .cite-tools, #citation .hint { display: none; }

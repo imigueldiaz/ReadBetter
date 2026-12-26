@@ -1,6 +1,6 @@
 # ReadBetter
 
-Extensión personal (Manifest V3) para Firefox/LibreWolf y Chrome: modo lectura con temas, fuentes y ortotipografía según el idioma. JavaScript sin transpilar ni empaquetador. Comentarios, documentación y textos de prueba en español; identificadores en inglés.
+Extensión personal (Manifest V3) para Firefox/LibreWolf (también Firefox para Android) y Chrome: modo lectura con temas, fuentes y ortotipografía según el idioma. JavaScript sin transpilar ni empaquetador. Comentarios, documentación y textos de prueba en español; identificadores en inglés.
 
 ## Comandos
 
@@ -61,6 +61,7 @@ Módulo puro: recibe el DOM ya saneado y no lo modifica. Exporta el texto que se
 ## Trampas conocidas
 
 - Las extensiones no pueden modificar el modo lectura nativo (`about:reader`); por eso hay un lector propio.
+- Firefox para Android no admite `commands` (sin atajo). La prueba solo imita el tamaño del móvil, no lo táctil.
 - Firefox usa `background.scripts` y Chrome `service_worker`. Chrome necesita `incognito: split`.
 - La protección antihuella de LibreWolf limita las fuentes del sistema: por eso van incluidas en la extensión.
 - La CSP de la extensión prohíbe `eval`: en las pruebas usa `waitForSelector`, no `waitForFunction`.

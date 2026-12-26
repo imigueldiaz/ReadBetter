@@ -38,6 +38,7 @@ const targets = {
     background: { scripts: ['background/background.js'], type: 'module' },
     browser_specific_settings: {
       gecko: { id: 'readbetter@personal.local', strict_min_version: '142.0', data_collection_permissions: { required: ['none'] } },
+      gecko_android: { strict_min_version: '142.0' }, // declara la compatibilidad con Firefox para Android
     },
   },
   chrome: {

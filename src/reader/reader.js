@@ -207,8 +207,9 @@ function placeFragmentTools() {
   tools.hidden = !range;
   if (!range) return;
   const box = [...range.getClientRects()].at(-1) ?? range.getBoundingClientRect();
-  // Junto al final de la selección, pero siempre a la vista.
-  const top = Math.min(Math.max(box.bottom + 8, 60), innerHeight - tools.offsetHeight - 8);
+  // Junto al final de la selección, pero siempre a la vista. En táctil, por debajo de los tiradores.
+  const gap = matchMedia('(pointer: coarse)').matches ? 32 : 8;
+  const top = Math.min(Math.max(box.bottom + gap, 60), innerHeight - tools.offsetHeight - 8);
   const left = Math.min(Math.max(box.right - tools.offsetWidth / 2, 8), root.clientWidth - tools.offsetWidth - 8);
   tools.style.top = `${top + scrollY}px`;
   tools.style.left = `${left + scrollX}px`;

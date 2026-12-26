@@ -4,6 +4,17 @@ All notable changes to ReadBetter are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-26
+
+### Added
+
+- Firefox for Android (142 or later) is declared as supported.
+
+### Changed
+
+- On narrow screens the toolbar fits on one line, so menus no longer cover it.
+- On touch screens the excerpt buttons sit further from the selection, clear of its handles.
+
 ## [0.9.1] - 2026-12-25
 
 ### Fixed

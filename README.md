@@ -1,6 +1,6 @@
 # ReadBetter
 
-Modo lectura para Firefox, LibreWolf y Chrome que compone cada artículo según las normas tipográficas de su idioma.
+Modo lectura para Firefox (también en Android), LibreWolf y Chrome que compone cada artículo según las normas tipográficas de su idioma.
 
 - **Temas:** catorce, con cinco claros de fondo mate, más el automático y uno con tus colores.
 - **Fuentes incluidas:** Literata, Source Serif 4, EB Garamond, Inter, Atkinson Hyperlegible Next y OpenDyslexic.
@@ -49,6 +49,16 @@ npm run sign:firefox
 
 Genera en `web-ext-artifacts/` un `.xpi` firmado que no se publica en la tienda, y actualiza la ficha con `amo-metadata.json`. Antes de cada firma sube la versión con `npm version patch --no-git-tag-version`: Mozilla no acepta dos veces la misma.
 
+**Firefox para Android** (142 o posterior): necesitas el `.xpi` firmado, el mismo que en el ordenador.
+
+1. Descarga en el teléfono el `.xpi` de [Releases](https://github.com/imigueldiaz/ReadBetter/releases).
+2. En Firefox, abre **Ajustes → Acerca de Firefox** y toca el logotipo cinco veces.
+3. Vuelve a **Ajustes**, toca **Instalar extensión desde archivo** y elige el `.xpi`.
+
+En IronFox, activa antes **Ajustes → IronFox → IronFox settings → Security → Allow installation of add-ons** y desactívalo al terminar.
+
+Chrome para Android no admite extensiones.
+
 ### Publicar una versión
 
 Al subir una etiqueta `vX.Y.Z`, GitHub Actions pasa las pruebas, firma en Mozilla y crea la versión en [Releases](https://github.com/imigueldiaz/ReadBetter/releases) con el `.xpi` firmado, el zip para Chrome y las notas de `CHANGELOG.md`. La etiqueta debe coincidir con la versión de `package.json` y no puede estar ya firmada.
@@ -69,7 +79,7 @@ Para pasar solo las pruebas, sin firmar ni publicar: `gh workflow run release.ym
 
 ## Uso
 
-Pulsa el botón de la extensión o `Alt+Mayús+R`. Si aparece «!», la página no contiene un artículo reconocible o el navegador no permite acceder a ella.
+Pulsa el botón de la extensión o `Alt+Mayús+R`. En Android no hay atajo: ReadBetter está en el menú del navegador, en **Extensiones**. Si aparece «!», la página no contiene un artículo reconocible o el navegador no permite acceder a ella.
 
 Al copiar un fragmento, la referencia usa el formato elegido en **Ajustes → Cita** (APA si está en «No mostrar»).
 
