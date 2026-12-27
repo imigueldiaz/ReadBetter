@@ -46,6 +46,15 @@ export function guessAuthors(byline, { siteName, lang } = {}) {
   return names.map((n) => n.done ?? (siteName && ` ${n} `.toLowerCase().includes(` ${siteName.toLowerCase()} `) ? n : invert(n, lang))).join('; ');
 }
 
+const ENTITY = /(?<!\p{L})(?:collaboration|consortium|group|society|organi[sz]ation|university|institute|consorcio|grupo|sociedad|universidad|instituto)(?!\p{L})/iu;
+
+/** Autoría propuesta para el artículo: la de los metadatos académicos o, si no hay, la de la firma. */
+export function articleAuthors({ academic, byline, siteName }, lang) {
+  if (!academic?.authors) return guessAuthors(byline, { siteName, lang });
+  // Aquí cada nombre es una sola autoría: si trae coma, ya viene como «Apellidos, Nombre».
+  return academic.authors.map((n) => n.replaceAll(';', ',')).map((n) => (n.includes(',') || ENTITY.test(n) ? n : invert(n, lang))).join('; ');
+}
+
 export const parseAuthors = (text) => String(text ?? '').split(';').map((s) => s.trim()).filter(Boolean).map((s) => {
   const [family, ...given] = s.split(',').map((p) => p.trim());
   return { family, given: given.join(' ').trim() };
@@ -59,7 +68,9 @@ export const natural = (a) => (a.given ? `${a.given} ${a.family}` : a.family);
 
 /** Toma la fecha tal como la escribe la página, sin pasarla por la zona horaria. */
 export function parseDate(value) {
-  const [, y, m, d] = String(value ?? '').trim().match(/^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?(?!\d)/) ?? [];
+  // «2005 Aug 30», como lo escribe PLOS, pasa antes a cifras.
+  const text = String(value ?? '').trim().replace(/^(\d{4}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* (\d{1,2})$/, (_, year, month, day) => `${year}-${'JanFebMarAprMayJunJulAugSepOctNovDec'.indexOf(month) / 3 + 1}-${day}`);
+  const [, y, , m, d] = text.match(/^(\d{4})(?:([-/])(\d{1,2})(?:\2(\d{1,2}))?)?(?!\d)/) ?? [];
   if (!y || Number(m ?? 1) < 1 || Number(m ?? 1) > 12 || Number(d ?? 1) < 1 || Number(d ?? 1) > 31) return null;
   return { y, m: m ? Number(m) : null, d: d ? Number(d) : null };
 }
@@ -76,7 +87,7 @@ const L10N = {
     noDate: 's. f.', quote: ['«', '»'], and: ' y ', etal: 'et al.',
     apaDate: (d, month) => [d.d, month].filter(Boolean).join(' de '),
     longDate: (d, month) => [d.d, month, d.y].filter(Boolean).join(' de '),
-    accessed: 'Consultado el ', online: 'en línea', viewed: 'consulta: ', available: 'Disponible en: ',
+    number: 'núm.', accessed: 'Consultado el ', online: 'en línea', viewed: 'consulta: ', available: 'Disponible en: ',
   },
   en: {
     months: 'January February March April May June July August September October November December'.split(' '),
@@ -84,7 +95,7 @@ const L10N = {
     noDate: 'n.d.', quote: ['“', '”'], and: ', and ', etal: 'et al.',
     apaDate: (d, month) => [month, d.d].filter(Boolean).join(' '),
     longDate: (d, month) => (d.d ? `${month} ${d.d}, ${d.y}` : [month, d.y].filter(Boolean).join(' ')),
-    accessed: 'Accessed ', online: 'online', viewed: 'viewed ', available: 'Available from: ',
+    number: 'no.', accessed: 'Accessed ', online: 'online', viewed: 'viewed ', available: 'Available from: ',
   },
 };
 
@@ -103,59 +114,96 @@ const endsSentence = (s) => /[.?!…][»”"’)]?$/.test(s);
 const stop = (s) => (endsSentence(s) ? '' : '.');
 const joinAll = (names, and) => (names.length < 3 ? names.join(and) : `${names.slice(0, -1).join(', ')}${and}${names.at(-1)}`);
 
+const doiUrl = (doi) => `https://doi.org/${encodeURI(doi).replaceAll('#', '%23').replaceAll('?', '%3F')}`;
+const pageRange = ({ firstPage, lastPage }, dash = '–') => (firstPage && lastPage && lastPage !== firstPage ? `${firstPage}${dash}${lastPage}` : firstPage);
+const volumeNumber = ({ volume, issue }, l) => [volume && `vol. ${volume}`, issue && `${l.number} ${issue}`].filter(Boolean);
+const pageLocator = (a) => (a.firstPage ? [`${pageRange(a) === a.firstPage ? 'p.' : 'pp.'} ${pageRange(a)}`] : []);
+
 // ── Estilos ─────────────────────────────────────────────────────────────
+// `a` son los metadatos académicos. Con revista, es ella la que va en cursiva; con DOI, este identifica el artículo.
 
 const styles = {
-  apa({ authors, title, site, date, url }, l) {
+  apa({ authors, title, site, date, url, a }, l) {
     const names = authors.map((a) => (a.given ? `${a.family}, ${initials(a.given)}` : a.family));
     const who = joinAll(names, l === L10N.es ? ' y ' : ', & ');
     const when = date ? [date.y, l.apaDate(date, l.months[date.m - 1])].filter(Boolean).join(', ') : l.noDate;
+    const link = a.doi ? doiUrl(a.doi) : url;
+    if (a.journal) {
+      const year = `(${date?.y ?? l.noDate}).`;
+      const head = who ? `${who}${stop(who)} ${year} ${title}${stop(title)} ` : `${title}${stop(title)} ${year} `;
+      const issue = a.issue ? `(${a.issue})` : '';
+      const volume = a.volume ? [', ', { i: a.volume }, issue] : [issue && `, ${issue}`];
+      const pages = a.firstPage ? `, ${pageRange(a)}` : '';
+      return [head, { i: a.journal }, ...volume, `${pages}. ${link}`].filter(Boolean);
+    }
     const publisher = site && site !== who ? `${site}${stop(site)} ` : '';
     return who
-      ? [`${who}${stop(who)} (${when}). `, { i: title }, `${stop(title)} ${publisher}${url}`]
-      : [{ i: title }, `${stop(title)} (${when}). ${publisher}${url}`];
+      ? [`${who}${stop(who)} (${when}). `, { i: title }, `${stop(title)} ${publisher}${link}`]
+      : [{ i: title }, `${stop(title)} (${when}). ${publisher}${link}`];
   },
 
-  mla({ authors, title, site, date, accessed, url }, l) {
+  mla({ authors, title, site, date, accessed, url, a }, l) {
     const short = (d) => [d.d, l.short[d.m - 1], d.y].filter(Boolean).join(' ');
     const [first, ...rest] = authors;
     let who = first ? inverted(first) : '';
     if (rest.length === 1) who += `${first.given ? ', ' : ' '}${l.and.replace(/^,? /, '')}${natural(rest[0])}`;
     else if (rest.length) who += `, ${l.etal}`;
-    const tail = [date && short(date), url].filter(Boolean).join(', ');
-    return [who && `${who}${stop(who)} `, ...quoted(title, l), ...(site ? [{ i: site }, ', '] : []), `${tail}. ${l.accessed}${short(accessed)}.`].filter(Boolean);
+    const container = a.journal || site;
+    const tail = [...(a.journal ? volumeNumber(a, l) : []), date && short(date), ...(a.journal ? pageLocator(a) : []), a.doi ? doiUrl(a.doi) : url].filter(Boolean).join(', ');
+    const seen = a.doi ? '' : ` ${l.accessed}${short(accessed)}.`;
+    return [who && `${who}${stop(who)} `, ...quoted(title, l), ...(container ? [{ i: container }, ', '] : []), `${tail}.${seen}`].filter(Boolean);
   },
 
-  chicago({ authors, title, site, date, accessed, url }, l) {
-    const names = authors.map((a, i) => (i ? natural(a) : inverted(a)));
+  chicago({ authors, title, site, date, accessed, url, a }, l) {
+    const names = authors.map((n, i) => (i ? natural(n) : inverted(n)));
     const who = joinAll(names, names.length === 2 && authors[0].given && l === L10N.es ? ', y ' : l.and);
     const long = (d) => l.longDate(d, l.months[d.m - 1]);
     const when = date ? long(date) : `${l.accessed}${long(accessed)}`;
-    return [who && `${who}${stop(who)} `, ...quoted(title, l), site && `${site}${stop(site)} `, `${when}. ${url}.`].filter(Boolean);
+    const head = [who && `${who}${stop(who)} `, ...quoted(title, l)];
+    const link = a.doi ? doiUrl(a.doi) : url;
+    if (a.journal) {
+      const volume = `${a.volume ? ` ${a.volume}` : ''}${a.issue ? `, ${l.number} ${a.issue}` : ''}`;
+      const pages = a.firstPage ? `: ${pageRange(a)}` : '';
+      return [...head, { i: a.journal }, `${volume} (${date?.y ?? l.noDate})${pages}. ${link}.`].filter(Boolean);
+    }
+    const dated = a.doi && !date ? '' : `${when}. `;
+    return [...head, site && `${site}${stop(site)} `, `${dated}${link}.`].filter(Boolean);
   },
 
-  iso690({ authors, title, site, date, accessed, url }, l) {
+  iso690({ authors, title, site, date, accessed, url, a }, l) {
     const plain = (d) => [d.d, l.months[d.m - 1], d.y].filter(Boolean).join(' ');
-    const who = joinAll(authors.map((a) => inverted({ ...a, family: a.family.toUpperCase() })), l === L10N.es ? ' y ' : ' and ');
-    return [who && `${who}${stop(who)} `, { i: title }, `${stop(title)} ${site ? `${site} ` : ''}[${l.online}]. ${date ? plain(date) : l.noDate} [${l.viewed}${plain(accessed)}]. ${l.available}${url}`].filter(Boolean);
+    const who = joinAll(authors.map((n) => inverted({ ...n, family: n.family.toUpperCase() })), l === L10N.es ? ' y ' : ' and ');
+    const head = who && `${who}${stop(who)} `;
+    const viewed = `[${l.viewed}${plain(accessed)}]. ${a.doi ? `DOI: ${a.doi}. ` : ''}${l.available}${url}`;
+    if (a.journal) {
+      const issue = [date?.y ?? l.noDate, ...volumeNumber(a, l), ...pageLocator(a)].join(', ');
+      return [head, `${title}${stop(title)} `, { i: a.journal }, ` [${l.online}]. ${issue} ${viewed}`].filter(Boolean);
+    }
+    return [head, { i: title }, `${stop(title)} ${site ? `${site} ` : ''}[${l.online}]. ${date ? plain(date) : l.noDate} ${viewed}`].filter(Boolean);
   },
 
-  bibtex({ authors, title, site, date, accessed, url }) {
+  bibtex({ authors, title, site, date, accessed, url, a }) {
     const tex = (s) => s.replace(/[\\{}]/g, '').replace(/[&%$#_]/g, '\\$&')
       .replaceAll('^', '\\textasciicircum{}').replaceAll('~', '\\textasciitilde{}');
     const ascii = (s) => s.normalize('NFD').replace(/[^A-Za-z0-9]/g, '').toLowerCase();
     const word = words(title).map(ascii).find((w) => w.length > 3) ?? 'web';
     const fields = {
       // Las llaves extra evitan que BibTeX tome una entidad por un nombre con apellidos.
-      author: authors.map((a) => (a.given ? tex(inverted(a)) : `{${tex(a.family)}}`)).join(' and '),
+      author: authors.map((n) => (n.given ? tex(inverted(n)) : `{${tex(n.family)}}`)).join(' and '),
       title: `{${tex(title)}}`,
-      organization: site && tex(site),
+      ...(a.journal ? {
+        journal: tex(a.journal),
+        volume: a.volume && tex(a.volume),
+        number: a.issue && tex(a.issue),
+        pages: a.firstPage && tex(pageRange(a, '--')),
+      } : { organization: site && tex(site) }),
       date: date && isoDate(date),
+      doi: a.doi?.replace(/[\\{}]/g, ''), // sin más escapes: biblatex lo trata como una dirección
       url,
       urldate: isoDate(accessed),
     };
     const body = Object.entries(fields).filter(([, v]) => v).map(([k, v]) => `  ${k} = {${v}}`).join(',\n');
-    return [`@online{${ascii(authors[0]?.family ?? '')}${date?.y ?? ''}${word},\n${body}\n}`];
+    return [`@${a.journal ? 'article' : 'online'}{${ascii(authors[0]?.family ?? '')}${date?.y ?? ''}${word},\n${body}\n}`];
   },
 };
 
@@ -166,12 +214,13 @@ function quoted(title, l) {
 }
 
 /** `lang` es el idioma en que se redacta la cita (español o inglés), no el del artículo. */
-export function cite(style, { authors, title, siteName, published, accessedAt, url }, lang) {
+export function cite(style, { authors, title, siteName, published, accessedAt, url, academic: a = {} }, lang) {
   return styles[style]({
     authors: parseAuthors(authors),
-    title: String(title ?? '').replace(/\s+/g, ' ').trim(),
+    a,
+    title: String(a.title || title || '').replace(/\s+/g, ' ').trim(),
     site: String(siteName ?? '').replace(/\s+/g, ' ').trim(),
-    date: parseDate(published),
+    date: parseDate(a.date) ?? parseDate(published),
     accessed: localDate(accessedAt),
     url: cleanUrl(url),
   }, L10N[lang] ?? L10N.en);

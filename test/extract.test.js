@@ -70,3 +70,47 @@ test('Las reglas del usuario se suman a las incluidas', () => {
   window.applySiteRules(window.document, 'elpais.com');
   assert.equal(window.document.body.children.length, 0);
 });
+
+test('Lee los metadatos académicos y descarta un DOI mal formado', () => {
+  const read = (head) => {
+    const { window } = new JSDOM(`<head>${head}</head><body><article><p>${filler}</p></article></body>`, { url: 'https://revista.es/a', runScripts: 'outside-only' });
+    let result;
+    for (const script of scripts) result = window.eval(script);
+    return JSON.parse(JSON.stringify(result.academic));
+  };
+  const tags = (list) => list.map(([name, content]) => `<meta name="${name}" content="${content}">`).join('');
+  assert.deepEqual(read(tags([['citation_author', 'Pérez, Ana'], ['citation_author', 'Luis  Gil'], ['citation_journal_title', 'Revista'], ['citation_doi', 'https://doi.org/10.1234/abc'], ['citation_date', '2024/03/05']])),
+    { authors: ['Pérez, Ana', 'Luis Gil'], journal: 'Revista', doi: '10.1234/abc', date: '2024/03/05' });
+  assert.deepEqual(read(tags([['citation_authors', 'Pérez, Ana; Gil, Luis;'], ['citation_doi', 'sin DOI']])), { authors: ['Pérez, Ana', 'Gil, Luis'] });
+  assert.deepEqual(read(''), {});
+});
+
+test('Una tabla de LaTeXML maquetada con <span> se vuelve tabla', () => {
+  const cell = (text, extra = '') => `<span class="ltx_td ${extra}">${text}</span>`;
+  const table = `<figure class="ltx_table"><p class="ltx_p"><span class="ltx_text">
+    <span class="ltx_tabular"><span class="ltx_thead"><span class="ltx_tr">${cell('z', 'ltx_th')}${cell('Volumen', 'ltx_th ltx_colspan ltx_colspan_2')}</span></span>
+    <span class="ltx_tbody"><span class="ltx_tr">${cell('0.1-0.7')}${cell('6.44')}${cell('<span class="ltx_text">57.0</span>')}</span></span></span>
+  </span></p><figcaption>Tabla 3</figcaption></figure>`;
+  const content = extract('https://arxiv.org/html/x', '', table);
+  assert.match(content, /<table>\s*<thead><tr><th>z<\/th><th colspan="2">Volumen<\/th><\/tr><\/thead>/);
+  assert.match(content, /<tbody><tr><td>0\.1-0\.7<\/td><td>6\.44<\/td><td><span>57\.0<\/span><\/td><\/tr><\/tbody>\s*<\/table>\s*<figcaption>Tabla 3/);
+});
+
+test('Una tabla de LaTeXML con cabecera deducida no se pierde', () => {
+  const table = `<figure class="ltx_table"><figcaption>Tabla 1</figcaption><table class="ltx_tabular ltx_guessed_headers"><thead class="ltx_thead"><tr><th class="ltx_th">Parámetro</th></tr></thead><tbody><tr><td>0.049</td></tr></tbody></table></figure>`;
+  assert.match(extract('https://arxiv.org/html/x', '', table), /<th>Parámetro<\/th>[\s\S]*<td>0\.049<\/td>/);
+});
+
+test('Una figura SVG incrustada con <object> se conserva como imagen', () => {
+  const figure = `<figure class="ltx_figure"><object type="image/svg+xml" data="v1/plot.svg" width="234" height="237"></object><figcaption>Figura 3</figcaption></figure>`;
+  assert.match(extract('https://arxiv.org/html/x', '', figure), /<img src="https:\/\/arxiv\.org\/html\/v1\/plot\.svg" width="234" height="237">/);
+});
+
+test('En el HTML de LaTeXML (arXiv) la autoría es el nombre, no la filiación', () => {
+  const person = (name) => `<span class="ltx_creator ltx_role_author"><span class="ltx_personname">${name}</span><span class="ltx_author_notes"><span class="ltx_contact ltx_role_address">Address: Department of Physics, La Jolla, CA</span></span></span>`;
+  const { window } = new JSDOM(`<div id="watermark-tr">arXiv:physics/0508025v5 [physics.soc-ph] 29 Sep 2005</div><article><div class="ltx_authors">${person('J. E. Hirsch\n')}${person('Ana Pérez<sup>1</sup> and Luis Gil<br>Universidad')}</div><p>${filler}</p></article>`, { url: 'https://arxiv.org/html/x', runScripts: 'outside-only' });
+  let result;
+  for (const script of scripts) result = window.eval(script);
+  assert.equal(result.byline, 'J. E. Hirsch, Ana Pérez, Luis Gil');
+  assert.deepEqual(JSON.parse(JSON.stringify(result.academic)), { authors: ['J. E. Hirsch', 'Ana Pérez', 'Luis Gil'], date: '2005 Sep 29' });
+});

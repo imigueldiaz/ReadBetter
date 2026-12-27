@@ -231,6 +231,18 @@ async function check({ name, dist, options }) {
       await tab.emulateMediaType(null);
     }
     const bare = await exportNow();
+
+    // Lectura estimada: la línea y su aviso
+    assert.match(await tab.$eval('#readabilityText', (el) => el.textContent), /^\d+ min/);
+    const estimate = () => tab.$eval('#readabilityTip', (el) => el.checkVisibility({ visibilityProperty: true }) && el.textContent.length > 0);
+    assert.equal(await estimate(), false);
+    await tab.evaluate(() => scrollTo(0, 0));
+    await tab.hover('#readabilityInfo');
+    await tab.waitForSelector('#readabilityTip', { visible: true });
+    assert.equal(await estimate(), true, 'el aviso de la estimación sale al pasar el ratón');
+    await new Promise((r) => setTimeout(r, 300)); // fin de la transición
+    await shot('estimacion');
+    await tab.hover('#title');
     const autoTags = () => tab.$eval('[name=autoTags]', (el) => el.click());
     const badges = () => tab.$$eval('#keywords li', (list) => list.map((el) => el.textContent));
     assert.deepEqual(await badges(), []);
@@ -435,6 +447,12 @@ async function check({ name, dist, options }) {
     assert.ok(await tab.$eval('.bar', (el) => el.offsetHeight) <= 54, 'la barra ocupa una línea'); // los menús se abren a 3.4rem
     assert.deepEqual(await tab.$$eval('.bar button', (list) => list.map((el) => [el.title, el.ariaLabel, Boolean(el.querySelector('svg'))]).filter(([title, label, icon]) => !title || title !== label || !icon)), [], 'los botones con icono llevan nombre');
     await shot('movil');
+    await tab.click('#readabilityInfo');
+    await tab.waitForSelector('#readabilityTip', { visible: true });
+    assert.deepEqual(await tab.$eval('#readabilityTip', (el) => { const { left, right } = el.getBoundingClientRect(); return [left >= 0, right <= innerWidth]; }), [true, true], 'el aviso cabe');
+    await new Promise((r) => setTimeout(r, 300)); // fin de la transición
+    await shot('movil-estimacion');
+    await tab.$eval('#readabilityInfo', (el) => el.blur());
     await tab.click('[popovertarget=exportMenu]');
     assert.deepEqual(await outside(), [], 'exportar');
     await shot('movil-exportar');

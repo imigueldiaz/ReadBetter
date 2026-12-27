@@ -4,6 +4,22 @@ All notable changes to ReadBetter are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-27
+
+### Added
+
+- Displayed formulas are centred with room around them; the equation tables of arXiv HTML show as formulas with their number on the right, not as data tables.
+- On arXiv HTML pages (and other LaTeXML output, such as ar5iv), authorship and date come from the paper itself instead of the affiliation address.
+- Citations read the academic metadata of journals and repositories (`citation_*` tags): authors, journal, volume, issue, pages, date and DOI. The Markdown export includes the journal and the DOI.
+- Estimated reading time and difficulty under the byline (INFLESZ for Spanish, Flesch for English, LIX for other European languages), with a tooltip explaining that it is an estimate. Computed on your device.
+
+### Fixed
+
+- Tables that arXiv's HTML lays out inside a paragraph are no longer flattened into running text.
+- Tables with a header row are no longer dropped from arXiv's HTML, leaving only their caption.
+- Figures that are SVG files, as in arXiv's HTML, are no longer lost.
+- Tables narrower than the text column are centred.
+
 ## [0.16.0] - 2026-12-27
 
 ### Added

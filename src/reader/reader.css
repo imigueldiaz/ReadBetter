@@ -84,8 +84,15 @@ textarea, #panel input[type=text] { font: inherit; width: 100%; padding: .4rem .
 /* Artículo */
 #article { max-width: var(--width); margin: 0 auto; padding: 2rem 1.2rem 3rem; font: 400 var(--size)/var(--leading) var(--font); font-kerning: normal; font-variant-ligatures: common-ligatures; overflow-wrap: break-word; }
 #article header { margin-bottom: 2.5em; }
-#byline { margin: 1.6em 0 3.2em; font-variant-caps: small-caps; letter-spacing: .05em; color: var(--muted); }
+#byline { margin: 1.6em 0 .6em; font-variant-caps: small-caps; letter-spacing: .05em; color: var(--muted); }
 #byline:empty, #keywords:empty { display: none; }
+
+/* Estimación de lectura, con su aviso al pasar, enfocar o tocar la «i» */
+#readability { position: relative; display: flex; align-items: center; gap: .5em; margin: .6rem 0 3.2em; font: 14px/1.4 system-ui, sans-serif; color: var(--muted); }
+#readabilityInfo { width: 1.5rem; height: 1.5rem; padding: 0; font: italic 600 13px/1 Georgia, serif; border-radius: 50%; }
+#readabilityTip { position: absolute; top: calc(100% + .6rem); inset-inline-start: 0; z-index: 1; text-align: start; width: min(22rem, 100%); padding: .7rem .9rem; font-size: 13px; line-height: 1.5; hyphens: none; color: var(--bg); background: var(--fg); border-radius: 10px; box-shadow: 0 8px 30px rgb(0 0 0 / .25); visibility: hidden; opacity: 0; translate: 0 -4px; transition: opacity .15s, translate .15s, visibility .15s; }
+#readabilityInfo:is(:hover, :focus) + #readabilityTip, #readabilityTip:hover { visibility: visible; opacity: 1; translate: 0; }
+@media (prefers-reduced-motion: reduce) { #readabilityTip { transition: none; } }
 #keywords { display: flex; flex-wrap: wrap; gap: .5em; margin: 0 0 1.2em; padding: 0; list-style: none; font: .7em/1.4 system-ui, sans-serif; }
 #keywords li { padding: .2em .8em; hyphens: none; overflow-wrap: anywhere; background: color-mix(in srgb, var(--link) 12%, var(--bg)); border: 1px solid color-mix(in srgb, var(--link) 40%, var(--bg)); border-radius: 1em; }
 #article a { color: var(--link); text-underline-offset: .15em; text-decoration-thickness: from-font; }
@@ -115,16 +122,26 @@ h4, h5, h6 { font-size: 1em; }
 #article #content :is(figure, .media) { margin: 2.4em 0; text-indent: 0; }
 #content blockquote { padding-inline-start: 1.4em; border-inline-start: 1px solid var(--line); font-size: .95em; }
 #content :is(ul, ol) { padding-inline-start: 1.4em; }
+/* Fórmulas en línea aparte: centradas, con aire y, si no caben, con su propio desplazamiento. */
+#content math[display="block"] { margin-block: 1.6em; overflow-x: auto; overflow-y: hidden; padding-block: .2em; }
+#content .equation { display: grid; grid-template-columns: minmax(2.5em, 1fr) auto minmax(2.5em, 1fr); align-items: center; margin-block: 1.6em; overflow-x: auto; text-indent: 0; }
+#content .equation + .equation { margin-top: -.8em; }
+.equation > :first-child { grid-column: 2; display: flex; justify-content: center; align-items: center; gap: .3em; padding-block: .2em; }
+.equation > :last-child { grid-column: 3; justify-self: end; }
+#content .equation math { margin: 0; overflow: visible; }
 #content li { margin: .3em 0; }
 #content :is(img, video) { max-width: 100%; height: auto; }
 #article.no-images .image { display: none; }
+/* Las gráficas vectoriales suelen ser transparentes con trazos negros: sobre fondo oscuro no se leerían. */
+#content figure img[src$=".svg" i] { background: #fff; }
 #content > img, :is(figure, .media) img { display: block; margin-inline: auto; }
 figcaption { margin-top: .5em; font-size: .8em; line-height: 1.4; text-align: center; color: var(--muted); }
 #article #content figcaption p { margin: 0; text-align: center; text-indent: 0; }
 pre, code, kbd, samp { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-size: .85em; hyphens: none; }
 pre { overflow: auto; padding: 1em; line-height: 1.45; text-align: start; border: 1px solid var(--line); border-radius: 6px; }
 pre code { font-size: 1em; }
-#content table { display: block; overflow-x: auto; border-collapse: collapse; font-size: .85em; line-height: 1.4; }
+/* Centrada si es más estrecha que la columna; si no cabe, se desplaza. */
+#content table { display: block; width: fit-content; max-width: 100%; margin-inline: auto; overflow-x: auto; border-collapse: collapse; font-size: .85em; line-height: 1.4; }
 #content :is(td, th) { padding: .4em .7em; text-align: start; border-bottom: 1px solid var(--line); vertical-align: top; }
 #content :is(td, th) p { text-indent: 0; text-align: start; }
 hr { margin: 2em auto; width: 30%; border: 0; border-top: 1px solid var(--line); }
@@ -135,6 +152,6 @@ sup, sub { line-height: 0; }
   .justified :is(p, li, dd) { text-align: start; }
 }
 @media print {
-  .bar, #panel, #exportMenu, #fragment, #toast, #langNotice, .cite-tools, #citation .hint { display: none; }
+  .bar, #panel, #exportMenu, #fragment, #toast, #langNotice, .cite-tools, #citation .hint, #readabilityInfo, #readabilityTip { display: none; }
   #article { max-width: none; padding: 0; }
 }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cite, cleanUrl, guessAuthors, parseDate, toPlain } from '../src/reader/citation.js';
+import { articleAuthors, cite, cleanUrl, guessAuthors, parseDate, toPlain } from '../src/reader/citation.js';
 
 const article = {
   authors: 'García Márquez, Gabriel; Pérez, José Luis',
@@ -83,4 +83,42 @@ test('fechas y direcciones', () => {
   assert.deepEqual(parseDate('2026-12-24T23:30:00Z'), { y: '2026', m: 12, d: 24 });
   for (const bad of ['ayer', '2026-13-01', '', null, '20261224']) assert.equal(parseDate(bad), null, String(bad));
   assert.equal(cleanUrl('https://a.es/?fbclid=1'), 'https://a.es/');
+});
+
+test('artículo de revista: metadatos académicos y DOI', () => {
+  const academic = { title: 'Un estudio', journal: 'Revista de Pruebas', volume: '12', issue: '3', firstPage: '45', lastPage: '67', doi: '10.1234/abc_1', date: '2024/3/5' };
+  const paper = (style, changes) => text(style, 'es', { authors: 'Pérez, Ana', academic: { ...academic, ...changes } });
+  const doi = 'https://doi.org/10.1234/abc_1';
+  assert.equal(paper('apa'), `Pérez, A. (2024). Un estudio. Revista de Pruebas, 12(3), 45–67. ${doi}`);
+  assert.equal(paper('mla'), `Pérez, Ana. «Un estudio». Revista de Pruebas, vol. 12, núm. 3, 5 mar. 2024, pp. 45–67, ${doi}.`);
+  assert.equal(paper('chicago'), `Pérez, Ana. «Un estudio». Revista de Pruebas 12, núm. 3 (2024): 45–67. ${doi}.`);
+  assert.equal(paper('iso690'), `PÉREZ, Ana. Un estudio. Revista de Pruebas [en línea]. 2024, vol. 12, núm. 3, pp. 45–67 [consulta: 25 diciembre 2026]. DOI: 10.1234/abc_1. Disponible en: ${URL_}`);
+  assert.equal(paper('bibtex'), `@article{perez2024estudio,
+  author = {Pérez, Ana},
+  title = {{Un estudio}},
+  journal = {Revista de Pruebas},
+  volume = {12},
+  number = {3},
+  pages = {45--67},
+  date = {2024-03-05},
+  doi = {10.1234/abc_1},
+  url = {${URL_}},
+  urldate = {2026-12-25}
+}`);
+  // Sin volumen, número ni páginas no quedan huecos.
+  assert.equal(paper('apa', { volume: undefined, issue: undefined, firstPage: undefined }), `Pérez, A. (2024). Un estudio. Revista de Pruebas. ${doi}`);
+});
+test('DOI sin revista: sustituye a la dirección', () => {
+  const academic = { doi: '10.1234/x#1' };
+  assert.equal(text('apa', 'es', { academic }), text('apa', 'es').replace(URL_, 'https://doi.org/10.1234/x%231'));
+  assert.ok(text('chicago', 'es', { academic }).endsWith('El País. 24 de diciembre de 2026. https://doi.org/10.1234/x%231.'));
+});
+test('fecha con el mes en letra', () => {
+  assert.deepEqual(parseDate('2005 Aug 30'), parseDate('2005-08-30'));
+  assert.deepEqual(parseDate('2005 Agosto'), parseDate('2005'));
+});
+test('autoría de los metadatos académicos', () => {
+  const authors = ['García Márquez, Gabriel José', 'Ana Pérez', 'The ATLAS Collaboration'];
+  assert.equal(articleAuthors({ academic: { authors }, byline: 'Otra persona' }, 'en'), 'García Márquez, Gabriel José; Pérez, Ana; The ATLAS Collaboration');
+  assert.equal(articleAuthors({ academic: {}, byline: 'Ana Pérez' }, 'es'), 'Pérez, Ana');
 });

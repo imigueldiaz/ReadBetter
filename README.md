@@ -9,9 +9,10 @@ Modo lectura para Firefox (también en Android), LibreWolf y Chrome que compone 
 - **Avisos y memoria:** avisa si el texto parece estar en otro idioma que el declarado y puede recordar el idioma de un sitio.
 - **Arreglos por sitio:** limpia elementos ajenos al texto en sitios concretos, como los resaltes de otros lectores, el tiempo de lectura o la foto del autor en Medium, y los rótulos de los vídeos en El País.
 - **Avanzado:** añade tu propio CSS al lector y tus propias reglas por sitio.
+- **Lectura estimada:** tiempo y dificultad del texto, calculados en tu equipo.
 - **Cambios a la vista:** marca cada corrección o muestra el texto original.
 - **Imágenes:** un botón las oculta en ese artículo, con sus pies y los vídeos. Lo oculto tampoco se exporta ni se imprime.
-- **Cita:** al final del artículo, en APA 7, MLA 9, Chicago, ISO 690 o BibTeX, con la autoría editable y lista para copiar.
+- **Cita:** al final del artículo, en APA 7, MLA 9, Chicago, ISO 690 o BibTeX, con la autoría editable y lista para copiar. En revistas y repositorios toma de la página los metadatos académicos (revista, volumen, páginas y DOI).
 - **Exportar:** copia o descarga el artículo en Markdown, tal como lo ves, con metadatos y cita.
 - **Copiar un fragmento:** selecciona un pasaje y cópialo con su referencia, o con frontmatter y una nota tuya para Obsidian, SilverBullet y similares.
 - **Privacidad:** solo lee la pestaña cuando pulsas el botón y no envía nada a ningún sitio.

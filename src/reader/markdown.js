@@ -233,7 +233,7 @@ function citationMarkdown(parts, style) {
  * Con `excerpt`, `content` es solo un fragmento y va como cita en bloque. La nota es del usuario: no se escapa.
  */
 export function articleMarkdown({ article, authors, title, lang, content, citation, style, tags = '', corrected = true, excerpt = false, note = '' }) {
-  const published = parseDate(article.published);
+  const published = parseDate(article.academic?.date) ?? parseDate(article.published);
   // Una cadena JSON es también una cadena YAML.
   const string = (value) => JSON.stringify(value).replaceAll('${', '$\\u007b');
   const heading = title.replace(SPACE, ' ').trim();
@@ -244,6 +244,8 @@ export function articleMarkdown({ article, authors, title, lang, content, citati
     author: string(parseAuthors(authors).map(natural)),
     site: article.siteName && string(article.siteName),
     published: published && string(isoDate(published)),
+    journal: article.academic?.journal && string(article.academic.journal),
+    doi: article.academic?.doi && string(article.academic.doi),
     source: string(cleanUrl(article.url)),
     accessed: string(isoDate(localDate(article.savedAt))),
     lang: string(lang),

@@ -1,5 +1,6 @@
 // Convierte el HTML (no fiable) extraído de la página en un fragmento seguro.
 import DOMPurify from '../vendor/purify.js';
+import { unwrapEquations } from './equations.js';
 import { markImages } from './images.js';
 
 const ID_PREFIX = 'user-content-'; // el que añade SANITIZE_NAMED_PROPS
@@ -48,6 +49,7 @@ export function safeFragment(html, { embedLabel, baseUrl }) {
   for (const p of fragment.querySelectorAll('p')) {
     if (/^(?:(?:[*∗•·]\s*){3,}|⁂)$/.test(p.textContent.trim()) && !p.querySelector('img, a, [id]')) p.replaceWith(document.createElement('hr'));
   }
+  unwrapEquations(fragment);
   markImages(fragment);
   return fragment;
 }

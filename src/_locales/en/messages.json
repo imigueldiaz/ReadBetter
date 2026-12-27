@@ -377,5 +377,45 @@
   },
   "rulesError": {
     "message": "Not saved → $1"
+  },
+  "estimateInfo": {
+    "message": "About this estimate"
+  },
+  "level_veryHard": {
+    "message": "very hard"
+  },
+  "level_hard": {
+    "message": "fairly hard"
+  },
+  "level_normal": {
+    "message": "standard"
+  },
+  "level_easy": {
+    "message": "easy"
+  },
+  "level_veryEasy": {
+    "message": "very easy"
+  },
+  "readingTime": {
+    "message": "$FIRST$ min read",
+    "placeholders": {
+      "first": {
+        "content": "$1"
+      }
+    }
+  },
+  "estimateTip": {
+    "message": "This is an estimate: it assumes about 230 words per minute, and difficulty ($FIRST$, score $SECOND$) only measures sentence and word length, not whether the text is clear.",
+    "placeholders": {
+      "first": {
+        "content": "$1"
+      },
+      "second": {
+        "content": "$2"
+      }
+    }
+  },
+  "estimateTimeTip": {
+    "message": "This is an estimate: it assumes about 230 words per minute."
   }
 }

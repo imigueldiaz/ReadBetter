@@ -377,5 +377,45 @@
   },
   "rulesError": {
     "message": "Sin guardar → $1"
+  },
+  "estimateInfo": {
+    "message": "Sobre esta estimación"
+  },
+  "level_veryHard": {
+    "message": "muy difícil"
+  },
+  "level_hard": {
+    "message": "algo difícil"
+  },
+  "level_normal": {
+    "message": "normal"
+  },
+  "level_easy": {
+    "message": "fácil"
+  },
+  "level_veryEasy": {
+    "message": "muy fácil"
+  },
+  "readingTime": {
+    "message": "$FIRST$ min de lectura",
+    "placeholders": {
+      "first": {
+        "content": "$1"
+      }
+    }
+  },
+  "estimateTip": {
+    "message": "Es una estimación: supone unas 230 palabras por minuto, y la dificultad ($FIRST$, $SECOND$ puntos) solo mide la longitud de frases y palabras, no si el texto se entiende.",
+    "placeholders": {
+      "first": {
+        "content": "$1"
+      },
+      "second": {
+        "content": "$2"
+      }
+    }
+  },
+  "estimateTimeTip": {
+    "message": "Es una estimación: supone unas 230 palabras por minuto."
   }
 }

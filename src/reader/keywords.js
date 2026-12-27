@@ -72,11 +72,11 @@ const stopwords = Object.fromEntries(Object.entries(STOP).map(([lang, words]) =>
 const SKIP = 'code, pre, kbd, samp, math, cite';
 const WORD = /(?<![\p{L}\p{N}])\p{L}[\p{L}\p{M}\p{N}]*(?:[-·'][\p{L}\p{M}\p{N}]+)*/gu;
 
-function textOf(node) {
+export function textOf(node) {
   if (node.nodeType === 3) return node.data;
   if (node.nodeType !== 1 || node.matches(SKIP)) return ' ';
   // El punto separa los bloques contiguos: «fin</p><p>Inicio». Así su primera palabra cuenta como inicio de frase.
-  return [...node.childNodes].map(textOf).join(node.matches('a, b, strong, i, em, span, sup, sub') ? '' : '. ');
+  return [...node.childNodes].map(textOf).join(node.matches('a, b, strong, i, em, span, sup, sub, mark, abbr, q, u, s, small') ? '' : '. ');
 }
 
 /** Palabras con contenido: en minúscula, si van dentro de la frase y si ahí llevan mayúscula. */

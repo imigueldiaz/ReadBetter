@@ -4,9 +4,10 @@ import { parseRules } from './user-rules.js';
 import '../extract/site-rules.js'; // deja globalThis.siteRules, para enseñarlas
 import { safeFragment } from './content.js';
 import { removeImages } from './images.js';
-import { CITATION_STYLES, cite, guessAuthors, toPlain } from './citation.js';
+import { CITATION_STYLES, cite, articleAuthors, toPlain } from './citation.js';
 import { articleMarkdown, fileName, quote } from './markdown.js';
 import { keywords } from './keywords.js';
+import { readability } from './readability.js';
 import { typeset } from '../typography/typeset.js';
 import { baseLang, resolveLang, suggestLang } from '../typography/language.js';
 import { profileFor, LANGUAGES } from '../typography/profiles.js';
@@ -104,6 +105,7 @@ function renderText() {
   $('images').hidden = !$('content').querySelector('.image');
   showChanges(view === 'original' ? null : typeset(main, lang, settings));
   renderKeywords();
+  renderReadability(lang);
   document.title = $('title').textContent;
   $('langHint').textContent = t(`lang_${source}`, languageNames.of(lang));
 }
@@ -120,12 +122,22 @@ function renderKeywords() {
   }));
 }
 
+function renderReadability(lang) {
+  const estimate = readability($('content'), lang);
+  $('readability').hidden = !estimate;
+  if (!estimate) return;
+  const { minutes, level, formula, score } = estimate;
+  const time = t('readingTime', String(minutes));
+  $('readabilityText').textContent = level ? `${time} · ${t(`level_${level}`)}` : time;
+  $('readabilityTip').textContent = level ? t('estimateTip', formula, String(score)) : t('estimateTimeTip');
+}
+
 // ── Cita ────────────────────────────────────────────────────────────────
 
 let citation = [];
 
 const citationStyle = () => (settings.citation in CITATION_STYLES ? settings.citation : null);
-const currentAuthors = () => article.authors ?? guessAuthors(article.byline, { siteName: article.siteName, lang: currentLang().lang });
+const currentAuthors = () => article.authors ?? articleAuthors(article, currentLang().lang);
 const citeAs = (style) => cite(style, { ...article, authors: currentAuthors(), accessedAt: article.savedAt }, t('uiLang'));
 
 const citationNodes = (parts) => parts.map((part) => {
@@ -511,6 +523,7 @@ if (article) {
     renderCitation();
     updateArticle(articleId, article);
   });
+  $('readabilityInfo').addEventListener('keydown', (e) => { if (e.key === 'Escape') e.target.blur(); });
   panel.addEventListener('input', onInput);
   $('advanced').addEventListener('input', onInput);
   $('openAdvanced').addEventListener('click', () => $('advanced').showModal());
