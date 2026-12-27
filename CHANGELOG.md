@@ -4,6 +4,12 @@ All notable changes to ReadBetter are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-27
+
+### Changed
+
+- New icon: an open book with Spanish quotation marks.
+
 ## [0.14.0] - 2026-12-27
 
 ### Added
