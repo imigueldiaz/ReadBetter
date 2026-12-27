@@ -4,6 +4,12 @@ All notable changes to ReadBetter are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-27
+
+### Added
+
+- Firefox and LibreWolf now update ReadBetter from GitHub releases. Install this version by hand once; later ones arrive on their own if the browser allows it. Chrome is not affected.
+
 ## [0.13.2] - 2026-12-27
 
 ### Fixed

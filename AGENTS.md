@@ -50,7 +50,7 @@ Módulo puro: recibe el DOM ya saneado y no lo modifica. Exporta el texto que se
 
 - El HTML de la página no es fiable: solo entra en el DOM a través de `safeFragment`. No uses `innerHTML`.
 - Permisos mínimos: `activeTab`, `scripting`, `storage`. No añadas `host_permissions` sin consultarlo.
-- Sin peticiones propias, telemetría ni recursos remotos, salvo las imágenes y vídeos del artículo.
+- Sin peticiones propias, telemetría ni recursos remotos, salvo las imágenes y vídeos del artículo. Las actualizaciones las pide Firefox a GitHub (`update_url` y `updates.json`, de `scripts/updates.mjs`).
 - Los artículos solo se guardan en memoria. En disco solo van los ajustes y los sitios que el usuario pide recordar, nunca desde una ventana privada.
 
 ## Licencia y ética

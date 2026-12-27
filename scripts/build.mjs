@@ -37,7 +37,12 @@ const targets = {
     developer: { name: 'imigueldiaz', url: HOMEPAGE },
     background: { scripts: ['background/background.js'], type: 'module' },
     browser_specific_settings: {
-      gecko: { id: 'readbetter@personal.local', strict_min_version: '142.0', data_collection_permissions: { required: ['none'] } },
+      gecko: {
+        id: 'readbetter@personal.local',
+        strict_min_version: '142.0',
+        data_collection_permissions: { required: ['none'] },
+        update_url: `${HOMEPAGE}/releases/latest/download/updates.json`, // lo genera release.yml
+      },
       gecko_android: { strict_min_version: '142.0' }, // declara la compatibilidad con Firefox para Android
     },
   },

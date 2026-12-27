@@ -50,6 +50,8 @@ npm run sign:firefox
 
 Genera en `web-ext-artifacts/` un `.xpi` firmado que no se publica en la tienda, y actualiza la ficha con `amo-metadata.json`. Antes de cada firma sube la versión con `npm version patch --no-git-tag-version`: Mozilla no acepta dos veces la misma.
 
+**Actualizaciones:** un `.xpi` instalado desde [Releases](https://github.com/imigueldiaz/ReadBetter/releases) se actualiza solo en Firefox y LibreWolf si el navegador tiene permitidas las actualizaciones de ese complemento. Las versiones hasta la 0.13.2 no lo hacen: instala a mano una vez la siguiente. Chrome no se actualiza solo.
+
 **Firefox para Android** (142 o posterior): necesitas el `.xpi` firmado, el mismo que en el ordenador.
 
 1. Descarga en el teléfono el `.xpi` de [Releases](https://github.com/imigueldiaz/ReadBetter/releases).
@@ -62,7 +64,7 @@ Chrome para Android no admite extensiones.
 
 ### Publicar una versión
 
-Al subir una etiqueta `vX.Y.Z`, GitHub Actions pasa las pruebas, firma en Mozilla y crea la versión en [Releases](https://github.com/imigueldiaz/ReadBetter/releases) con el `.xpi` firmado, el zip para Chrome y las notas de `CHANGELOG.md`. La etiqueta debe coincidir con la versión de `package.json` y no puede estar ya firmada.
+Al subir una etiqueta `vX.Y.Z`, GitHub Actions pasa las pruebas, firma en Mozilla y crea la versión en [Releases](https://github.com/imigueldiaz/ReadBetter/releases) con el `.xpi` firmado, el zip para Chrome, `updates.json` y las notas de `CHANGELOG.md`. La etiqueta debe coincidir con la versión de `package.json` y no puede estar ya firmada.
 
 ```sh
 git tag -s vX.Y.Z -m "ReadBetter X.Y.Z"

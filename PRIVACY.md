@@ -20,7 +20,7 @@ Text leaves the reader only when you copy it or download it. Language detection 
 
 ## Network requests
 
-ReadBetter makes no requests of its own. Showing an article loads its images, audio and video from the servers that host them, which therefore see your IP address, as when visiting the page. Images are requested without a referrer. Embedded frames are replaced by links and are not loaded. If your own CSS refers to remote images, they are loaded too.
+ReadBetter makes no requests of its own. In Firefox and LibreWolf, if updates are allowed, the browser periodically asks GitHub for new versions of the extension, so GitHub sees your IP address. Showing an article loads its images, audio and video from the servers that host them, which therefore see your IP address, as when visiting the page. Images are requested without a referrer. Embedded frames are replaced by links and are not loaded. If your own CSS refers to remote images, they are loaded too.
 
 ## Permissions
 

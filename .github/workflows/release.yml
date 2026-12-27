@@ -61,7 +61,8 @@ jobs:
         run: |
           mv web-ext-artifacts/*.xpi "readbetter-firefox-$TAG.xpi"
           mv dist/packages/readbetter-chrome.zip "readbetter-chrome-$TAG.zip"
-          gh release create "$TAG" "readbetter-firefox-$TAG.xpi" "readbetter-chrome-$TAG.zip" --verify-tag --title "ReadBetter $TAG" --notes-file notes.md
+          node scripts/updates.mjs "readbetter-firefox-$TAG.xpi" > updates.json
+          gh release create "$TAG" "readbetter-firefox-$TAG.xpi" "readbetter-chrome-$TAG.zip" updates.json --verify-tag --title "ReadBetter $TAG" --notes-file notes.md
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
