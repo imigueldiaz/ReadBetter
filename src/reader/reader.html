@@ -98,11 +98,19 @@
     <label><span data-i18n="css"></span>
       <textarea form="panel" name="css" rows="6" spellcheck="false" aria-describedby="cssHint" placeholder="#article h2 { font-variant-caps: small-caps }"></textarea></label>
     <p class="hint" id="cssHint" data-i18n="cssHint"></p>
+    <button type="button" id="showCss" aria-haspopup="dialog" data-i18n="builtinCss"></button>
     <label><span data-i18n="rules"></span>
       <textarea form="panel" name="rules" rows="8" spellcheck="false" aria-describedby="rulesHint rulesError" placeholder="[{ &quot;hosts&quot;: [&quot;example.com&quot;],&#10;   &quot;remove&quot;: &quot;.promo, .related&quot;,&#10;   &quot;unwrap&quot;: &quot;mark&quot; }]"></textarea></label>
     <p id="rulesError" role="status"></p>
     <p class="hint" id="rulesHint"></p>
+    <button type="button" id="showRules" aria-haspopup="dialog" data-i18n="builtinRules"></button>
     <button type="button" id="closeAdvanced" data-i18n="closeDialog"></button>
+  </dialog>
+
+  <dialog id="builtin" aria-labelledby="builtinTitle" closedby="any">
+    <h2 id="builtinTitle"></h2>
+    <pre id="builtinCode" tabindex="0"></pre>
+    <button type="button" id="closeBuiltin" data-i18n="closeDialog"></button>
   </dialog>
 
   <section id="langNotice" role="status" hidden>

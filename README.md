@@ -92,7 +92,7 @@ En LibreWolf, el navegador puede declararse en inglés: elige español en **Ajus
 
 ### CSS y reglas propias
 
-En **Ajustes → Avanzado**. El CSS se aplica al momento; si te deja sin interfaz, añade `#safe` al final de la dirección del lector y se carga sin él. Los colores y medidas del tema son variables puestas en línea: para cambiarlas hace falta `!important` (`:root { --bg: #123 !important }`).
+En **Ajustes → Avanzado**. Desde ahí se pueden ver, en solo lectura, las reglas y el CSS incluidos. El CSS se aplica al momento; si te deja sin interfaz, añade `#safe` al final de la dirección del lector y se carga sin él. Los colores y medidas del tema son variables puestas en línea: para cambiarlas hace falta `!important` (`:root { --bg: #123 !important }`).
 
 Las reglas son una lista JSON con el formato de [`site-rules.js`](src/extract/site-rules.js) y actúan al volver a abrir el artículo:
 

@@ -473,6 +473,13 @@ async function check({ name, dist, options }) {
       await tab.click('[popovertarget=panel]');
       await tab.click('#openAdvanced');
     }
+    for (const [button, expected] of [['#showCss', /#advancedTip \{/], ['#showRules', /"medium\.com"/]]) {
+      await tab.click(button);
+      assert.match(await tab.$eval('#builtin:modal #builtinCode', (el) => el.textContent), expected);
+      await shot(button.slice(1));
+      await tab.click('#closeBuiltin');
+      assert.equal(await modal(), true, 'al cerrar se vuelve a Avanzado');
+    }
     await set('css', '#panel, #article { display: none }');
     const hidden = () => tab.$eval('#article', (el) => getComputedStyle(el).display === 'none');
     assert.equal(await hidden(), true, 'el CSS propio se aplica al momento');

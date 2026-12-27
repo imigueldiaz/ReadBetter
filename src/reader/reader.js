@@ -1,6 +1,7 @@
 import { DEFAULTS, loadSettings, saveSettings, loadArticle, updateArticle, loadSites, saveSiteLang } from './store.js';
 import { THEMES, FONTS, themeColors } from './themes.js';
 import { parseRules } from './user-rules.js';
+import '../extract/site-rules.js'; // deja globalThis.siteRules, para enseñarlas
 import { safeFragment } from './content.js';
 import { removeImages } from './images.js';
 import { CITATION_STYLES, cite, guessAuthors, toPlain } from './citation.js';
@@ -267,6 +268,12 @@ async function copyFragment() {
 
 let noted = null; // fragmento a la espera de la nota: al escribirla se pierde la selección
 
+function showBuiltin(title, code) {
+  $('builtinTitle').textContent = t(title);
+  $('builtinCode').textContent = code;
+  $('builtin').showModal();
+}
+
 function openNote() {
   const range = selectedRange();
   if (!range) return;
@@ -508,6 +515,12 @@ if (article) {
   $('advanced').addEventListener('input', onInput);
   $('openAdvanced').addEventListener('click', () => $('advanced').showModal());
   $('closeAdvanced').addEventListener('click', () => $('advanced').close());
+  $('showCss').addEventListener('click', () => {
+    const { sheet } = document.querySelector('link[href="reader.css"]');
+    showBuiltin('builtinCss', [...sheet.cssRules].map((rule) => rule.cssText).join('\n'));
+  });
+  $('showRules').addEventListener('click', () => showBuiltin('builtinRules', JSON.stringify(globalThis.siteRules, null, 2)));
+  $('closeBuiltin').addEventListener('click', () => $('builtin').close());
   // Cambios hechos en otro lector: sin esto, el siguiente guardado de este los desharía.
   api.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local' || !changes.settings || document.hasFocus()) return; // con el foco, el cambio es propio

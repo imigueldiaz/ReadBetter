@@ -4,6 +4,12 @@ All notable changes to ReadBetter are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-27
+
+### Added
+
+- Settings → Advanced can show, read-only, the built-in site rules and the reader's own CSS.
+
 ## [0.15.0] - 2026-12-27
 
 ### Changed

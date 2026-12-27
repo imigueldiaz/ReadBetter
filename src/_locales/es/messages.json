@@ -354,6 +354,12 @@
   "advancedTip": {
     "message": "sudo ./rómpelo.sh — Aquí no hay barandillas. Si «:not(:has(*))» te parece un error de tecleo, haz ^C y retírate con dignidad. Si sabes lo que haces, adelante: PEBKAC no se admite como bug."
   },
+  "builtinCss": {
+    "message": "Ver CSS incluido"
+  },
+  "builtinRules": {
+    "message": "Ver reglas incluidas"
+  },
   "css": {
     "message": "CSS propio"
   },

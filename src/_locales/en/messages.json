@@ -354,6 +354,12 @@
   "advancedTip": {
     "message": "sudo ./break-it.sh — No guard rails here. If “:not(:has(*))” looks like a typo to you, hit ^C and walk away with your dignity. If you know what you are doing, go ahead: PEBKAC is not a valid bug report."
   },
+  "builtinCss": {
+    "message": "View built-in CSS"
+  },
+  "builtinRules": {
+    "message": "View built-in rules"
+  },
   "css": {
     "message": "Custom CSS"
   },

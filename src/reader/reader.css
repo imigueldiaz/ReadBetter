@@ -5,7 +5,7 @@ body { margin: 0; }
 
 /* Interfaz */
 .bar { position: sticky; top: 0; z-index: 1; display: flex; gap: .5rem; padding: .5rem 1rem; background: var(--bg); }
-.bar, #panel, #exportMenu, #fragment, #noteDialog, #advanced, #toast, #langNotice { font: 15px/1.4 system-ui, sans-serif; }
+.bar, #panel, #exportMenu, #fragment, #noteDialog, #advanced, #builtin, #toast, #langNotice { font: 15px/1.4 system-ui, sans-serif; }
 button { font: inherit; padding: .4rem .8rem; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
 button[aria-pressed=true] { color: var(--fg); border-color: var(--muted); }
 button:hover { color: var(--fg); border-color: var(--muted); }
@@ -42,9 +42,12 @@ input[type=range] { width: 100%; }
 #openAdvanced::after, #advancedTitle::after { content: ' ⚠' / ''; color: #d08700; }
 #advancedTip { position: absolute; inset: auto 0 calc(100% + .4rem); z-index: 1; margin: 0; padding: .6rem .8rem; font: 13px/1.45 ui-monospace, 'Cascadia Mono', Consolas, monospace; color: var(--bg); background: var(--fg); border-radius: 6px; visibility: hidden; pointer-events: none; }
 #openAdvanced:is(:hover, :focus-visible) + #advancedTip { visibility: visible; }
-#advanced { width: min(44rem, calc(100vw - 2rem)); border-top: 5px solid #d08700; }
-#advancedTitle { margin: 0; font-size: 1.1rem; }
-#closeAdvanced { display: block; margin: 1rem 0 0 auto; }
+#advanced, #builtin { width: min(44rem, calc(100vw - 2rem)); }
+#advanced { border-top: 5px solid #d08700; }
+#advancedTitle, #builtinTitle { margin: 0; font-size: 1.1rem; }
+#showCss, #showRules { margin-top: .5rem; }
+#builtinCode { max-height: 60dvh; overflow: auto; padding: .6rem; font: 13px/1.45 ui-monospace, 'Cascadia Mono', Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; border: 1px solid var(--line); border-radius: 6px; }
+#closeAdvanced, #closeBuiltin { display: block; margin: 1rem 0 0 auto; }
 #advanced label { display: grid; gap: .3rem; margin-top: .8rem; }
 #advanced .hint { margin-top: .3rem; overflow-wrap: anywhere; }
 #advanced textarea { font: 13px/1.45 ui-monospace, 'Cascadia Mono', Consolas, monospace; resize: vertical; }
