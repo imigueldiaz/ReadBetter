@@ -37,6 +37,13 @@ test('En otros sitios se respetan', () => {
   for (const url of ['https://ejemplo.com/a', 'https://notmedium.com/a', 'https://medium.com.ejemplo.com/a']) assert.match(extract(url), /7 min read[^]*a\.jpg[^]*Press enter[^]*<mark>/, url);
 });
 
+test('De un incrustado que bloquea Firefox queda su texto, sin el rótulo del bloqueo', () => {
+  const blocked = '<div><div></div><div style="margin-top: 12px; background-color: light-dark(rgb(248, 248, 248), rgb(42, 42, 46));"><div>Contenido de un elemento incrustado bloqueado</div><div>Texto del tuit <a href="https://x.com/a/status/1">1 de enero</a></div></div></div>';
+  const content = extract('https://ejemplo.com/a', '', blocked);
+  assert.doesNotMatch(content, /bloqueado/);
+  assert.match(content, /<blockquote>[^]*Texto del tuit[^]*status\/1[^]*<\/blockquote>/);
+});
+
 test('Una regla puede eliminar elementos enteros', () => {
   const { window } = new JSDOM('<p>a</p><aside>b</aside>', { runScripts: 'outside-only' });
   window.eval(scripts[2]);

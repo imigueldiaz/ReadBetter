@@ -81,7 +81,7 @@ textarea, #panel input[type=text] { font: inherit; width: 100%; padding: .4rem .
 /* Artículo */
 #article { max-width: var(--width); margin: 0 auto; padding: 2rem 1.2rem 3rem; font: 400 var(--size)/var(--leading) var(--font); font-kerning: normal; font-variant-ligatures: common-ligatures; overflow-wrap: break-word; }
 #article header { margin-bottom: 2.5em; }
-#byline { margin: 0; font-size: .85em; color: var(--muted); }
+#byline { margin: 1.6em 0 3.2em; font-variant-caps: small-caps; letter-spacing: .05em; color: var(--muted); }
 #byline:empty, #keywords:empty { display: none; }
 #keywords { display: flex; flex-wrap: wrap; gap: .5em; margin: 0 0 1.2em; padding: 0; list-style: none; font: .7em/1.4 system-ui, sans-serif; }
 #keywords li { padding: .2em .8em; hyphens: none; overflow-wrap: anywhere; background: color-mix(in srgb, var(--link) 12%, var(--bg)); border: 1px solid color-mix(in srgb, var(--link) 40%, var(--bg)); border-radius: 1em; }
@@ -89,7 +89,8 @@ textarea, #panel input[type=text] { font: inherit; width: 100%; padding: .4rem .
 #article #source { font-size: .8em; color: var(--muted); }
 
 :is(h1, h2, h3, h4, h5, h6) { line-height: 1.2; text-wrap: balance; hyphens: manual; margin: 1.8em 0 .6em; break-after: avoid; }
-h1 { font-size: 1.9em; margin: .3em 0 .4em; }
+/* Llena la línea en vez de igualarlas; wrap es la reserva donde no hay pretty. */
+h1 { font-size: 1.9em; margin: .3em 0 .4em; text-wrap: wrap; text-wrap: pretty; }
 h2 { font-size: 1.4em; }
 h3 { font-size: 1.18em; }
 h4, h5, h6 { font-size: 1em; }
@@ -97,6 +98,8 @@ h4, h5, h6 { font-size: 1em; }
 #content p { margin: 0 0 var(--gap); text-wrap: pretty; }
 .hyphenated :is(p, li, dd) { hyphens: auto; hyphenate-limit-chars: 6 3 3; }
 .justified :is(p, li, dd) { text-align: justify; }
+/* Chrome estira la última línea con pretty si el párrafo acaba en espacio. */
+.justified #content p { text-wrap: wrap; }
 
 /* Párrafo de libro: con sangría, salvo tras un título u otro bloque. */
 .indented #content p + p { text-indent: var(--indent); }

@@ -44,6 +44,10 @@ export function safeFragment(html, { embedLabel, baseUrl }) {
   }
   // Un párrafo con solo imágenes se separa como una figura; con texto, pueden ser emojis o iconos.
   for (const p of fragment.querySelectorAll('p:has(img, video)')) if (!p.textContent.trim()) p.className = 'media';
+  // Una línea de asteriscos o puntos es un cambio de sección: como texto, con sangría, parece una errata.
+  for (const p of fragment.querySelectorAll('p')) {
+    if (/^(?:(?:[*∗•·]\s*){3,}|⁂)$/.test(p.textContent.trim()) && !p.querySelector('img, a, [id]')) p.replaceWith(document.createElement('hr'));
+  }
   markImages(fragment);
   return fragment;
 }

@@ -24,10 +24,12 @@ const body = `
   <math alttext="x^{2}"><semantics><msup><mi>x</mi><mn>2</mn></msup><annotation encoding="application/x-tex">TeX oculto</annotation></semantics></math></p>
   <p>${filler}<img src="x" onerror="document.title='pwned'"><a href="javascript:alert(1)">trampa</a></p>
   <p><img src="/foto.png" alt="Foto"></p><p>${filler}</p><figure><img src="/foto.png" alt="Foto"><figcaption>Pie</figcaption></figure>
-  <blockquote><p>${filler}</p></blockquote><p>${filler}<a href="#nota">1</a></p><p id="nota">${filler}</p>`;
+  <p>* * *</p><p>Nota: ***</p><div id="blocked"><div></div><div><div>Contenido de un elemento incrustado bloqueado</div><div>Texto del tuit incrustado</div></div></div><script src="/blocked.js"></script><blockquote><p>${filler}</p></blockquote><p>${filler}<a href="#nota">1</a></p><p id="nota">${filler}</p>`;
 const page = (attr, head = '') => `<!doctype html><html ${attr}><head><meta charset="utf-8"><link rel="license" href="https://creativecommons.org/licenses/by/4.0/">${head}<title>La biblioteca bajo la lluvia</title></head><body><nav>Menú</nav><article><p class="byline" rel="author">Gabriel García Márquez</p><time datetime="2026-12-20T23:30:00-05:00">20/12</time>${body}</article><script>1</script></body></html>`;
 
 const server = createServer((req, res) => {
+  // El estilo lo pone un script, como en SmartBlock: así se comprueba cómo lo escribe cada navegador.
+  if (req.url === '/blocked.js') return res.setHeader('content-type', 'text/javascript').end(`document.querySelector('#blocked > div + div').style.cssText = 'margin-top: 12px; background-color: light-dark(rgb(248, 248, 248), rgb(42, 42, 46));';`);
   res.setHeader('content-type', 'text/html; charset=utf-8');
   res.setHeader('content-security-policy', "default-src 'self'"); // una CSP estricta no debe estorbar
   const paid = '<script type="application/ld+json">{"@graph":[{"@type":"WebSite"},{"@type":"NewsArticle","isAccessibleForFree":"False"}]}</script>';
@@ -106,6 +108,8 @@ async function check({ name, dist, options }) {
     assert.match(text, /—¿Cierran ya\? —preguntó Inés—\. Aún/);
     assert.match(text, /"a" - "b"/);
     assert.doesNotMatch(text, /TeX oculto/, 'la fuente de la fórmula no se ve');
+    assert.equal(await tab.$$eval('#content hr', (all) => all.length), 1, 'los asteriscos sueltos son un separador; los que acompañan texto, no');
+    assert.deepEqual(await tab.$$eval('#content blockquote', (all) => all.map((q) => q.textContent).filter((t) => /incrustado/.test(t))), ['Texto del tuit incrustado'], 'del incrustado bloqueado queda el texto, sin el rótulo');
     const state = await tab.evaluate(async () => {
       await document.fonts.ready;
       const second = document.querySelector('#content p + p');

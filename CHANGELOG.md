@@ -2,6 +2,19 @@
 
 All notable changes to ReadBetter are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.13.0] - 2026-12-27
+
+### Changed
+
+- Long article titles use the full width of the text column instead of being split into lines of similar length.
+- The author line is set in small caps, with more space around it.
+- A line with only asterisks or bullets (`***`, `• • •`) is shown as a section divider.
+
+### Fixed
+
+- Embeds blocked by Firefox or LibreWolf (X, Instagram, TikTok…) no longer leave a "blocked content" notice in the article; their text is kept as a quote.
+- In Chrome, the last line of a justified paragraph is no longer stretched across the whole column.
+
 ## [0.12.0] - 2026-12-26
 
 ### Added
