@@ -10,9 +10,14 @@ globalThis.applySiteRules = (doc, host, rules = [...globalThis.siteRules, ...(gl
     quote.append(...box.lastElementChild.childNodes);
     box.parentElement.replaceWith(quote);
   }
-  for (const { hosts = [], page, unwrap, remove } of rules) {
+  for (const { hosts = [], page, unwrap, remove, caption } of rules) {
     if (!hosts.some((h) => host === h || host.endsWith(`.${h}`)) && !(page && doc.querySelector(page))) continue;
     if (remove) for (const el of doc.querySelectorAll(remove)) el.remove();
+    if (caption) for (const el of doc.querySelectorAll(caption)) {
+      const figcaption = doc.createElement('figcaption');
+      figcaption.append(...el.childNodes);
+      el.replaceWith(figcaption);
+    }
     if (unwrap) for (const el of doc.querySelectorAll(unwrap)) el.replaceWith(...el.childNodes);
   }
   return doc;

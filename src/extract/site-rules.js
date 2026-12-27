@@ -6,6 +6,7 @@
 // Qué hace (selectores CSS de la página original):
 //   unwrap: quita el elemento y conserva su contenido
 //   remove: elimina el elemento entero
+//   caption: lo convierte en <figcaption>, el pie de su imagen
 //
 // Cada regla nueva lleva su caso en test/extract.test.js.
 globalThis.siteRules = [
@@ -21,5 +22,11 @@ globalThis.siteRules = [
     // El País: título y duración superpuestos a los vídeos. Quedan la imagen y su pie.
     hosts: ['elpais.com'],
     remove: '.ph-v_b',
+  },
+  {
+    // Webedia (Xataka, Genbeta…): pies sin <figcaption>, ficha del autor, menús, etiquetas y formularios de acceso.
+    page: '.article-asset-image',
+    remove: '.article-metadata-container, .section-deeplinking-container, .post-tags-container, .o-usernav-section, .a-modal-wrapper',
+    caption: '.caption-img > span',
   },
 ];

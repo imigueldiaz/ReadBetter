@@ -33,6 +33,13 @@ test('En El País se quitan el título y la duración superpuestos a los vídeos
   assert.match(extract('https://ejemplo.com/a', '', video), /01:00[^]*Título del vídeo/);
 });
 
+test('En los sitios de Webedia el pie es un <figcaption> y no entran menús ni formularios', () => {
+  const extra = '<div class="article-asset-image"><div class="caption-img"><a href="/x"><img src="/captura.jpg"></a><span>Pantallazo</span></div></div><div class="section-deeplinking-container"><p>Temas de interés</p></div><div class="a-modal-wrapper"><p>Regístrate gratis</p></div>';
+  const content = extract('https://xataka.com/a', '', extra);
+  assert.match(content, /captura\.jpg[^]*<figcaption>Pantallazo<\/figcaption>/);
+  assert.doesNotMatch(content, /Temas de interés|Regístrate/);
+});
+
 test('En otros sitios se respetan', () => {
   for (const url of ['https://ejemplo.com/a', 'https://notmedium.com/a', 'https://medium.com.ejemplo.com/a']) assert.match(extract(url), /7 min read[^]*a\.jpg[^]*Press enter[^]*<mark>/, url);
 });

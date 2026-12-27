@@ -4,6 +4,12 @@ All notable changes to ReadBetter are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.13.2] - 2026-12-27
+
+### Fixed
+
+- On Xataka and its sister sites, "Images" now hides the article pictures and their captions, and menus and sign-in forms no longer slip into the text.
+
 ## [0.13.1] - 2026-12-27
 
 ### Fixed
