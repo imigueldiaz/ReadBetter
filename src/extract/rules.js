@@ -5,6 +5,7 @@ globalThis.applySiteRules = (doc, host, rules = [...globalThis.siteRules, ...(gl
   // seguida del texto del incrustado bajo el rótulo «Contenido… bloqueado». Se deja solo ese texto, como cita.
   // No tiene clases ni id: se reconoce por el estilo que le pone SmartBlock.
   for (const box of doc.querySelectorAll('div:empty + div[style*="light-dark(rgb(248, 248, 248)"]')) {
+    if (!box.lastElementChild) continue;
     const quote = doc.createElement('blockquote');
     quote.append(...box.lastElementChild.childNodes);
     box.parentElement.replaceWith(quote);

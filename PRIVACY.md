@@ -14,7 +14,7 @@ The content of a page is read only when you press the toolbar button or its keyb
 | Your settings, including the defaults you set for each language, your own CSS and your own site rules (with the host names you write in them) | Disk (`storage.local`) | Until you remove the extension |
 | Host names of sites whose language you asked it to remember | Disk (`storage.local`) | Until you untick the option or remove the extension |
 
-Sites are never remembered from private windows, where site rules cannot be edited either. "Reset settings" does not forget remembered sites, your CSS or your site rules: empty their fields to delete those.
+Sites are never remembered from private windows, where site rules cannot be edited either. "Reset settings" does not forget remembered sites, your tags, your CSS or your site rules: empty their fields to delete those.
 
 Text leaves the reader only when you copy it or download it. Language detection uses the browser's local API.
 

@@ -44,6 +44,11 @@ test('De un incrustado que bloquea Firefox queda su texto, sin el rótulo del bl
   assert.match(content, /<blockquote>[^]*Texto del tuit[^]*status\/1[^]*<\/blockquote>/);
 });
 
+test('Una caja con ese estilo pero sin elementos dentro no rompe la extracción', () => {
+  const alike = '<div><div></div><div style="background-color: light-dark(rgb(248, 248, 248), #000)">Aviso suelto</div></div>';
+  assert.match(extract('https://ejemplo.com/a', '', alike), /Aviso suelto/);
+});
+
 test('Una regla puede eliminar elementos enteros', () => {
   const { window } = new JSDOM('<p>a</p><aside>b</aside>', { runScripts: 'outside-only' });
   window.eval(scripts[2]);

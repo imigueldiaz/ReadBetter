@@ -495,7 +495,9 @@ async function check({ name, dist, options }) {
     await open('/es?reglas');
     assert.equal(await tab.$('#content blockquote'), null, 'la regla propia se aplica');
     assert.equal(await tab.$eval('#article', (el) => getComputedStyle(el).letterSpacing), '1px', 'el CSS propio persiste');
+    await set('tags', 'lectura');
     await tab.$eval('#reset', (el) => el.click());
+    assert.equal(await tab.$eval('[name=tags]', (el) => el.value), 'lectura', 'restablecer conserva las etiquetas');
     assert.equal(await tab.$eval('[name=rules]', (el) => el.value), good, 'restablecer conserva las reglas');
     const greedy = '[{ "page": "html", "remove": "html" }]';
     await set('rules', greedy);

@@ -2,6 +2,16 @@
 
 All notable changes to ReadBetter are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+## [0.13.1] - 2026-12-27
+
+### Fixed
+
+- "Reset settings" no longer erases your tags.
+- A note is no longer lost when copying it fails: the dialog opens again with the text.
+- A page with a box styled like Firefox's blocked-content notice no longer fails to open in the reader.
+
 ## [0.13.0] - 2026-12-27
 
 ### Changed

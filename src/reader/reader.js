@@ -177,6 +177,7 @@ async function copyAndTell(message, plain, html) {
   try {
     await writeClipboard(plain, html);
     toast(t(message));
+    return true;
   } catch (error) {
     console.warn('ReadBetter: no se pudo copiar', error);
     toast(t('copyError'));
@@ -276,10 +277,11 @@ function openNote() {
 }
 
 /** Copia el fragmento como documento Markdown con metadatos, nota y cita. */
-function copyNote() {
+async function copyNote() {
   $('noteDialog').close();
   const style = citationStyle() ?? 'apa';
-  copyAndTell('copiedNote', markdown({ content: noted, excerpt: true, note: $('note').value, style, citation: citeAs(style) }));
+  const copied = await copyAndTell('copiedNote', markdown({ content: noted, excerpt: true, note: $('note').value, style, citation: citeAs(style) }));
+  if (!copied) $('noteDialog').showModal(); // la nota sigue escrita: se puede reintentar
 }
 
 // ── Correcciones a la vista ─────────────────────────────────────────────
@@ -539,7 +541,7 @@ if (article) {
     $('article').classList.toggle('no-images', !images);
   });
   $('reset').addEventListener('click', () => {
-    settings = { ...DEFAULTS, css: settings.css, rules: settings.rules }; // lo escrito a mano no se puede recuperar
+    settings = { ...DEFAULTS, css: settings.css, rules: settings.rules, tags: settings.tags }; // lo escrito a mano no se puede recuperar
     repaint();
     saveSettings(settings);
   });

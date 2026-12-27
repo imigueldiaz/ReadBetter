@@ -102,7 +102,7 @@ Las reglas son una lista JSON con el formato de [`site-rules.js`](src/extract/si
 - `remove`: selector de lo que se borra.
 - `unwrap`: selector de las etiquetas que se quitan dejando su texto.
 
-Las reglas que no sean válidas no se guardan. Si las tuyas impiden extraer un artículo, se abre sin ellas. «Restablecer» no borra ni el CSS ni las reglas.
+Las reglas que no sean válidas no se guardan. Si las tuyas impiden extraer un artículo, se abre sin ellas. «Restablecer» no borra ni el CSS, ni las reglas, ni las etiquetas.
 
 ## Desarrollo
 
