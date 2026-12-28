@@ -417,5 +417,35 @@
   },
   "estimateTimeTip": {
     "message": "Es una estimación: supone unas 230 palabras por minuto."
+  },
+  "extras": {
+    "message": "Tablas y enlaces"
+  },
+  "tableWord": {
+    "message": "Tabla"
+  },
+  "tablesTitle": {
+    "message": "Tablas"
+  },
+  "linksTitle": {
+    "message": "Enlaces"
+  },
+  "copyCsv": {
+    "message": "Copiar CSV"
+  },
+  "copyCsvSemicolon": {
+    "message": "Copiar CSV (;)"
+  },
+  "copyTsv": {
+    "message": "Copiar TSV"
+  },
+  "copiedTable": {
+    "message": "Tabla copiada"
+  },
+  "copyLinks": {
+    "message": "Copiar como Markdown"
+  },
+  "copiedLinks": {
+    "message": "Enlaces copiados"
   }
 }

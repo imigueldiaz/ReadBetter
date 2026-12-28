@@ -5,8 +5,10 @@ import '../extract/site-rules.js'; // deja globalThis.siteRules, para enseñarla
 import { safeFragment } from './content.js';
 import { removeImages } from './images.js';
 import { CITATION_STYLES, cite, articleAuthors, toPlain } from './citation.js';
-import { articleMarkdown, fileName, quote } from './markdown.js';
+import { articleMarkdown, fileName, quote, linkList } from './markdown.js';
 import { keywords } from './keywords.js';
+import { isDataTable, tableGrid, delimited, cellText } from './tables.js';
+import { articleLinks } from './links.js';
 import { readability } from './readability.js';
 import { typeset } from '../typography/typeset.js';
 import { baseLang, resolveLang, suggestLang } from '../typography/language.js';
@@ -106,6 +108,7 @@ function renderText() {
   showChanges(view === 'original' ? null : typeset(main, lang, settings));
   renderKeywords();
   renderReadability(lang);
+  renderExtras();
   document.title = $('title').textContent;
   $('langHint').textContent = t(`lang_${source}`, languageNames.of(lang));
 }
@@ -120,6 +123,49 @@ function renderKeywords() {
     badge.textContent = word;
     return badge;
   }));
+}
+
+// ── Tablas y enlaces ────────────────────────────────────────────────────
+// Se leen del texto ya corregido, tal como se ve, pero fuera de #article: no se corrigen ni cuentan como cambios.
+
+let currentLinks = [];
+
+function renderExtras() {
+  const content = $('content');
+  const tables = [...content.querySelectorAll('table')].filter(isDataTable);
+  currentLinks = articleLinks(content, article.url);
+  const item = (text) => { const li = document.createElement('li'); li.textContent = text; return li; };
+
+  $('tableList').replaceChildren(...tables.map((table, i) => {
+    const caption = table.caption?.textContent.replace(/\s+/g, ' ').trim();
+    const li = item(`${t('tableWord')} ${i + 1}${caption ? `: ${caption}` : ''}`);
+    const { grid } = tableGrid(table, cellText);
+    for (const [key, separator] of [['copyCsv', ','], ['copyCsvSemicolon', ';'], ['copyTsv', '\t']]) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = t(key);
+      button.addEventListener('click', () => copyAndTell('copiedTable', delimited(grid, separator)));
+      li.append(' ', button);
+    }
+    return li;
+  }));
+  $('linkList').replaceChildren(...currentLinks.map(({ text, url, host }) => {
+    const li = document.createElement('li');
+    const link = document.createElement('a');
+    link.href = url;
+    link.rel = 'noreferrer';
+    link.textContent = text;
+    const site = document.createElement('small');
+    site.textContent = ` ${host}`;
+    li.append(link, site);
+    return li;
+  }));
+
+  $('tablesTitle').textContent = `${t('tablesTitle')} (${tables.length})`;
+  $('linksTitle').textContent = `${t('linksTitle')} (${currentLinks.length})`;
+  $('tablesBox').hidden = !tables.length;
+  $('linksBox').hidden = !currentLinks.length;
+  $('extras').hidden = !tables.length && !currentLinks.length;
 }
 
 function renderReadability(lang) {
@@ -497,6 +543,7 @@ if (article) {
   renderText();
   renderCitation();
   $('copyCitation').addEventListener('click', copyCitation);
+  $('copyLinks').addEventListener('click', () => copyAndTell('copiedLinks', linkList(currentLinks)));
   $('copyMarkdown').addEventListener('click', () => {
     $('exportMenu').hidePopover();
     copyAndTell('copiedMarkdown', markdown());

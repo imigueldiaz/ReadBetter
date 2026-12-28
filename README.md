@@ -14,6 +14,7 @@ Modo lectura para Firefox (también en Android), LibreWolf y Chrome que compone 
 - **Imágenes:** un botón las oculta en ese artículo, con sus pies y los vídeos. Lo oculto tampoco se exporta ni se imprime.
 - **Cita:** al final del artículo, en APA 7, MLA 9, Chicago, ISO 690 o BibTeX, con la autoría editable y lista para copiar. En revistas y repositorios toma de la página los metadatos académicos (revista, volumen, páginas y DOI).
 - **Exportar:** copia o descarga el artículo en Markdown, tal como lo ves, con metadatos y cita.
+- **Tablas y enlaces:** bajo el artículo, cada tabla de datos se copia como CSV o TSV, y la lista de enlaces, como Markdown. Todo se hace en tu equipo.
 - **Copiar un fragmento:** selecciona un pasaje y cópialo con su referencia, o con frontmatter y una nota tuya para Obsidian, SilverBullet y similares.
 - **Privacidad:** solo lee la pestaña cuando pulsas el botón y no envía nada a ningún sitio.
 
@@ -26,7 +27,7 @@ Modo lectura para Firefox (también en Android), LibreWolf y Chrome que compone 
 | Diálogo | —Hola —dijo. | | | — Bonjour | |
 | Antes de ; ! ? | sin espacio | sin espacio | sin espacio | espacio fino | sin espacio |
 
-También une los puntos suspensivos, evita cortes como «50 / %» o «Sr. / Pérez» y, según el idioma, aplica sangría de primera línea, justificación y partición silábica. Hay perfiles para catalán, gallego, euskera, italiano, portugués, neerlandés, polaco, checo, eslovaco, lenguas nórdicas, ruso y ucraniano; en japonés, chino y coreano solo cambia la composición.
+También une los puntos suspensivos, evita cortes como «50 / %», «siglo / XX» o «Sr. / Pérez» y, según el idioma, aplica sangría de primera línea, justificación y partición silábica. Hay perfiles para catalán, gallego, euskera, italiano, portugués, neerlandés, polaco, checo, eslovaco, lenguas nórdicas, ruso y ucraniano; en japonés, chino y coreano solo cambia la composición.
 
 Todo se puede desactivar en **Ajustes**. Si una corrección es dudosa, el texto se deja como estaba.
 

@@ -417,5 +417,35 @@
   },
   "estimateTimeTip": {
     "message": "This is an estimate: it assumes about 230 words per minute."
+  },
+  "extras": {
+    "message": "Tables and links"
+  },
+  "tableWord": {
+    "message": "Table"
+  },
+  "tablesTitle": {
+    "message": "Tables"
+  },
+  "linksTitle": {
+    "message": "Links"
+  },
+  "copyCsv": {
+    "message": "Copy CSV"
+  },
+  "copyCsvSemicolon": {
+    "message": "Copy CSV (;)"
+  },
+  "copyTsv": {
+    "message": "Copy TSV"
+  },
+  "copiedTable": {
+    "message": "Table copied"
+  },
+  "copyLinks": {
+    "message": "Copy as Markdown"
+  },
+  "copiedLinks": {
+    "message": "Links copied"
   }
 }

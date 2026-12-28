@@ -225,6 +225,12 @@ const STRAY_BEFORE = { tidy: strayBefore(',;:!?'), fr: strayBefore(','), 'fr-CA'
 const STRAY_AFTER = new RegExp(`(?<=[¿¡])(${WS}+)(?=[\\p{L}¿¡])`, 'gu');
 const UNIT = /(?<=\p{Nd})( )(?=(?:%|‰|€|\$|£|°C|ºC|°F|[kcm]?m[²³]?|km\/h|[km]?g|[cm]?l|h|min|s|[kMG]?Hz|[kKMGT]i?B|[kMG]?Wh?)(?![\p{L}\p{N}]))/gu;
 
+// Sustantivos que van pegados a su número o numeral romano: «siglo XX», «año 2000», «Chapter 3».
+const ROMAN = 'M{0,4}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})';
+const caseless = (word) => `[${word[0].toLowerCase()}${word[0].toUpperCase()}]${word.slice(1)}`;
+const refsPattern = (words) => new RegExp(
+  `(?<=(?<!\\p{L})(?:${words.map(caseless).join('|')}))( )(?=\\p{Nd}|(?=[IVXLCDM])${ROMAN}(?![\\p{L}\\p{N}]))`, 'gu');
+
 export function spaces(text, profile) {
   const found = new Map();
   const put = (regex, replacement) => {
@@ -238,6 +244,7 @@ export function spaces(text, profile) {
   if (profile.punct?.startsWith('fr')) put(FR_COLON, NBSP);
   if (profile.punct) { put(STRAY_BEFORE[profile.punct], ''); put(STRAY_AFTER, ''); }
   if (profile.quotes) put(UNIT, NBSP);
+  if (profile.refs.length) put(refsPattern(profile.refs), NBSP);
   if (profile.abbr.length) put(new RegExp(`(?<=(?<![\\p{L}\\p{N}.])(?:${profile.abbr.join('|')})\\.)( )(?=[\\p{Lu}\\p{Nd}])`, 'gu'), NBSP);
   if (profile.glueShort) put(new RegExp(`(?<=(?<![\\p{L}\\p{N}])[${profile.glueShort}])( )(?=[\\p{L}\\p{N}])`, 'giu'), NBSP);
   return [...found.values()].sort((a, b) => a.start - b.start);

@@ -140,3 +140,24 @@ cases('en', [
   ['From 1990-1995', 'From 1990–1995'],
   ['Call 1900-1234', 'Call 1900-1234'],
 ]);
+
+// Sustantivo y numeral: un espacio no separable, sin tocar las palabras que solo se parecen.
+cases('es', [
+  ['En el siglo XX y el año 2000', 'En el siglo\u00A0XX y el año\u00A02000'],
+  ['Véase el tomo II, la tabla 3 y el capítulo IV.', 'Véase el tomo\u00A0II, la tabla\u00A03 y el capítulo\u00A0IV.'],
+  ['El año pasado, tomo y lomo, siglo mi vida', 'El año pasado, tomo y lomo, siglo mi vida'],
+  ['el siglo XXx no es numeral', 'el siglo XXx no es numeral'],
+]);
+// Abreviaturas nuevas: el tratamiento o el cargo se quedan con su nombre.
+cases('es', [
+  ['El Ud. Juan y el Lic. Pérez', 'El Ud.\u00A0Juan y el Lic.\u00A0Pérez'],
+  ['Ud. vino tarde', 'Ud. vino tarde'],
+]);
+cases('en-US', [
+  ['Mr. Smith and Jr. Brown', 'Mr.\u00A0Smith and Jr.\u00A0Brown'],
+  ['Vol. 2 and Chapter IV', 'Vol.\u00A02 and Chapter\u00A0IV'],
+  ['a chapter about it, the page ok', 'a chapter about it, the page ok'],
+]);
+cases('en-GB', [
+  ['Chapter 3 and page 5 and Part I. Nothing here.', 'Chapter\u00A03 and page\u00A05 and Part\u00A0I. Nothing here.'],
+]);

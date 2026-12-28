@@ -4,6 +4,17 @@ All notable changes to ReadBetter are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added
+
+- Data tables get a list under the article, with buttons to copy each one as CSV, as CSV with semicolons (for spreadsheets set to Spanish) or as TSV. Merged cells repeat as empty cells, as in Markdown. Text starting with `=`, `@`, `+` or `-` followed by a letter gets an apostrophe, so a spreadsheet reads it as text and does not run it as a formula.
+- A list of the article's links, with their host, under the article. It can be copied as a Markdown list. Notes inside the article and non-web links are left out.
+
+### Changed
+
+- Typography: a non-breaking space joins nouns such as «siglo», «año», «tomo» or «capítulo» to their number or Roman numeral («siglo XX»), and Chapter, Page or Table in English.
+- Typography: more abbreviations stay with the word that follows them, such as «Ud.», «Lic.», «Ing.» and «ed.» in Spanish, and «Jr.», «Gen.» and «Vol.» in English.
+- In print, paragraphs avoid leaving a single line at the top or bottom of a page. Hyphenation stops after two consecutive hyphenated lines.
+
 ## [0.17.0] - 2026-12-27
 
 ### Added

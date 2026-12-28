@@ -11,6 +11,7 @@
 // punct     'tidy': sin espacio ante ; : ! ?   'fr' / 'fr-CA': espacio fino o duro
 // glueShort palabras de una letra que no deben quedar a final de línea
 // abbr      abreviaturas que no deben separarse de lo que sigue
+// refs      sustantivos que no deben separarse de su número o numeral romano («siglo XX»)
 // layout    composición del párrafo cuando el usuario elige «según el idioma»
 
 export const NBSP = '\u00A0';
@@ -20,10 +21,13 @@ const BOOK = { indent: '1.5em', indentFirst: false, justify: true };
 const SPACED = { indent: null, indentFirst: false, justify: false };
 const cjk = (indent) => ({ indent, indentFirst: true, justify: true });
 
-const ABBR_ES = ['Sr', 'Sra', 'Srta', 'Dr', 'Dra', 'D', 'Dña', 'Prof', 'pág', 'págs', 'p', 'pp', 'núm', 'art', 'cap', 'fig', 'vol', 'EE'];
-const ABBR_EN = ['Mr', 'Mrs', 'Ms', 'Dr', 'Prof', 'St', 'p', 'pp', 'No', 'Fig', 'vol'];
+const ABBR_ES = ['Sr', 'Sra', 'Srta', 'Dr', 'Dra', 'D', 'Dña', 'Ud', 'Uds', 'Lic', 'Ing', 'Mtro', 'Gral', 'Excmo', 'Ilmo', 'Prof', 'pág', 'págs', 'p', 'pp', 'núm', 'art', 'cap', 'fig', 'vol', 'ed', 'trad', 'EE'];
+const ABBR_EN = ['Mr', 'Mrs', 'Ms', 'Dr', 'Prof', 'St', 'Jr', 'Gen', 'Gov', 'Rev', 'Capt', 'Lt', 'Col', 'Sgt', 'p', 'pp', 'No', 'Fig', 'Vol', 'vol', 'ch', 'chap'];
 
-const base = { quotes: null, inner: '', dash: null, dialogue: null, ranges: false, punct: null, glueShort: null, abbr: [], ellipsis: false, layout: SPACED };
+const REFS_ES = ['siglo', 'año', 'tomo', 'capítulo', 'parte', 'libro', 'volumen', 'sección', 'artículo', 'figura', 'tabla', 'página', 'número', 'episodio', 'temporada', 'acto', 'escena', 'canto'];
+const REFS_EN = ['chapter', 'page', 'volume', 'section', 'figure', 'table', 'part', 'book', 'act', 'scene', 'season', 'episode'];
+
+const base = { quotes: null, inner: '', dash: null, dialogue: null, ranges: false, punct: null, glueShort: null, abbr: [], refs: [], ellipsis: false, layout: SPACED };
 const western = { ...base, punct: 'tidy', ellipsis: true, ranges: true, layout: BOOK };
 
 const ANGULAR = ['«»', '“”', '‘’'];
@@ -35,12 +39,12 @@ const french = { ...western, quotes: ANGULAR, inner: NNBSP, dash: 'em', dialogue
 const german = { ...western, quotes: LOW, dash: 'en', abbr: ['Dr', 'Prof', 'Hr', 'Fr', 'Nr', 'S', 'z', 'd'] };
 
 const PROFILES = {
-  es: { ...iberian, abbr: ABBR_ES },
+  es: { ...iberian, abbr: ABBR_ES, refs: REFS_ES },
   ca: iberian,
   gl: iberian,
   eu: iberian,
-  en: { ...western, quotes: CURLY, dash: 'closed', abbr: ABBR_EN },
-  'en-GB': { ...western, quotes: ['‘’', '“”'], dash: 'en', abbr: ABBR_EN },
+  en: { ...western, quotes: CURLY, dash: 'closed', abbr: ABBR_EN, refs: REFS_EN },
+  'en-GB': { ...western, quotes: ['‘’', '“”'], dash: 'en', abbr: ABBR_EN, refs: REFS_EN },
   fr: french,
   'fr-CA': { ...french, punct: 'fr-CA' },
   'fr-CH': { ...french, quotes: ['«»', '‹›'] },

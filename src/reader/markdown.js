@@ -1,6 +1,7 @@
 // Convierte a Markdown (CommonMark con tablas de GitHub) un árbol DOM ya saneado. No modifica el árbol.
 // Donde Markdown no llega se usa HTML en línea, que el formato admite.
 import { cleanUrl, isoDate, natural, parseAuthors, parseDate, localDate } from './citation.js';
+import { isDataTable, tableGrid } from './tables.js';
 
 const BLOCKS = new Set('address article aside blockquote center dd details div dl dt fieldset figcaption figure footer h1 h2 h3 h4 h5 h6 header hr li main nav ol p pre section summary table ul'.split(' '));
 const MARKS = { em: '*', i: '*', cite: '*', dfn: '*', strong: '**', b: '**', del: '~~', s: '~~', strike: '~~' };
@@ -17,7 +18,7 @@ const indent = (text, prefix) => text.replace(/\n(?!\n)/g, `\n${prefix}`);
 
 // ── Texto ───────────────────────────────────────────────────────────────
 
-const escapeSigns = (text) => text
+export const escapeSigns = (text) => text
   .replace(/[\\*`[\]<~]/g, '\\$&')
   .replace(/(?<![\p{L}\p{N}])_|_(?![\p{L}\p{N}])/gu, '\\_')
   .replace(/(\$|^)\{/g, '$1\\{') // SilverBullet ejecuta ${…}; el $ puede venir del nodo anterior
@@ -39,7 +40,7 @@ const escapeStart = (text) => text
 /** En una sola línea y sin un $ suelto que cierre la fórmula. SilverBullet ejecutaría ${…}. */
 const formula = (tex) => `$${tex.replace(SPACE, ' ').trim().replace(/\\[^]|\$/g, (m) => (m === '$' ? '\\$' : m))}$`.replaceAll('${', '$\\relax{');
 
-const target = (url) => url.trim().replace(/[\s()<>{}\\]/g, (c) => `%${c.charCodeAt(0).toString(16).padStart(2, '0').toUpperCase()}`);
+export const target = (url) => url.trim().replace(/[\s()<>{}\\]/g, (c) => `%${c.charCodeAt(0).toString(16).padStart(2, '0').toUpperCase()}`);
 const isWeb = (url) => /^(?:https?|mailto):/i.test(url ?? '');
 
 function code(text) {
@@ -148,29 +149,11 @@ function list(node) {
 
 function table(node) {
   const own = (selector) => [...node.querySelectorAll(selector)].filter((el) => el.closest('table') === node);
-  const rows = own('tr');
-  const cellsOf = (row) => [...row.childNodes].filter((c) => c.localName === 'td' || c.localName === 'th');
-  const single = rows.every((row) => cellsOf(row).length < 2);
-  if (single || node.querySelector('table')) return own('caption, td, th').flatMap(blocks); // es maquetación, no datos
+  if (!isDataTable(node)) return own('caption, td, th').flatMap(blocks); // es maquetación, no datos
 
-  const grid = rows.map(() => []);
-  rows.forEach((row, y) => {
-    let x = 0;
-    for (const cell of cellsOf(row)) {
-      while (grid[y][x] !== undefined) x++;
-      const span = (key) => Math.min(100, Math.max(1, Number.parseInt(cell.getAttribute(key) ?? '1', 10) || 1));
-      const [width, height] = [span('colspan'), span('rowspan')];
-      const text = inline(cell).replace(/^(?: |\\\n)+|(?: |\\\n)+$/g, '').replaceAll(BREAK, '<br>').replace(/\|/g, '\\|');
-      // Markdown no combina celdas: el contenido va en la primera y las demás quedan vacías.
-      for (let dy = 0; dy < height && y + dy < rows.length; dy++) {
-        for (let dx = 0; dx < width; dx++) grid[y + dy][x + dx] = dy || dx ? '' : text;
-      }
-      x += width;
-    }
-  });
+  const { grid, hasHead } = tableGrid(node, (cell) => inline(cell).replace(/^(?: |\\\n)+|(?: |\\\n)+$/g, '').replaceAll(BREAK, '<br>').replace(/\|/g, '\\|'));
   const width = Math.max(...grid.map((row) => row.length));
   const line = (row) => `| ${Array.from({ length: width }, (_, i) => row[i] ?? '').join(' | ')} |`;
-  const hasHead = cellsOf(rows[0]).every((c) => c.localName === 'th') || rows[0].parentNode.localName === 'thead';
   const head = hasHead ? grid.shift() : [];
   return [...own('caption').flatMap(blocks), [line(head), line(Array(width).fill('---')), ...grid.map(line)].join('\n')];
 }
@@ -260,6 +243,11 @@ export function articleMarkdown({ article, authors, title, lang, content, citati
   if (citation) parts.push('---', citationMarkdown(citation, style));
   return `${parts.filter(Boolean).join('\n\n')}\n`;
 }
+
+/** Una lista de enlaces; el texto se escapa como cualquier otro, para que ${…} no llegue a SilverBullet. */
+export const linkList = (links) => links
+  .map(({ text, url }) => `- [${escapeSigns(text)}](${target(url)})`)
+  .join('\n');
 
 /** Nombre de archivo válido en Windows, macOS y Linux. */
 export function fileName(title) {
