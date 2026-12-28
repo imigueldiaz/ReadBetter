@@ -4,6 +4,18 @@ All notable changes to ReadBetter are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-28
+
+### Added
+
+- Sources: the panel below the article lists the links and DOIs it cites, grouped by domain, and exports them as BibTeX or RIS (for Zotero). Links to the article’s own site are left out, also from “copy links”, and so are references with neither a link nor a DOI.
+- Price index: under an article with a bibliography, the share of its dated references that are five years old or less. It counts from the publication date of an academic paper and, on other pages, from their last update when they give it. References are found and dated heuristically.
+
+### Fixed
+
+- Publication dates that spell out the month in Spanish or English, as PLOS does, are now read, also in citations.
+- Wikipedia and other MediaWiki sites no longer lose section headings such as “References”.
+
 ## [0.19.0] - 2026-12-28
 
 ### Added

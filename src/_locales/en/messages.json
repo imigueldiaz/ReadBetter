@@ -419,7 +419,7 @@
     "message": "This is an estimate: it assumes about 230 words per minute."
   },
   "extras": {
-    "message": "Tables and links"
+    "message": "Tables and sources"
   },
   "tableWord": {
     "message": "Table"
@@ -428,7 +428,7 @@
     "message": "Tables"
   },
   "linksTitle": {
-    "message": "Links"
+    "message": "Sources"
   },
   "copyCsv": {
     "message": "Copy CSV"
@@ -447,6 +447,43 @@
   },
   "copiedLinks": {
     "message": "Links copied"
+  },
+  "exportBibtex": {
+    "message": "Download BibTeX"
+  },
+  "exportRis": {
+    "message": "Download RIS"
+  },
+  "priceIndex": {
+    "message": "Price index: $PERCENT$% ($RECENT$ of $DATED$ dated references are from $SINCE$ or later).",
+    "placeholders": {
+      "percent": {
+        "content": "$1"
+      },
+      "recent": {
+        "content": "$2"
+      },
+      "dated": {
+        "content": "$3"
+      },
+      "since": {
+        "content": "$4"
+      }
+    }
+  },
+  "priceUndated": {
+    "message": "No recognisable year, so left out: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "priceNoDate": {
+    "message": "Price index: cannot be calculated because the article has no publication date."
+  },
+  "priceNoYears": {
+    "message": "Price index: no reference gives a recognisable year."
   },
   "equationsTitle": {
     "message": "Equations"

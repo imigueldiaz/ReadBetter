@@ -69,10 +69,17 @@ export const natural = (a) => (a.given ? `${a.given} ${a.family}` : a.family);
 
 // ── Fechas ──────────────────────────────────────────────────────────────
 
+// shortcut: meses en letra solo en inglés y en español; las tres primeras letras bastan para distinguirlos.
+const MONTHS = { jan: 1, ene: 1, feb: 2, mar: 3, apr: 4, abr: 4, may: 5, jun: 6, jul: 7, aug: 8, ago: 8, sep: 9, oct: 10, nov: 11, dec: 12, dic: 12 };
+const WORDED = /^(?:(?<m1>\p{L}+)\.? (?<d1>\d{1,2}), (?<y1>\d{4})|(?<d2>\d{1,2}) (?<m2>\p{L}+)\.? (?<y2>\d{4})|(?<y3>\d{4}) (?<m3>\p{L}+)\.? (?<d3>\d{1,2}))$/u;
+
 /** Toma la fecha tal como la escribe la página, sin pasarla por la zona horaria. */
 export function parseDate(value) {
-  // «2005 Aug 30», como lo escribe PLOS, pasa antes a cifras.
-  const text = String(value ?? '').trim().replace(/^(\d{4}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* (\d{1,2})$/, (_, year, month, day) => `${year}-${'JanFebMarAprMayJunJulAugSepOctNovDec'.indexOf(month) / 3 + 1}-${day}`);
+  let text = String(value ?? '').trim();
+  // Con el mes en letra pasa antes a cifras. PLOS escribe «2005 Aug 30» o, según el navegador, «26 dic 2014».
+  const g = text.match(WORDED)?.groups;
+  const month = g && MONTHS[(g.m1 ?? g.m2 ?? g.m3).slice(0, 3).toLowerCase()];
+  if (month) text = `${g.y1 ?? g.y2 ?? g.y3}-${month}-${g.d1 ?? g.d2 ?? g.d3}`;
   const [, y, , m, d] = text.match(/^(\d{4})(?:([-/])(\d{1,2})(?:\2(\d{1,2}))?)?(?!\d)/) ?? [];
   if (!y || Number(m ?? 1) < 1 || Number(m ?? 1) > 12 || Number(d ?? 1) < 1 || Number(d ?? 1) > 31) return null;
   return { y, m: m ? Number(m) : null, d: d ? Number(d) : null };
@@ -117,7 +124,9 @@ const endsSentence = (s) => /[.?!…][»”"’)]?$/.test(s);
 const stop = (s) => (endsSentence(s) ? '' : '.');
 const joinAll = (names, and) => (names.length < 3 ? names.join(and) : `${names.slice(0, -1).join(', ')}${and}${names.at(-1)}`);
 
-const doiUrl = (doi) => `https://doi.org/${encodeURI(doi).replaceAll('#', '%23').replaceAll('?', '%3F')}`;
+export const doiUrl = (doi) => `https://doi.org/${encodeURI(doi).replaceAll('#', '%23').replaceAll('?', '%3F')}`;
+export const tex = (s) => s.replace(/[\\{}]/g, '').replace(/[&%$#_]/g, '\\$&')
+  .replaceAll('^', '\\textasciicircum{}').replaceAll('~', '\\textasciitilde{}');
 const pageRange = ({ firstPage, lastPage }, dash = '–') => (firstPage && lastPage && lastPage !== firstPage ? `${firstPage}${dash}${lastPage}` : firstPage);
 const volumeNumber = ({ volume, issue }, l) => [volume && `vol. ${volume}`, issue && `${l.number} ${issue}`].filter(Boolean);
 const pageLocator = (a) => (a.firstPage ? [`${pageRange(a) === a.firstPage ? 'p.' : 'pp.'} ${pageRange(a)}`] : []);
@@ -186,8 +195,6 @@ const styles = {
   },
 
   bibtex({ authors, title, site, date, accessed, url, a }) {
-    const tex = (s) => s.replace(/[\\{}]/g, '').replace(/[&%$#_]/g, '\\$&')
-      .replaceAll('^', '\\textasciicircum{}').replaceAll('~', '\\textasciitilde{}');
     const ascii = (s) => s.normalize('NFD').replace(/[^A-Za-z0-9]/g, '').toLowerCase();
     const word = words(title).map(ascii).find((w) => w.length > 3) ?? 'web';
     const fields = {

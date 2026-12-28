@@ -29,4 +29,11 @@ globalThis.siteRules = [
     remove: '.article-metadata-container, .section-deeplinking-container, .post-tags-container, .o-usernav-section, .a-modal-wrapper',
     caption: '.caption-img > span',
   },
+  {
+    // MediaWiki (Wikipedia…): la caja de cada título, con su enlace «[editar]», hace que Readability pierda
+    // algunos, como «References»; sin él no se reconoce la bibliografía.
+    page: '.mw-heading',
+    unwrap: '.mw-heading',
+    remove: '.mw-editsection',
+  },
 ];

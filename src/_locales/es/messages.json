@@ -419,7 +419,7 @@
     "message": "Es una estimación: supone unas 230 palabras por minuto."
   },
   "extras": {
-    "message": "Tablas y enlaces"
+    "message": "Tablas y fuentes"
   },
   "tableWord": {
     "message": "Tabla"
@@ -428,7 +428,7 @@
     "message": "Tablas"
   },
   "linksTitle": {
-    "message": "Enlaces"
+    "message": "Fuentes"
   },
   "copyCsv": {
     "message": "Copiar CSV"
@@ -447,6 +447,43 @@
   },
   "copiedLinks": {
     "message": "Enlaces copiados"
+  },
+  "exportBibtex": {
+    "message": "Descargar BibTeX"
+  },
+  "exportRis": {
+    "message": "Descargar RIS"
+  },
+  "priceIndex": {
+    "message": "Índice de Price: $PERCENT$ % ($RECENT$ de $DATED$ referencias con año son de $SINCE$ o posteriores).",
+    "placeholders": {
+      "percent": {
+        "content": "$1"
+      },
+      "recent": {
+        "content": "$2"
+      },
+      "dated": {
+        "content": "$3"
+      },
+      "since": {
+        "content": "$4"
+      }
+    }
+  },
+  "priceUndated": {
+    "message": "Sin año reconocible, y fuera del cálculo: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "priceNoDate": {
+    "message": "Índice de Price: no se puede calcular porque el artículo no tiene fecha de publicación."
+  },
+  "priceNoYears": {
+    "message": "Índice de Price: ninguna referencia da un año reconocible."
   },
   "equationsTitle": {
     "message": "Ecuaciones"

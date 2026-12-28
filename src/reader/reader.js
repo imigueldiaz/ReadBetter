@@ -5,11 +5,11 @@ import '../extract/site-rules.js'; // deja globalThis.siteRules, para enseñarla
 import { safeFragment } from './content.js';
 import { removeImages } from './images.js';
 import { setupFootnotes } from './footnotes.js';
-import { CITATION_STYLES, cite, articleAuthors, toPlain } from './citation.js';
+import { CITATION_STYLES, cite, articleAuthors, parseDate, toPlain } from './citation.js';
 import { articleMarkdown, fileName, quote, linkList, formula } from './markdown.js';
 import { keywords } from './keywords.js';
 import { isDataTable, tableGrid, delimited, cellText } from './tables.js';
-import { articleLinks } from './links.js';
+import { articleSources, bibliography, groupByHost, priceIndex, toBibtex, toRis } from './sources.js';
 import { displayEquations } from './equations.js';
 import { readability } from './readability.js';
 import { typeset } from '../typography/typeset.js';
@@ -182,13 +182,32 @@ const EQUATION_COPIES = [['copyLatex', '{}', (tex) => formula(tex).slice(1, -1)]
 // El panel #extras queda fuera de #article, así que la corrección tipográfica no lo toca. Los iconos sí van dentro
 // del texto, y markdown.js los omite al exportar.
 
-let currentLinks = [];
+let currentSources = [];
+
+// Solo en artículos con bibliografía. Los cinco años se cuentan desde la publicación del artículo: sin su fecha no hay
+// índice.
+function renderPrice(content) {
+  const references = bibliography(content).map((el) => el.textContent);
+  $('price').hidden = !references.length;
+  if (!references.length) return;
+  const date = parseDate(article.academic?.date) ?? parseDate(article.modified) ?? parseDate(article.published);
+  if (!date) {
+    $('price').textContent = t('priceNoDate');
+    return;
+  }
+  const { total, dated, recent, percent } = priceIndex(references, Number(date.y));
+  const lines = [dated ? t('priceIndex', String(percent), String(recent), String(dated), String(date.y - 5)) : t('priceNoYears')];
+  if (dated && total > dated) lines.push(t('priceUndated', String(total - dated)));
+  $('price').textContent = lines.join(' ');
+}
 
 function renderExtras() {
   const content = $('content');
   const tables = [...content.querySelectorAll('table')].filter(isDataTable);
   const equations = displayEquations(content);
-  currentLinks = articleLinks(content, article.url);
+  const groups = groupByHost(articleSources(content, article.url, article.academic?.doi));
+  currentSources = groups.flatMap(([, sources]) => sources);
+  renderPrice(content); // antes de añadir los iconos al texto
 
   // El índice del panel: solo texto, sin botones. Se construye antes de añadir los iconos al texto.
   const item = (text) => { const li = document.createElement('li'); li.textContent = text; return li; };
@@ -204,16 +223,20 @@ function renderExtras() {
     li.append(copy);
     return li;
   }));
-  $('linkList').replaceChildren(...currentLinks.map(({ text, url, host }) => {
-    const li = document.createElement('li');
-    const link = document.createElement('a');
-    link.href = url;
-    link.rel = 'noreferrer';
-    link.textContent = text;
-    const site = document.createElement('small');
-    site.textContent = ` ${host}`;
-    li.append(link, site);
-    return li;
+  $('linkList').replaceChildren(...groups.flatMap(([host, sources]) => {
+    const heading = document.createElement('h3');
+    heading.textContent = `${host} (${sources.length})`;
+    const list = document.createElement('ol');
+    list.append(...sources.map(({ url, text }) => {
+      const li = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = url;
+      link.rel = 'noreferrer';
+      link.textContent = text;
+      li.append(link);
+      return li;
+    }));
+    return [heading, list];
   }));
 
   // Los iconos junto a cada tabla y ecuación del texto. markdown.js los deja fuera de la exportación.
@@ -234,11 +257,11 @@ function renderExtras() {
 
   $('tablesTitle').textContent = `${t('tablesTitle')} (${tables.length})`;
   $('equationsTitle').textContent = `${t('equationsTitle')} (${equations.length})`;
-  $('linksTitle').textContent = `${t('linksTitle')} (${currentLinks.length})`;
+  $('linksTitle').textContent = `${t('linksTitle')} (${currentSources.length})`;
   $('tablesBox').hidden = !tables.length;
   $('equationsBox').hidden = !equations.length;
-  $('linksBox').hidden = !currentLinks.length;
-  $('extras').hidden = !tables.length && !equations.length && !currentLinks.length;
+  $('linksBox').hidden = !currentSources.length;
+  $('extras').hidden = !tables.length && !equations.length && !currentSources.length && $('price').hidden;
 }
 
 function renderReadability(lang) {
@@ -333,12 +356,16 @@ const markdown = (options) => articleMarkdown({
   ...options,
 });
 
-function downloadMarkdown() {
+function download(content, type, extension) {
   const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([markdown()], { type: 'text/markdown;charset=utf-8' }));
-  link.download = fileName($('title').textContent);
+  link.href = URL.createObjectURL(new Blob([content], { type: `${type};charset=utf-8` }));
+  link.download = fileName($('title').textContent).replace(/md$/, extension);
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+}
+
+function downloadMarkdown() {
+  download(markdown(), 'text/markdown', 'md');
 }
 
 /** La parte de la selección que cae dentro del texto del artículo, o null. */
@@ -617,7 +644,9 @@ if (article) {
   renderText();
   renderCitation();
   $('copyCitation').addEventListener('click', copyCitation);
-  $('copyLinks').addEventListener('click', () => copyAndTell('copiedLinks', linkList(currentLinks)));
+  $('copyLinks').addEventListener('click', () => copyAndTell('copiedLinks', linkList(currentSources)));
+  $('exportBibtex').addEventListener('click', () => download(toBibtex(currentSources, article.savedAt), 'application/x-bibtex', 'bib'));
+  $('exportRis').addEventListener('click', () => download(toRis(currentSources, article.savedAt), 'application/x-research-info-systems', 'ris'));
   $('copyMarkdown').addEventListener('click', () => {
     $('exportMenu').hidePopover();
     copyAndTell('copiedMarkdown', markdown());

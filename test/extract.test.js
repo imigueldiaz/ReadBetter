@@ -40,6 +40,23 @@ test('En los sitios de Webedia el pie es un <figcaption> y no entran menús ni f
   assert.doesNotMatch(content, /Temas de interés|Regístrate/);
 });
 
+test('En MediaWiki se conserva el título de la bibliografía, sin su enlace de edición', () => {
+  const extra = '<div class="mw-heading mw-heading2"><h2>References</h2><span class="mw-editsection">[<a href="/w/index.php">edit</a>]</span></div><div><ol><li>Price, D. (1963). Little science, big science.</li></ol></div>';
+  const content = extract('https://en.wikipedia.org/wiki/A', '', extra);
+  assert.match(content, /<h2>References<\/h2>/);
+  assert.doesNotMatch(content, /index\.php/);
+});
+
+test('Lee la fecha de la última modificación, si la página la da', () => {
+  const modified = (head) => {
+    const { window } = new JSDOM(`<head>${head}</head><body><article><p>${filler}</p></article></body>`, { runScripts: 'outside-only' });
+    return scripts.map((script) => window.eval(script)).at(-1).modified;
+  };
+  assert.equal(modified('<script type="application/ld+json">{"@type":"Article","dateModified":"2026-03-01"}</script>'), '2026-03-01');
+  assert.equal(modified('<meta property="article:modified_time" content="2025-01-02">'), '2025-01-02');
+  assert.equal(modified(''), null);
+});
+
 test('En otros sitios se respetan', () => {
   for (const url of ['https://ejemplo.com/a', 'https://notmedium.com/a', 'https://medium.com.ejemplo.com/a']) assert.match(extract(url), /7 min read[^]*a\.jpg[^]*Press enter[^]*<mark>/, url);
 });

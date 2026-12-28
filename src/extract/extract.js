@@ -48,7 +48,13 @@
     date: first('citation_publication_date', 'citation_date', 'citation_online_date') ?? (stamp && `${stamp[3]} ${stamp[2]} ${stamp[1]}`),
   }).filter(([, value]) => value?.length));
 
+  // En una página que se actualiza (Wikipedia…), la bibliografía es de la última revisión, no de la publicación.
+  const modified = meta('meta[property="article:modified_time"]')
+    || schema.find((d) => /Article|Posting/.test(d?.['@type']) && typeof d.dateModified === 'string')?.dateModified
+    || null;
+
   return {
+    modified,
     academic,
     url: location.href,
     title: parsed.title || document.title,

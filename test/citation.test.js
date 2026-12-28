@@ -120,6 +120,11 @@ test('DOI sin revista: sustituye a la dirección', () => {
 });
 test('fecha con el mes en letra', () => {
   assert.deepEqual(parseDate('2005 Aug 30'), parseDate('2005-08-30'));
+  assert.deepEqual(parseDate('Dec 26, 2014'), parseDate('2014-12-26'));
+  assert.deepEqual(parseDate('September 3, 2014'), parseDate('2014-09-03'));
+  assert.deepEqual(parseDate('26 dic 2014'), parseDate('2014-12-26'));
+  assert.deepEqual(parseDate('1 sept. 2014'), parseDate('2014-09-01'));
+  assert.equal(parseDate('Volume 3, 2014'), null);
   assert.deepEqual(parseDate('2005 Agosto'), parseDate('2005'));
 });
 test('autoría de los metadatos académicos', () => {

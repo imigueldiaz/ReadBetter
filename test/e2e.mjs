@@ -27,7 +27,7 @@ const body = `
   <p>* * *</p><p>Nota: ***</p><div id="blocked"><div></div><div><div>Contenido de un elemento incrustado bloqueado</div><div>Texto del tuit incrustado</div></div></div><script src="/blocked.js"></script><blockquote><p>${filler}</p></blockquote><p>${filler}<a href="#nota">1</a></p><p id="nota">${filler}</p>`;
 const page = (attr, head = '') => `<!doctype html><html ${attr}><head><meta charset="utf-8"><link rel="license" href="https://creativecommons.org/licenses/by/4.0/">${head}<title>La biblioteca bajo la lluvia</title></head><body><nav>Menú</nav><article><p class="byline" rel="author">Gabriel García Márquez</p><time datetime="2026-12-20T23:30:00-05:00">20/12</time>${body}</article><script>1</script></body></html>`;
 
-const tablesPage = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Tablas</title></head><body><article><p class="byline" rel="author">Ana</p><p>${filler}</p><table><caption>Población</caption><tr><th>Ciudad</th><th>Habitantes</th></tr><tr><td>Madrid</td><td>3,3 M</td></tr></table><table><tr><td></td><td><math display="block" alttext="a^2+b^2=c^2"><mi>a</mi></math></td><td></td><td>(1)</td></tr></table><p>Mira <a href="/otro">la fuente</a> y <a href="https://ejemplo.org/doc">el informe</a>.</p></article></body></html>`;
+const tablesPage = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Tablas</title><meta property="article:published_time" content="2024-05-01T10:00:00Z"></head><body><article><p class="byline" rel="author">Ana</p><p>${filler}</p><table><caption>Población</caption><tr><th>Ciudad</th><th>Habitantes</th></tr><tr><td>Madrid</td><td>3,3 M</td></tr></table><table><tr><td></td><td><math display="block" alttext="a^2+b^2=c^2"><mi>a</mi></math></td><td></td><td>(1)</td></tr></table><p>Mira <a href="/otro">la fuente</a> y <a href="https://ejemplo.org/doc">el informe</a>.</p><h2>Referencias</h2><ol><li>Uno, A. (2022). Un estudio sobre las bibliotecas. https://doi.org/10.1000/xyz123</li><li>Dos, B. (2001). Otra cosa sobre la lluvia y los archivos.</li></ol></article></body></html>`;
 
 const notesPage = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Notas</title></head><body><article><p class="byline" rel="author">Ana</p><p>${filler}Primera afirmación.<sup id="r1"><a href="#n1" role="doc-noteref">1</a></sup> ${filler}</p><p>${filler}Segunda afirmación.<sup id="r2"><a href="#n2" role="doc-noteref">2</a></sup></p><p>${filler}${filler}</p><section><ol><li id="n1">${filler}<a href="#r1">↩</a></li><li id="n2">Una nota corta con <a href="https://ejemplo.org/fuente">su fuente</a>. <a href="#r2">↩</a></li></ol></section></article></body></html>`;
 
@@ -401,7 +401,15 @@ async function check({ name, dist, options }) {
     assert.equal(await tab.$$eval('#content .copy-tools button', (all) => all.length), 5, 'CSV, CSV con punto y coma, TSV, LaTeX y Markdown');
     assert.match(await tab.$eval('#equationList li', (el) => el.textContent), /\(1\)/, 'la ecuación maquetada como tabla se lista, con su número');
     assert.equal(await tab.$eval('#content .equation .copy-tools', (el) => el.parentElement.classList.contains('equation')), true, 'los iconos de la ecuación van dentro de su bloque');
-    assert.deepEqual(await tab.$$eval('#linkList a', (all) => all.map((a) => a.href)), [`${origin}/otro`, 'https://ejemplo.org/doc'], 'enlaces relativos resueltos y sin repetir');
+    assert.deepEqual(await tab.$$eval('#linkList a', (all) => all.map((a) => a.href)), ['https://ejemplo.org/doc', 'https://doi.org/10.1000/xyz123'], 'sin enlaces internos, DOI incluido y sin repetir');
+    assert.match(await tab.$eval('#price', (el) => el.textContent), /50 ?%.*2019/, 'índice de Price desde el año del artículo');
+    await tab.evaluate(() => {
+      const create = URL.createObjectURL;
+      URL.createObjectURL = (blob) => { window.exported = blob; return create.call(URL, blob); };
+      HTMLAnchorElement.prototype.click = function () { window.exportedName = this.download; };
+    });
+    await tab.$eval('#exportRis', (el) => el.click());
+    assert.deepEqual(await tab.evaluate(async () => [window.exportedName, (await window.exported.text()).match(/^DO {2}- .*$/m)?.[0]]), ['Tablas.ris', 'DO  - 10.1000/xyz123']);
     await tab.evaluate(() => {
       navigator.clipboard.write = async ([item]) => { window.copied = await (await item.getType('text/html')).text(); };
       getSelection().selectAllChildren(document.querySelector('#content'));

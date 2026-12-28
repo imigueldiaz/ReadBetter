@@ -47,7 +47,8 @@ Para Chrome, Firefox (también en Android) y LibreWolf.
 - **Imágenes:** un botón las oculta en ese artículo, con sus pies y los vídeos. Lo oculto tampoco se exporta ni se imprime.
 - **Cita:** al final del artículo, en APA 7, MLA 9, Chicago, ISO 690 o BibTeX, con la autoría editable y lista para copiar. En revistas y repositorios toma de la página los metadatos académicos (revista, volumen, páginas y DOI).
 - **Exportar:** copia o descarga el artículo en Markdown, tal como lo ves, con metadatos y cita.
-- **Tablas, ecuaciones y enlaces:** junto a cada tabla de datos hay iconos para copiarla como CSV o TSV, y junto a cada ecuación, como LaTeX o como fórmula Markdown. Bajo el artículo, un panel lista tablas, ecuaciones y enlaces; los enlaces se copian como Markdown. Todo se hace en tu equipo.
+- **Tablas, ecuaciones y enlaces:** junto a cada tabla de datos hay iconos para copiarla como CSV o TSV, y junto a cada ecuación, como LaTeX o como fórmula Markdown. Bajo el artículo, un panel lista tablas, ecuaciones y fuentes. Todo se hace en tu equipo.
+- **Fuentes e índice de Price:** los enlaces a otros sitios y los DOI que cita el artículo, agrupados por dominio, se copian como Markdown o se exportan en BibTeX o RIS (para Zotero). Si hay bibliografía, muestra qué porcentaje de las referencias con año tiene cinco años o menos.
 - **Copiar un fragmento:** selecciona un pasaje y cópialo con su referencia, o con frontmatter y una nota tuya para Obsidian, SilverBullet y similares.
 - **Privacidad:** solo lee la pestaña cuando pulsas el botón y no envía nada a ningún sitio.
 

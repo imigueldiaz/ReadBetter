@@ -138,6 +138,7 @@
   <div id="notePopup" popover="manual" role="note"></div>
   <!-- Fuera de #article: lo que hay aquí no se corrige ni forma parte del texto exportado. -->
   <section id="extras" data-i18n-label="extras" hidden>
+    <p id="price" hidden></p>
     <details id="tablesBox">
       <summary id="tablesTitle"></summary>
       <ol id="tableList"></ol>
@@ -149,7 +150,9 @@
     <details id="linksBox">
       <summary id="linksTitle"></summary>
       <button type="button" id="copyLinks" data-i18n="copyLinks"></button>
-      <ol id="linkList"></ol>
+      <button type="button" id="exportBibtex" data-i18n="exportBibtex"></button>
+      <button type="button" id="exportRis" data-i18n="exportRis"></button>
+      <div id="linkList"></div>
     </details>
   </section>
   <div id="fragment" hidden>
