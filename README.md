@@ -1,6 +1,38 @@
+<div align="center">
+
+<img src="src/icons/128.png" width="96" height="96" alt="Icono de ReadBetter">
+
 # ReadBetter
 
-Modo lectura para Firefox (también en Android), LibreWolf y Chrome que compone cada artículo según las normas tipográficas de su idioma.
+**Modo lectura que compone cada artículo según las normas tipográficas de su idioma.**<br>
+Para Chrome, Firefox (también en Android) y LibreWolf.
+
+[![Chrome Web Store](https://img.shields.io/chrome-web-store/v/hahahpdcgpejnjmcanonecfiplcdiclm?label=Chrome%20Web%20Store&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/readbetter/hahahpdcgpejnjmcanonecfiplcdiclm)
+[![Última versión](https://img.shields.io/github/v/release/imigueldiaz/ReadBetter?label=%C3%BAltima%20versi%C3%B3n&logo=github)](https://github.com/imigueldiaz/ReadBetter/releases/latest)
+[![Firefox: firmada por Mozilla](https://img.shields.io/badge/Firefox-firmada%20por%20Mozilla-FF7139?logo=firefoxbrowser&logoColor=white)](https://github.com/imigueldiaz/ReadBetter/releases)
+[![Licencia: GPL-3.0-or-later](https://img.shields.io/badge/licencia-GPL--3.0--or--later-blue)](LICENSE)
+
+</div>
+
+> [!NOTE]
+> **Ya está publicada en la [Chrome Web Store](https://chromewebstore.google.com/detail/readbetter/hahahpdcgpejnjmcanonecfiplcdiclm)**, por ahora en la versión 0.15.0. Los cambios posteriores se irán subiendo poco a poco.
+>
+> **En Firefox**, el `.xpi` de cada [versión publicada](https://github.com/imigueldiaz/ReadBetter/releases) va firmado por Mozilla.
+
+![Un artículo abierto en ReadBetter con tema sepia, comillas latinas y rayas de diálogo](docs/screenshots/1-lectura.png)
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/2-correcciones.png" alt="El mismo artículo con cada corrección tipográfica resaltada"><br><p align="center">Cada corrección, a la vista</p></td>
+<td width="50%"><img src="docs/screenshots/3-ajustes.png" alt="Panel de ajustes abierto sobre el tema oscuro Nord"><br><p align="center">Temas, fuentes y composición</p></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/4-exportar.png" alt="Menú para copiar o descargar el artículo en Markdown"><br><p align="center">Exportar a Markdown</p></td>
+<td width="50%"><img src="docs/screenshots/5-cita.png" alt="Cita en APA 7 al final del artículo, con la autoría editable"><br><p align="center">Cita lista para copiar</p></td>
+</tr>
+</table>
+
+## Características
 
 - **Temas:** catorce, con cinco claros de fondo mate, más el automático y uno con tus colores.
 - **Fuentes incluidas:** Literata, Source Serif 4, EB Garamond, Inter, Atkinson Hyperlegible Next y OpenDyslexic.
@@ -33,26 +65,11 @@ Todo se puede desactivar en **Ajustes**. Si una corrección es dudosa, el texto 
 
 ## Instalación
 
-Necesitas Node 22.12 o posterior.
+**Chrome:** instálala desde la [Chrome Web Store](https://chromewebstore.google.com/detail/readbetter/hahahpdcgpejnjmcanonecfiplcdiclm).
 
-```sh
-npm install
-npm run build
-```
+**Firefox o LibreWolf:** descarga el `.xpi` firmado de la [última versión](https://github.com/imigueldiaz/ReadBetter/releases/latest). En `about:addons`, pulsa la rueda dentada, elige **Instalar complemento desde archivo** y selecciona el `.xpi`.
 
-**Chrome:** abre `chrome://extensions`, activa el modo de desarrollador, pulsa «Cargar descomprimida» y elige `dist/chrome`. Tras cada compilación, pulsa el icono de recargar de ReadBetter en esa misma página: si no, Chrome mezcla los archivos nuevos con los textos antiguos.
-
-**Firefox o LibreWolf, para probar:** abre `about:debugging#/runtime/this-firefox`, pulsa «Cargar complemento temporal» y elige `dist/firefox/manifest.json`. Desaparece al cerrar el navegador.
-
-**Firefox o LibreWolf, permanente:** hay que firmarla. El comando te pide tus [credenciales de addons.mozilla.org](https://addons.mozilla.org/developers/addon/api/key/) y no las guarda. Para no escribirlas cada vez, copia `.env.example` a `~/.readbetter.env` y rellénalo. También vale un `.env` en el proyecto, que git ignora, pero no si la carpeta se sincroniza con la nube.
-
-```sh
-npm run sign:firefox
-```
-
-Genera en `web-ext-artifacts/` un `.xpi` firmado que no se publica en la tienda, y actualiza la ficha con `amo-metadata.json`. Antes de cada firma sube la versión con `npm version patch --no-git-tag-version`: Mozilla no acepta dos veces la misma.
-
-**Actualizaciones:** un `.xpi` instalado desde [Releases](https://github.com/imigueldiaz/ReadBetter/releases) se actualiza solo en Firefox y LibreWolf si el navegador tiene permitidas las actualizaciones de ese complemento. Las versiones hasta la 0.13.2 no lo hacen: instala a mano una vez la siguiente. Chrome no se actualiza solo.
+**Actualizaciones:** la instalada desde la Chrome Web Store se actualiza sola. Un `.xpi` de [Releases](https://github.com/imigueldiaz/ReadBetter/releases) se actualiza solo en Firefox y LibreWolf si el navegador tiene permitidas las actualizaciones de ese complemento; las versiones hasta la 0.13.2 no lo hacen, así que instala a mano una vez la siguiente.
 
 **Firefox para Android** (142 o posterior): necesitas el `.xpi` firmado, el mismo que en el ordenador.
 
@@ -63,6 +80,27 @@ Genera en `web-ext-artifacts/` un `.xpi` firmado que no se publica en la tienda,
 En IronFox, activa antes **Ajustes → IronFox → IronFox settings → Security → Allow installation of add-ons** y desactívalo al terminar.
 
 Chrome para Android no admite extensiones.
+
+### Desde el código
+
+Necesitas Node 22.12 o posterior.
+
+```sh
+npm install
+npm run build
+```
+
+**Chrome, sin la tienda:** abre `chrome://extensions`, activa el modo de desarrollador, pulsa «Cargar descomprimida» y elige `dist/chrome`. Tras cada compilación, pulsa el icono de recargar de ReadBetter en esa misma página: si no, Chrome mezcla los archivos nuevos con los textos antiguos. La cargada así no se actualiza sola.
+
+**Firefox o LibreWolf, para probar:** abre `about:debugging#/runtime/this-firefox`, pulsa «Cargar complemento temporal» y elige `dist/firefox/manifest.json`. Desaparece al cerrar el navegador.
+
+**Firefox o LibreWolf, permanente:** hay que firmarla. El comando te pide tus [credenciales de addons.mozilla.org](https://addons.mozilla.org/developers/addon/api/key/) y no las guarda. Para no escribirlas cada vez, copia `.env.example` a `~/.readbetter.env` y rellénalo. También vale un `.env` en el proyecto, que git ignora, pero no si la carpeta se sincroniza con la nube.
+
+```sh
+npm run sign:firefox
+```
+
+Genera en `web-ext-artifacts/` un `.xpi` firmado que no se publica en la tienda, y actualiza la ficha con `amo-metadata.json`. Antes de cada firma sube la versión con `npm version patch --no-git-tag-version`: Mozilla no acepta dos veces la misma.
 
 ### Publicar una versión
 
