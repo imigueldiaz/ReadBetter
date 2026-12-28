@@ -114,3 +114,14 @@ test('En el HTML de LaTeXML (arXiv) la autoría es el nombre, no la filiación',
   assert.equal(result.byline, 'J. E. Hirsch, Ana Pérez, Luis Gil');
   assert.deepEqual(JSON.parse(JSON.stringify(result.academic)), { authors: ['J. E. Hirsch', 'Ana Pérez', 'Luis Gil'], date: '2005 Sep 29' });
 });
+
+test('notas al pie de LaTeXML y de Substack: la llamada queda en la frase y la nota, aparte', () => {
+  const filler = 'Texto de relleno para que el artículo tenga cuerpo suficiente. '.repeat(8);
+  const content = extract('https://ejemplo.com/a', '', `<p>${filler}<span class="ltx_note ltx_role_footnote" id="f1"><sup class="ltx_note_mark">1</sup><span class="ltx_note_outer"><span class="ltx_note_content"><sup class="ltx_note_mark">1</sup><span class="ltx_tag ltx_tag_note">1</span>Nota de LaTeXML.</span></span></span> Sigue la frase.</p>
+    <p>${filler}<a class="footnote-anchor" id="footnote-anchor-1" href="https://ejemplo.com/a#footnote-1">2</a></p>
+    <div class="footnote"><a id="footnote-1" href="https://ejemplo.com/a#footnote-anchor-1" class="footnote-number">2</a><div class="footnote-content"><p>Nota de Substack.</p></div></div>`);
+  assert.match(content, /<sup><a href="#ltx-footnote-1">1<\/a><\/sup> Sigue la frase/);
+  assert.match(content, /id="ltx-footnote-1"><sup>1<\/sup> Nota de LaTeXML\./);
+  assert.match(content, /<sup><a[^>]*href="https:\/\/ejemplo\.com\/a#footnote-1">2<\/a><\/sup>/);
+  assert.match(content, /id="footnote-1"><a[^>]*>2<\/a> Nota de Substack\./);
+});

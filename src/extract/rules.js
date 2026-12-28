@@ -45,6 +45,45 @@ globalThis.applySiteRules = (doc, host, rules = [...globalThis.siteRules, ...(gl
     if (alt) img.alt = alt;
     object.replaceWith(img);
   }
+  // LaTeXML mete cada nota al pie en mitad de la frase: queda la llamada y la nota pasa al final del artículo.
+  const footnotes = doc.createElement('section');
+  for (const [i, note] of [...doc.querySelectorAll('span.ltx_note.ltx_role_footnote')].entries()) {
+    const text = note.querySelector('.ltx_note_content');
+    const mark = note.querySelector('.ltx_note_mark')?.textContent.trim();
+    if (!text || !mark) continue;
+    for (const extra of text.querySelectorAll(':scope > .ltx_note_mark, :scope > .ltx_tag_note')) extra.remove();
+    const sup = doc.createElement('sup');
+    const ref = doc.createElement('a');
+    ref.href = `#ltx-footnote-${i + 1}`;
+    ref.textContent = mark;
+    sup.append(ref);
+    const p = doc.createElement('p');
+    p.id = `ltx-footnote-${i + 1}`;
+    const number = doc.createElement('sup');
+    number.textContent = mark;
+    p.append(number, ' ', ...text.childNodes);
+    footnotes.append(p);
+    note.replaceWith(sup);
+  }
+  if (footnotes.firstChild) (doc.querySelector('.ltx_document') ?? doc.querySelector('article') ?? doc.body).append(footnotes);
+  // Substack: Readability descarta las notas por llevar «foot» en la clase. Se dejan como párrafos, con la llamada en superíndice.
+  for (const note of doc.querySelectorAll('div.footnote')) {
+    const number = note.querySelector(':scope > a.footnote-number');
+    const text = note.querySelector(':scope > .footnote-content');
+    if (!number || !text) continue;
+    const head = text.firstElementChild?.matches('p') ? text.firstElementChild : text;
+    head.id = number.id;
+    number.removeAttribute('id');
+    number.removeAttribute('class');
+    head.prepend(number, ' ');
+    text.removeAttribute('class');
+    note.replaceWith(...(head === text ? [text] : text.childNodes));
+  }
+  for (const ref of doc.querySelectorAll('a.footnote-anchor')) {
+    const sup = doc.createElement('sup');
+    ref.replaceWith(sup);
+    sup.append(ref);
+  }
   for (const { hosts = [], page, unwrap, remove, caption } of rules) {
     if (!hosts.some((h) => host === h || host.endsWith(`.${h}`)) && !(page && doc.querySelector(page))) continue;
     if (remove) for (const el of doc.querySelectorAll(remove)) el.remove();

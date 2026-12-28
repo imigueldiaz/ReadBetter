@@ -4,6 +4,7 @@ import { parseRules } from './user-rules.js';
 import '../extract/site-rules.js'; // deja globalThis.siteRules, para enseñarlas
 import { safeFragment } from './content.js';
 import { removeImages } from './images.js';
+import { setupFootnotes } from './footnotes.js';
 import { CITATION_STYLES, cite, articleAuthors, toPlain } from './citation.js';
 import { articleMarkdown, fileName, quote, linkList, formula } from './markdown.js';
 import { keywords } from './keywords.js';
@@ -36,6 +37,11 @@ const isPrivate = Boolean(api.extension?.inIncognitoContext);
 
 const uiLang = api.i18n.getUILanguage();
 const languageNames = new Intl.DisplayNames([uiLang], { type: 'language' });
+
+const renderFootnotes = setupFootnotes({
+  main: $('article'), content: $('content'), popup: $('notePopup'), write: writeClipboard,
+  labels: { go: t('goToNote'), copy: t('copyFootnote'), copied: t('copied'), failed: t('copyError') },
+});
 
 // ── Presentación ────────────────────────────────────────────────────────
 
@@ -110,6 +116,7 @@ function renderText() {
   renderKeywords();
   renderReadability(lang);
   renderExtras();
+  renderFootnotes();
   document.title = $('title').textContent;
   $('langHint').textContent = t(`lang_${source}`, languageNames.of(lang));
 }

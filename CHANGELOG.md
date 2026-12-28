@@ -4,7 +4,15 @@ All notable changes to ReadBetter are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-28
+
+### Added
+
+- Footnotes pop up next to their reference: on hover or keyboard focus, or with a tap on touch screens, with a link to jump to the note and a button to copy it. The popup widens to fit long notes without scrollbars. A mouse click or Enter still jumps to the note.
+
 ### Fixed
+
+- Substack and LaTeXML footnotes are no longer lost or garbled when extracting an article.
 
 - Table copy (CSV and TSV): text starting with `+` or `-` followed by digits, such as `+1+2`, now gets an apostrophe too. A cell that is just a number is left alone.
 - Typography: a dash pair is no longer split by an abbreviation such as «Sr.» or «Dr.» inside it.

@@ -29,6 +29,8 @@ const page = (attr, head = '') => `<!doctype html><html ${attr}><head><meta char
 
 const tablesPage = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Tablas</title></head><body><article><p class="byline" rel="author">Ana</p><p>${filler}</p><table><caption>Población</caption><tr><th>Ciudad</th><th>Habitantes</th></tr><tr><td>Madrid</td><td>3,3 M</td></tr></table><table><tr><td></td><td><math display="block" alttext="a^2+b^2=c^2"><mi>a</mi></math></td><td></td><td>(1)</td></tr></table><p>Mira <a href="/otro">la fuente</a> y <a href="https://ejemplo.org/doc">el informe</a>.</p></article></body></html>`;
 
+const notesPage = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Notas</title></head><body><article><p class="byline" rel="author">Ana</p><p>${filler}Primera afirmación.<sup id="r1"><a href="#n1" role="doc-noteref">1</a></sup> ${filler}</p><p>${filler}Segunda afirmación.<sup id="r2"><a href="#n2" role="doc-noteref">2</a></sup></p><p>${filler}${filler}</p><section><ol><li id="n1">${filler}<a href="#r1">↩</a></li><li id="n2">Una nota corta con <a href="https://ejemplo.org/fuente">su fuente</a>. <a href="#r2">↩</a></li></ol></section></article></body></html>`;
+
 const server = createServer((req, res) => {
   // El estilo lo pone un script, como en SmartBlock: así se comprueba cómo lo escribe cada navegador.
   if (req.url === '/blocked.js') return res.setHeader('content-type', 'text/javascript').end(`document.querySelector('#blocked > div + div').style.cssText = 'margin-top: 12px; background-color: light-dark(rgb(248, 248, 248), rgb(42, 42, 46));';`);
@@ -36,6 +38,7 @@ const server = createServer((req, res) => {
   res.setHeader('content-security-policy', "default-src 'self'"); // una CSP estricta no debe estorbar
   const paid = '<script type="application/ld+json">{"@graph":[{"@type":"WebSite"},{"@type":"NewsArticle","isAccessibleForFree":"False"}]}</script>';
   if (req.url.startsWith('/tablas')) return res.end(tablesPage);
+  if (req.url.startsWith('/notas')) return res.end(notesPage);
   res.end(page(...({ '/es': ['lang="es_ES"'], '/mal': ['lang="en"'], '/pago': ['lang="es"', paid] }[req.url.split('?')[0]] ?? [''])));
 }).listen(0, '127.0.0.1');
 await new Promise((r) => server.once('listening', r));
@@ -95,6 +98,7 @@ async function check({ name, dist, options }) {
     const shot = async (label) => {
       if (!process.env.SHOTS) return;
       mkdirSync(process.env.SHOTS, { recursive: true });
+      await tab.evaluate(async () => { await Promise.allSettled(document.getAnimations().map((a) => a.finished)); }); // sin fundidos a medias
       await tab.screenshot({ path: join(process.env.SHOTS, `${name}-${label}.png`) });
     };
     const set = (field, value) => tab.evaluate((f, v) => {
@@ -408,6 +412,47 @@ async function check({ name, dist, options }) {
     const tableQuote = await tab.evaluate(() => window.copied);
     assert.match(tableQuote, /<table/);
     assert.doesNotMatch(tableQuote, /copy-tools|<button/, 'los iconos de copiar no viajan con el fragmento');
+
+    // Notas al pie: un emergente que cabe en la ventana y desde el que se copia la nota
+    await open('/notas');
+    const ref = '#content a[role="doc-noteref"]';
+    const popup = () => tab.$eval('#notePopup', (el) => (el.matches(':popover-open') ? el.textContent : ''));
+    const fits = () => tab.$eval('#notePopup', (el) => {
+      const { left, right, top, bottom } = el.getBoundingClientRect();
+      return [left >= 0, right <= innerWidth, top >= 0, bottom <= innerHeight, el.scrollHeight <= el.clientHeight, el.scrollWidth <= el.clientWidth];
+    });
+    const whole = [true, true, true, true, true, true];
+    await tab.hover(ref);
+    await tab.waitForSelector('#notePopup:popover-open');
+    assert.match(await popup(), /^1 Era una tarde[^]*(Ir a la nota|Go to note)$/);
+    assert.deepEqual(await fits(), whole, 'el emergente cabe sin barras');
+    await shot('nota-emergente');
+    await tab.evaluate(() => {
+      navigator.clipboard.write = async ([item]) => { window.copied = await (await item.getType('text/plain')).text(); };
+    });
+    await tab.click('#notePopup button');
+    await tab.waitForSelector('#notePopup button::-p-text(Copiada), #notePopup button::-p-text(Copied)');
+    assert.match(await tab.evaluate(() => window.copied), /^Era una tarde/, 'se copia la nota, sin su signo ni los botones');
+    await tab.keyboard.press('Escape');
+    await tab.waitForSelector('#notePopup:not(:popover-open)');
+    await tab.goto(origin);
+    await tab.setViewport({ width: 360, height: 740 });
+    await open('/notas?movil');
+    await tab.$eval(ref, (el) => el.scrollIntoView({ block: 'center' }));
+    await tab.hover(ref);
+    await tab.waitForSelector('#notePopup:popover-open');
+    assert.deepEqual(await fits(), whole, 'el emergente cabe en el móvil');
+    await shot('nota-movil');
+    await tab.goto(origin);
+    await tab.setViewport({ width: 360, height: 360 }); // tan baja que solo cabe reduciendo la letra
+    await open('/notas?bajo');
+    await tab.$eval(ref, (el) => el.scrollIntoView({ block: 'center' }));
+    await tab.hover(ref);
+    await tab.waitForSelector('#notePopup[style*="font-size"]:popover-open');
+    assert.deepEqual(await fits(), whole, 'el emergente reduce la letra antes de desplazarse');
+    await tab.goto(origin);
+    await tab.setViewport({ width: 1100, height: 900 });
+    await open('/notas?restaura'); // Gecko no reabre una dirección ya visitada
 
     // Página en español que se declara en inglés
     await set('quotes', 'auto');

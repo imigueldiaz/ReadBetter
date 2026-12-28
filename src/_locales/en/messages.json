@@ -459,5 +459,11 @@
   },
   "copiedEquation": {
     "message": "Equation copied"
+  },
+  "copyFootnote": {
+    "message": "Copy note"
+  },
+  "goToNote": {
+    "message": "Go to note"
   }
 }

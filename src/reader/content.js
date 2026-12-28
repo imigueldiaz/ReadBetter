@@ -34,8 +34,13 @@ export function safeFragment(html, { embedLabel, baseUrl }) {
     RETURN_DOM_FRAGMENT: true,
   });
 
+  // Un enlace con la dirección entera a un punto del propio artículo (las notas de Substack) se queda en el lector.
+  const ids = new Set([...fragment.querySelectorAll('[id]')].map((el) => el.id));
+  const page = baseUrl?.split('#')[0];
   for (const a of fragment.querySelectorAll('a[href]')) {
-    const href = a.getAttribute('href');
+    let href = a.getAttribute('href');
+    const [address, hash] = href.split('#');
+    if (hash && address === page && ids.has(`${ID_PREFIX}${hash}`)) href = `#${hash}`;
     if (href.startsWith('#')) a.setAttribute('href', `#${ID_PREFIX}${href.slice(1)}`);
     else a.rel = 'noreferrer';
   }

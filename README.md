@@ -43,6 +43,7 @@ Para Chrome, Firefox (también en Android) y LibreWolf.
 - **Avanzado:** añade tu propio CSS al lector y tus propias reglas por sitio.
 - **Lectura estimada:** tiempo y dificultad del texto, calculados en tu equipo.
 - **Cambios a la vista:** marca cada corrección o muestra el texto original.
+- **Notas al pie:** se asoman junto a la llamada al pasar el ratón, enfocarla o tocarla, se ensanchan para no llevar barras y se pueden copiar.
 - **Imágenes:** un botón las oculta en ese artículo, con sus pies y los vídeos. Lo oculto tampoco se exporta ni se imprime.
 - **Cita:** al final del artículo, en APA 7, MLA 9, Chicago, ISO 690 o BibTeX, con la autoría editable y lista para copiar. En revistas y repositorios toma de la página los metadatos académicos (revista, volumen, páginas y DOI).
 - **Exportar:** copia o descarga el artículo en Markdown, tal como lo ves, con metadatos y cita.
