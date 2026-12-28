@@ -35,6 +35,11 @@ function applyEdits(segments, edits, changes) {
     const touched = segments.filter((s) => s.node && (e.start === e.end
       ? s.start < e.start && e.start <= s.end
       : s.start < e.end && e.start < s.end));
+    // Una inserción justo después de código u otro tramo intocable va al nodo que empieza ahí.
+    if (!touched.length && e.start === e.end) {
+      const next = segments.find((s) => s.node && s.start === e.start && s.end > s.start);
+      if (next) touched.push(next);
+    }
     // De izquierda a derecha: el primer nodo recibe el reemplazo y los demás solo pierden texto.
     for (const s of touched) {
       const from = Math.max(e.start, s.start) - s.start;

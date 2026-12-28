@@ -26,6 +26,10 @@ test('autoría a partir de la firma', () => {
     ['J. R. R. Tolkien', 'Tolkien, J. R. R.'],
     ['García, Ana', 'García, Ana'],
     ['Ana García, Luis Pérez', 'García, Ana; Pérez, Luis'],
+    ['John Smith, PhD', 'Smith, John'],
+    ['John Smith, M.D.', 'Smith, John'],
+    ['Ana García, redactora', 'García, Ana'],
+    ['Jane Doe, Senior Editor', 'Doe, Jane'],
     ['El País', 'El País'],
     ['Redacción El País', 'Redacción El País'],
     ['Elena Paisano', 'Paisano, Elena'],
@@ -34,6 +38,7 @@ test('autoría a partir de la firma', () => {
     [null, ''],
   ]) assert.equal(guessAuthors(byline, es), expected, String(byline));
   assert.equal(guessAuthors('By Mary Ann Smith and John Doe', { lang: 'en' }), 'Smith, Mary Ann; Doe, John');
+  assert.equal(guessAuthors('Martin Luther King, Jr.', { lang: 'en' }), 'King, Martin Luther');
 });
 test('autoría: se quitan las fechas de nacimiento y muerte', () => {
   for (const [byline, expected] of [

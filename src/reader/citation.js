@@ -29,12 +29,15 @@ function invert(name, lang) {
 // Fechas de nacimiento y muerte de los catálogos: «Hobbes, Thomas, 1588-1679», «(1947-)», «, 751? BCE-651? BCE».
 const LIFESPAN = /\s*[,(]\s*\d{3,4}\??(?: BCE?)?\s*[-–—]\s*(?:\d{3,4}\??(?: BCE?)?)?\s*\)?(?=\s*(?:[;,|&]|$)|\s+(?:and|und|et|y|e)\s)/g;
 
+// Títulos, sufijos y cargos que siguen a un nombre tras una coma: no son otra persona.
+const CREDENTIAL = /^(?:ph\.? ?d|m\.? ?d|m\.? ?sc|mph|mba|rn|jr|sr|ii|iii|iv)\.?$|\b(?:editora?|redactora?|reporter|reportera|writer|correspondent|corresponsal|periodista|chief|jef[ea])$/i;
+
 /** Propone la autoría a partir de la firma de la página. Es una heurística: el usuario puede corregirla. */
 export function guessAuthors(byline, { siteName, lang } = {}) {
   const clean = String(byline ?? '').replace(/\s+/g, ' ').trim().replace(/^(?:por|by|par)[: ]\s*/i, '').replace(LIFESPAN, '');
   if (!clean || /^https?:/i.test(clean)) return '';
   const names = clean.split(/\s*[;|&]\s*|\s+(?:and|und|et)\s+/).flatMap((chunk) => {
-    const byComma = chunk.split(/\s*,\s*/).filter(Boolean);
+    const byComma = chunk.split(/\s*,\s*/).filter((p, i) => p && !(i && CREDENTIAL.test(p)));
     // «García, Ana» ya viene invertido; «Ana García, Luis Pérez» son dos personas.
     if (byComma.length === 2 && byComma.some((p) => words(p).length === 1)) return [{ done: byComma.join(', ') }];
     return byComma.flatMap((part) => {

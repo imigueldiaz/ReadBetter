@@ -44,8 +44,12 @@ test('una celda que parece fórmula no se ejecuta al pegarla en una hoja de cál
   assert.equal(delimited([['=HYPERLINK("http://x")', '+cmd', '@SUM(A1)', '-cmd']], ','), `"'=HYPERLINK(""http://x"")",'+cmd,'@SUM(A1),'-cmd`);
 });
 
+test('un + o - seguido de cifras también se protege si la celda no es solo una cifra', () => {
+  assert.equal(delimited([["-2+3+cmd|' /C calc'!A0", '+1+HYPERLINK(A1)', '- SUM(A1:A9)']], ';'), "'-2+3+cmd|' /C calc'!A0;'+1+HYPERLINK(A1);'- SUM(A1:A9)");
+});
+
 test('los números negativos y los teléfonos con + no se tocan', () => {
-  assert.equal(delimited([['-3,5', '+34 600 000 000', '-', 'texto -algo']], ';'), '-3,5;+34 600 000 000;\'-;texto -algo');
+  assert.equal(delimited([['-3,5', '+34 600 000 000', '-12 %', '-', 'texto -algo']], ';'), '-3,5;+34 600 000 000;-12 %;\'-;texto -algo');
 });
 
 test('el texto de una celda separa los saltos y los párrafos con un espacio', () => {

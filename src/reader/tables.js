@@ -36,9 +36,9 @@ export function tableGrid(node, cellText) {
   return { grid, hasHead };
 }
 
-// Una celda que empieza por = @ o por + o - seguido de letra se ejecutaría como fórmula al pegarla en una hoja de cálculo.
-// Un prefijo ' la deja como texto. Los números negativos («-3») no se tocan.
-const formulaGuard = (text) => (/^[=@]|^[+-](?![\d.,\s])/.test(text) ? `'${text}` : text);
+// Una celda que empieza por = @ + o - se puede ejecutar como fórmula al pegarla en una hoja de cálculo.
+// Un prefijo ' la deja como texto. Si toda la celda es una cifra («-3», «+34 600 000 000», «-12 %») no se toca.
+const formulaGuard = (text) => (/^[=@]|^[+-](?![\d.,\s]+%?$)/.test(text) ? `'${text}` : text);
 
 /** Texto separado por `separator` (',', ';' o tabulador), con las comillas de RFC 4180 cuando hacen falta. */
 export function delimited(grid, separator) {

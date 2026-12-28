@@ -4,6 +4,15 @@ All notable changes to ReadBetter are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Fixed
+
+- Table copy (CSV and TSV): text starting with `+` or `-` followed by digits, such as `+1+2`, now gets an apostrophe too. A cell that is just a number is left alone.
+- Typography: a dash pair is no longer split by an abbreviation such as «Sr.» or «Dr.» inside it.
+- Typography: the space before the colon of a ratio such as «3 : 1» is kept.
+- French typography: punctuation right after inline code now gets its narrow space.
+- Citation: a title or role after a comma, such as «PhD», «Jr.» or «redactora», is no longer read as another author.
+- Copying a fragment no longer includes the copy icons of tables and equations.
+
 ## [0.18.0] - 2026-12-28
 
 ### Added

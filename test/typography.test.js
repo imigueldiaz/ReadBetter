@@ -56,7 +56,12 @@ cases('es', [
   ['Restar 5 - ... es fácil', 'Restar 5 - … es fácil'],
   ['Subió un 50 % ayer', 'Subió un 50\u00A0% ayer'],
   ['El Sr. Pérez vino', 'El Sr.\u00A0Pérez vino'],
+  ['El informe - según el Sr. García - es malo.', 'El informe —según el Sr.\u00A0García— es malo.'],
+  ['El acta - firmada por el Dr. Ruiz - y el informe - perdido - son clave.', 'El acta —firmada por el Dr.\u00A0Ruiz— y el informe —perdido— son clave.'],
+  ['El perro - dijo. Luego - nada.', 'El perro\u00A0– dijo. Luego\u00A0– nada.'],
   ['¿ Qué tal ?', '¿Qué tal?'],
+  ['Una escala de 3 : 1 , sin más', 'Una escala de 3 : 1, sin más'],
+  ['Son dos : uno y otro', 'Son dos: uno y otro'],
   ['Escribe <code>"a" - "b"</code> y "ya"', 'Escribe <code>"a" - "b"</code> y «ya»'],
   ['Dijo <span lang="en">"hello"</span> "así"', 'Dijo <span lang="en">"hello"</span> «así»'],
 ]);
@@ -76,6 +81,7 @@ cases('fr', [
   ['Il dit "bonjour" !', 'Il dit «\u202Fbonjour\u202F»\u202F!'],
   ["Quoi? L'\"ami\" vient: oui", 'Quoi\u202F? L’«\u202Fami\u202F» vient\u00A0: oui'],
   ['Voir https://a.fr/?q=1 à 12:30', 'Voir https://a.fr/?q=1 à 12:30'],
+  ['Est-ce <code>x</code>? Oui <em>x</em>?', 'Est-ce <code>x</code>\u202F? Oui <em>x\u202F</em>?'],
 ]);
 cases('de', [['Er sagte "ja" - sofort', 'Er sagte „ja“\u00A0– sofort'], ['Er sagte »ja« dann', 'Er sagte „ja“ dann']]);
 cases('de-CH', [['Er sagte "ja"', 'Er sagte «ja»']]);

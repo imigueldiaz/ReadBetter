@@ -398,6 +398,16 @@ async function check({ name, dist, options }) {
     assert.match(await tab.$eval('#equationList li', (el) => el.textContent), /\(1\)/, 'la ecuación maquetada como tabla se lista, con su número');
     assert.equal(await tab.$eval('#content .equation .copy-tools', (el) => el.parentElement.classList.contains('equation')), true, 'los iconos de la ecuación van dentro de su bloque');
     assert.deepEqual(await tab.$$eval('#linkList a', (all) => all.map((a) => a.href)), [`${origin}/otro`, 'https://ejemplo.org/doc'], 'enlaces relativos resueltos y sin repetir');
+    await tab.evaluate(() => {
+      navigator.clipboard.write = async ([item]) => { window.copied = await (await item.getType('text/html')).text(); };
+      getSelection().selectAllChildren(document.querySelector('#content'));
+    });
+    await tab.waitForSelector('#fragment:not([hidden])');
+    await tab.click('#copyFragment');
+    await tab.waitForSelector('#toast:not(:empty)');
+    const tableQuote = await tab.evaluate(() => window.copied);
+    assert.match(tableQuote, /<table/);
+    assert.doesNotMatch(tableQuote, /copy-tools|<button/, 'los iconos de copiar no viajan con el fragmento');
 
     // Página en español que se declara en inglés
     await set('quotes', 'auto');

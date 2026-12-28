@@ -368,6 +368,7 @@ function fragmentBlock(range) {
   block.lang = $('article').lang;
   block.append(range.cloneContents());
   if (!images) removeImages(block);
+  for (const bar of block.querySelectorAll('.copy-tools')) bar.remove(); // botones de tablas y ecuaciones
   for (const a of block.querySelectorAll('a[href^="#"]')) a.replaceWith(...a.childNodes); // notas: fuera del artículo no llevan a nada
   return block;
 }

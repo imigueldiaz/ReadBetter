@@ -140,10 +140,13 @@ const startsAside = (c) => /[\p{Ll}¿¡«“"'‘]/u.test(c);
 const spacedEn = (text, t) => edit(text, t.start, t.end, `${NBSP}– `);
 
 /** Norma española: raya pegada al inciso y separada del resto. Exige parejas claras dentro de una frase. */
-function tightDashes(text, tokens, isDialogue) {
+function tightDashes(text, tokens, isDialogue, abbr) {
+  // El punto de «Dr. Ruiz» no cierra la frase: partiría la pareja de un inciso.
+  const afterAbbr = abbr.length ? new RegExp(`(?<![\\p{L}\\p{N}.])(?:${abbr.join('|')})$`, 'u') : null;
   const ends = isDialogue
     ? [...text.matchAll(new RegExp(BREAK, 'g'))].map((m) => m.index)
-    : [...text.matchAll(SENTENCE_END)].map((m) => m.index);
+    : [...text.matchAll(SENTENCE_END)].map((m) => m.index)
+      .filter((i) => !(text[i] === '.' && afterAbbr?.test(text.slice(0, i))));
   const groups = new Map();
   for (const t of tokens) {
     const key = ends.filter((e) => e < t.start).length;
@@ -185,7 +188,7 @@ export function dashes(text, profile, { dialogue = false } = {}) {
   }
 
   const tokens = dashTokens(text);
-  if (profile.dash === 'tight') edits.push(...tightDashes(text, tokens, isDialogue));
+  if (profile.dash === 'tight') edits.push(...tightDashes(text, tokens, isDialogue, profile.abbr));
   else {
     for (const t of tokens) {
       if (t.shape !== 'free' || !t.next || t.next === BREAK) continue;
@@ -219,7 +222,8 @@ const BEFORE_GAP = `(?=${WS}|${BREAK}|[»”)]|$)`;
 const FR_THIN = new RegExp(`${AFTER_WORD}(${WS}*)(?=[;!?]+${BEFORE_GAP})`, 'gu');
 const FR_COLON = new RegExp(`${AFTER_WORD}(${WS}*)(?=:${BEFORE_GAP})`, 'gu');
 // El espacio de «:)» y «;)» es de un emoticono, no una errata.
-const strayBefore = (marks) => new RegExp(`${AFTER_WORD}(${WS}+)(?![:;]\\))(?=[${marks}]+${BEFORE_GAP})`, 'gu');
+// Tampoco el de una proporción: «3 : 1».
+const strayBefore = (marks) => new RegExp(`${AFTER_WORD}(${WS}+)(?![:;]\\))(?!(?<=\\p{Nd}${WS}+):${WS}+\\p{Nd})(?=[${marks}]+${BEFORE_GAP})`, 'gu');
 // Signos ante los que sobra cualquier espacio, según el estilo de puntuación.
 const STRAY_BEFORE = { tidy: strayBefore(',;:!?'), fr: strayBefore(','), 'fr-CA': strayBefore(',;!?') };
 const STRAY_AFTER = new RegExp(`(?<=[¿¡])(${WS}+)(?=[\\p{L}¿¡])`, 'gu');
