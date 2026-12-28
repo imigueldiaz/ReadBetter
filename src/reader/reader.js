@@ -5,10 +5,11 @@ import '../extract/site-rules.js'; // deja globalThis.siteRules, para enseñarla
 import { safeFragment } from './content.js';
 import { removeImages } from './images.js';
 import { CITATION_STYLES, cite, articleAuthors, toPlain } from './citation.js';
-import { articleMarkdown, fileName, quote, linkList } from './markdown.js';
+import { articleMarkdown, fileName, quote, linkList, formula } from './markdown.js';
 import { keywords } from './keywords.js';
 import { isDataTable, tableGrid, delimited, cellText } from './tables.js';
 import { articleLinks } from './links.js';
+import { displayEquations } from './equations.js';
 import { readability } from './readability.js';
 import { typeset } from '../typography/typeset.js';
 import { baseLang, resolveLang, suggestLang } from '../typography/language.js';
@@ -149,6 +150,25 @@ function renderExtras() {
     }
     return li;
   }));
+  const equations = displayEquations(content);
+  $('equationList').replaceChildren(...equations.map(({ node, tex }) => {
+    const li = document.createElement('li');
+    // Copia sin ids, para no duplicarlos en la página.
+    const copy = node.cloneNode(true);
+    for (const el of [copy, ...copy.querySelectorAll('[id]')]) el.removeAttribute('id');
+    li.append(copy);
+    if (tex) {
+      // El LaTeX sin los signos de $, y la fórmula como Markdown: ambos pasan por el mismo escape de ${…}.
+      for (const [key, value] of [['copyLatex', formula(tex).slice(1, -1)], ['copyMath', formula(tex)]]) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = t(key);
+        button.addEventListener('click', () => copyAndTell('copiedEquation', value));
+        li.append(' ', button);
+      }
+    }
+    return li;
+  }));
   $('linkList').replaceChildren(...currentLinks.map(({ text, url, host }) => {
     const li = document.createElement('li');
     const link = document.createElement('a');
@@ -162,10 +182,12 @@ function renderExtras() {
   }));
 
   $('tablesTitle').textContent = `${t('tablesTitle')} (${tables.length})`;
+  $('equationsTitle').textContent = `${t('equationsTitle')} (${equations.length})`;
   $('linksTitle').textContent = `${t('linksTitle')} (${currentLinks.length})`;
+  $('equationsBox').hidden = !equations.length;
   $('tablesBox').hidden = !tables.length;
   $('linksBox').hidden = !currentLinks.length;
-  $('extras').hidden = !tables.length && !currentLinks.length;
+  $('extras').hidden = !tables.length && !equations.length && !currentLinks.length;
 }
 
 function renderReadability(lang) {

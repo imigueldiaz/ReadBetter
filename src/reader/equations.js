@@ -36,3 +36,17 @@ export function unwrapEquations(root) {
   }
   return root;
 }
+
+/**
+ * Las fórmulas de visualización de `root`, ya desenvueltas: { node, tex }, con el TeX de su <math alttext>.
+ * Incluye las <math display="block"> sueltas de otros sitios; las que van dentro de un bloque ya están en él.
+ */
+export function displayEquations(root) {
+  return [...root.querySelectorAll('.equation, math[display="block"]')]
+    .filter((node) => node.matches('.equation') || !node.closest('.equation'))
+    .map((node) => {
+      const maths = node.matches('math') ? [node] : [...node.querySelectorAll('math')];
+      const tex = maths.map((m) => m.getAttribute('alttext')?.trim()).filter(Boolean).join(' ');
+      return { node, tex };
+    });
+}

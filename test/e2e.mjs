@@ -27,7 +27,7 @@ const body = `
   <p>* * *</p><p>Nota: ***</p><div id="blocked"><div></div><div><div>Contenido de un elemento incrustado bloqueado</div><div>Texto del tuit incrustado</div></div></div><script src="/blocked.js"></script><blockquote><p>${filler}</p></blockquote><p>${filler}<a href="#nota">1</a></p><p id="nota">${filler}</p>`;
 const page = (attr, head = '') => `<!doctype html><html ${attr}><head><meta charset="utf-8"><link rel="license" href="https://creativecommons.org/licenses/by/4.0/">${head}<title>La biblioteca bajo la lluvia</title></head><body><nav>Menú</nav><article><p class="byline" rel="author">Gabriel García Márquez</p><time datetime="2026-12-20T23:30:00-05:00">20/12</time>${body}</article><script>1</script></body></html>`;
 
-const tablesPage = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Tablas</title></head><body><article><p class="byline" rel="author">Ana</p><p>${filler}</p><table><caption>Población</caption><tr><th>Ciudad</th><th>Habitantes</th></tr><tr><td>Madrid</td><td>3,3 M</td></tr></table><p>Mira <a href="/otro">la fuente</a> y <a href="https://ejemplo.org/doc">el informe</a>.</p></article></body></html>`;
+const tablesPage = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Tablas</title></head><body><article><p class="byline" rel="author">Ana</p><p>${filler}</p><table><caption>Población</caption><tr><th>Ciudad</th><th>Habitantes</th></tr><tr><td>Madrid</td><td>3,3 M</td></tr></table><table><tr><td></td><td><math display="block" alttext="a^2+b^2=c^2"><mi>a</mi></math></td><td></td><td>(1)</td></tr></table><p>Mira <a href="/otro">la fuente</a> y <a href="https://ejemplo.org/doc">el informe</a>.</p></article></body></html>`;
 
 const server = createServer((req, res) => {
   // El estilo lo pone un script, como en SmartBlock: así se comprueba cómo lo escribe cada navegador.
@@ -393,6 +393,8 @@ async function check({ name, dist, options }) {
     assert.equal(await tab.$('#content #extras'), null, 'el panel no forma parte del texto del artículo');
     assert.match(await tab.$eval('#tableList li', (el) => el.textContent), /^(Tabla|Table) 1: Población/);
     assert.equal(await tab.$$eval('#tableList button', (all) => all.length), 3, 'CSV, CSV con punto y coma y TSV');
+    assert.match(await tab.$eval('#equationList li', (el) => el.textContent), /\(1\)/, 'la ecuación maquetada como tabla se lista, con su número');
+    assert.equal(await tab.$$eval('#equationList button', (all) => all.length), 2, 'copiar LaTeX y Markdown');
     assert.deepEqual(await tab.$$eval('#linkList a', (all) => all.map((a) => a.href)), [`${origin}/otro`, 'https://ejemplo.org/doc'], 'enlaces relativos resueltos y sin repetir');
 
     // Página en español que se declara en inglés

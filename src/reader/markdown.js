@@ -38,7 +38,7 @@ const escapeStart = (text) => text
   .replace(/^(\d{1,9})([.)])(?=\s|$)/gm, '$1\\$2');
 
 /** En una sola línea y sin un $ suelto que cierre la fórmula. SilverBullet ejecutaría ${…}. */
-const formula = (tex) => `$${tex.replace(SPACE, ' ').trim().replace(/\\[^]|\$/g, (m) => (m === '$' ? '\\$' : m))}$`.replaceAll('${', '$\\relax{');
+export const formula = (tex) => `$${tex.replace(SPACE, ' ').trim().replace(/\\[^]|\$/g, (m) => (m === '$' ? '\\$' : m))}$`.replaceAll('${', '$\\relax{');
 
 export const target = (url) => url.trim().replace(/[\s()<>{}\\]/g, (c) => `%${c.charCodeAt(0).toString(16).padStart(2, '0').toUpperCase()}`);
 const isWeb = (url) => /^(?:https?|mailto):/i.test(url ?? '');

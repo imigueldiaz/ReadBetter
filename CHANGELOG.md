@@ -7,6 +7,7 @@ All notable changes to ReadBetter are documented here. The format follows [Keep 
 ### Added
 
 - Data tables get a list under the article, with buttons to copy each one as CSV, as CSV with semicolons (for spreadsheets set to Spanish) or as TSV. Merged cells repeat as empty cells, as in Markdown. Text starting with `=`, `@`, `+` or `-` followed by a letter gets an apostrophe, so a spreadsheet reads it as text and does not run it as a formula.
+- Equations under the article, each with its number, shown in a list that can copy them as LaTeX or as a Markdown formula. This includes the equations that arXiv's HTML lays out as tables, and display formulas from other sites.
 - A list of the article's links, with their host, under the article. It can be copied as a Markdown list. Notes inside the article and non-web links are left out.
 
 ### Changed

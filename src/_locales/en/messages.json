@@ -447,5 +447,17 @@
   },
   "copiedLinks": {
     "message": "Links copied"
+  },
+  "equationsTitle": {
+    "message": "Equations"
+  },
+  "copyLatex": {
+    "message": "Copy LaTeX"
+  },
+  "copyMath": {
+    "message": "Copy Markdown"
+  },
+  "copiedEquation": {
+    "message": "Equation copied"
   }
 }
