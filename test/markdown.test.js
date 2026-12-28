@@ -135,3 +135,9 @@ test('nombre de archivo', () => {
     ['ñ'.repeat(200), `${'ñ'.repeat(100)}.md`],
   ]) assert.equal(fileName(title), expected.normalize(), title);
 });
+
+test('los iconos de copia no entran en el Markdown', () => {
+  assert.equal(md('<div class="copy-tools"><button><svg></svg></button></div><p>Hola</p>'), 'Hola');
+  const eq = '<div class="equation"><span><math alttext="a"><mi>a</mi></math></span><span>(1)</span>';
+  assert.equal(md(`${eq}<div class="copy-tools"><button><svg></svg></button></div></div>`), md(`${eq}</div>`));
+});

@@ -191,6 +191,7 @@ function blocks(node) {
     run = [];
   };
   for (const child of node.childNodes) {
+    if (isElement(child) && child.classList.contains('copy-tools')) continue; // iconos de copia: no son texto
     if (isBlock(child)) {
       flush();
       out.push(...block(child));

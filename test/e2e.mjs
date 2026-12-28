@@ -392,9 +392,11 @@ async function check({ name, dist, options }) {
     assert.equal(await tab.$eval('#extras', (el) => el.hidden), false, 'hay una tabla y enlaces');
     assert.equal(await tab.$('#content #extras'), null, 'el panel no forma parte del texto del artículo');
     assert.match(await tab.$eval('#tableList li', (el) => el.textContent), /^(Tabla|Table) 1: Población/);
-    assert.equal(await tab.$$eval('#tableList button', (all) => all.length), 3, 'CSV, CSV con punto y coma y TSV');
+    assert.equal(await tab.$$eval('#tableList button', (all) => all.length), 0, 'el índice no tiene botones');
+    assert.equal(await tab.$$eval('#content .copy-tools', (all) => all.length), 2, 'un juego de iconos para la tabla y otro para la ecuación');
+    assert.equal(await tab.$$eval('#content .copy-tools button', (all) => all.length), 5, 'CSV, CSV con punto y coma, TSV, LaTeX y Markdown');
     assert.match(await tab.$eval('#equationList li', (el) => el.textContent), /\(1\)/, 'la ecuación maquetada como tabla se lista, con su número');
-    assert.equal(await tab.$$eval('#equationList button', (all) => all.length), 2, 'copiar LaTeX y Markdown');
+    assert.equal(await tab.$eval('#content .equation .copy-tools', (el) => el.parentElement.classList.contains('equation')), true, 'los iconos de la ecuación van dentro de su bloque');
     assert.deepEqual(await tab.$$eval('#linkList a', (all) => all.map((a) => a.href)), [`${origin}/otro`, 'https://ejemplo.org/doc'], 'enlaces relativos resueltos y sin repetir');
 
     // Página en español que se declara en inglés

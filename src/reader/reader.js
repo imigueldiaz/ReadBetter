@@ -126,47 +126,75 @@ function renderKeywords() {
   }));
 }
 
-// ── Tablas y enlaces ────────────────────────────────────────────────────
-// Se leen del texto ya corregido, tal como se ve, pero fuera de #article: no se corrigen ni cuentan como cambios.
+// Iconos de copia, sin texto: la etiqueta va en title y aria-label, y el signo, en CSS, así no cuenta como texto del artículo.
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const ICONS = {
+  grid: [['rect', { x: 3, y: 4, width: 18, height: 16, rx: 2 }], ['path', { d: 'M3 10h18M9 4v16' }]],
+  doc: [['rect', { x: 9, y: 9, width: 11, height: 11, rx: 2 }], ['path', { d: 'M5 15V5a2 2 0 0 1 2-2h10' }]],
+};
+
+function svgIcon(name) {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  for (const [tag, attrs] of ICONS[name]) {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, String(value));
+    svg.append(el);
+  }
+  return svg;
+}
+
+/** Una barra de iconos: [{ icon, glyph, label, onClick }]. */
+function copyTools(items) {
+  const bar = document.createElement('div');
+  bar.className = 'copy-tools';
+  bar.setAttribute('role', 'toolbar');
+  for (const { icon, glyph, label, onClick } of items) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    button.append(svgIcon(icon));
+    if (glyph) {
+      const mark = document.createElement('span');
+      mark.className = 'glyph';
+      mark.dataset.glyph = glyph;
+      button.append(mark);
+    }
+    button.addEventListener('click', onClick);
+    bar.append(button);
+  }
+  return bar;
+}
+
+const TABLE_COPIES = [['copyCsv', ',', ','], ['copyCsvSemicolon', ';', ';'], ['copyTsv', '\u21E5', '\t']];
+const EQUATION_COPIES = [['copyLatex', '{}', (tex) => formula(tex).slice(1, -1)], ['copyMath', '$', formula]];
+
+// ── Tablas, ecuaciones y enlaces ────────────────────────────────────────
+// El panel #extras queda fuera de #article, así que la corrección tipográfica no lo toca. Los iconos sí van dentro
+// del texto, y markdown.js los omite al exportar.
 
 let currentLinks = [];
 
 function renderExtras() {
   const content = $('content');
   const tables = [...content.querySelectorAll('table')].filter(isDataTable);
+  const equations = displayEquations(content);
   currentLinks = articleLinks(content, article.url);
-  const item = (text) => { const li = document.createElement('li'); li.textContent = text; return li; };
 
+  // El índice del panel: solo texto, sin botones. Se construye antes de añadir los iconos al texto.
+  const item = (text) => { const li = document.createElement('li'); li.textContent = text; return li; };
   $('tableList').replaceChildren(...tables.map((table, i) => {
     const caption = table.caption?.textContent.replace(/\s+/g, ' ').trim();
-    const li = item(`${t('tableWord')} ${i + 1}${caption ? `: ${caption}` : ''}`);
-    const { grid } = tableGrid(table, cellText);
-    for (const [key, separator] of [['copyCsv', ','], ['copyCsvSemicolon', ';'], ['copyTsv', '\t']]) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = t(key);
-      button.addEventListener('click', () => copyAndTell('copiedTable', delimited(grid, separator)));
-      li.append(' ', button);
-    }
-    return li;
+    return item(`${t('tableWord')} ${i + 1}${caption ? `: ${caption}` : ''}`);
   }));
-  const equations = displayEquations(content);
-  $('equationList').replaceChildren(...equations.map(({ node, tex }) => {
+  $('equationList').replaceChildren(...equations.map(({ node }) => {
     const li = document.createElement('li');
     // Copia sin ids, para no duplicarlos en la página.
     const copy = node.cloneNode(true);
     for (const el of [copy, ...copy.querySelectorAll('[id]')]) el.removeAttribute('id');
     li.append(copy);
-    if (tex) {
-      // El LaTeX sin los signos de $, y la fórmula como Markdown: ambos pasan por el mismo escape de ${…}.
-      for (const [key, value] of [['copyLatex', formula(tex).slice(1, -1)], ['copyMath', formula(tex)]]) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.textContent = t(key);
-        button.addEventListener('click', () => copyAndTell('copiedEquation', value));
-        li.append(' ', button);
-      }
-    }
     return li;
   }));
   $('linkList').replaceChildren(...currentLinks.map(({ text, url, host }) => {
@@ -181,11 +209,27 @@ function renderExtras() {
     return li;
   }));
 
+  // Los iconos junto a cada tabla y ecuación del texto. markdown.js los deja fuera de la exportación.
+  for (const table of tables) {
+    const { grid } = tableGrid(table, cellText);
+    table.before(copyTools(TABLE_COPIES.map(([label, glyph, separator]) => ({
+      icon: 'grid', glyph, label: t(label), onClick: () => copyAndTell('copiedTable', delimited(grid, separator)),
+    }))));
+  }
+  for (const { node, tex } of equations) {
+    if (!tex) continue;
+    const bar = copyTools(EQUATION_COPIES.map(([label, glyph, toText]) => ({
+      icon: 'doc', glyph, label: t(label), onClick: () => copyAndTell('copiedEquation', toText(tex)),
+    })));
+    if (node.matches('.equation')) node.append(bar);
+    else node.before(bar);
+  }
+
   $('tablesTitle').textContent = `${t('tablesTitle')} (${tables.length})`;
   $('equationsTitle').textContent = `${t('equationsTitle')} (${equations.length})`;
   $('linksTitle').textContent = `${t('linksTitle')} (${currentLinks.length})`;
-  $('equationsBox').hidden = !equations.length;
   $('tablesBox').hidden = !tables.length;
+  $('equationsBox').hidden = !equations.length;
   $('linksBox').hidden = !currentLinks.length;
   $('extras').hidden = !tables.length && !equations.length && !currentLinks.length;
 }

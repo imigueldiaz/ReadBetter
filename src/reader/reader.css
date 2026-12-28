@@ -82,6 +82,14 @@ textarea, #panel input[type=text] { font: inherit; width: 100%; padding: .4rem .
 #extras .equation { display: flex; flex-wrap: wrap; align-items: center; gap: .6em 1em; padding-block: .5em; }
 #extras math { font-size: 1.05em; }
 
+/* Iconos de copia junto a cada tabla y ecuación del texto (no forman parte del texto) */
+.copy-tools { display: flex; justify-content: flex-end; gap: .3rem; margin: 0 0 .4rem; }
+#content .equation > .copy-tools { position: absolute; inset-block-start: -1.5em; inset-inline-end: 0; margin: 0; }
+.copy-tools button { display: inline-flex; align-items: center; gap: .15em; padding: .2rem .35rem; color: var(--muted); background: transparent; border: 1px solid transparent; border-radius: 5px; }
+.copy-tools button:hover, .copy-tools button:focus-visible { color: var(--fg); border-color: var(--line); }
+.copy-tools svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.copy-tools .glyph::after { content: attr(data-glyph); font: 600 11px/1 system-ui, sans-serif; }
+
 /* Cita */
 #citation { max-width: var(--width); margin: 0 auto; padding: 0 1.2rem 5rem; font: 400 var(--size)/1.5 var(--font); }
 #citation > * { font-size: .8em; }
@@ -136,10 +144,10 @@ h4, h5, h6 { font-size: 1em; }
 #content :is(ul, ol) { padding-inline-start: 1.4em; }
 /* Fórmulas en línea aparte: centradas, con aire y, si no caben, con su propio desplazamiento. */
 #content math[display="block"] { margin-block: 1.6em; overflow-x: auto; overflow-y: hidden; padding-block: .2em; }
-#content .equation { display: grid; grid-template-columns: minmax(2.5em, 1fr) auto minmax(2.5em, 1fr); align-items: center; margin-block: 1.6em; overflow-x: auto; text-indent: 0; }
+#content .equation { position: relative; display: grid; grid-template-columns: minmax(2.5em, 1fr) auto minmax(2.5em, 1fr); align-items: center; margin-block: 1.6em; text-indent: 0; }
 #content .equation + .equation { margin-top: -.8em; }
-.equation > :first-child { grid-column: 2; display: flex; justify-content: center; align-items: center; gap: .3em; padding-block: .2em; }
-.equation > :last-child { grid-column: 3; justify-self: end; }
+.equation > span:first-of-type { grid-column: 2; display: flex; justify-content: center; align-items: center; gap: .3em; padding-block: .2em; }
+.equation > span:last-of-type { grid-column: 3; justify-self: end; }
 #content .equation math { margin: 0; overflow: visible; }
 #content li { margin: .3em 0; }
 #content :is(img, video) { max-width: 100%; height: auto; }
@@ -164,7 +172,7 @@ sup, sub { line-height: 0; }
   .justified :is(p, li, dd) { text-align: start; }
 }
 @media print {
-  .bar, #panel, #exportMenu, #fragment, #toast, #langNotice, .cite-tools, #citation .hint, #readabilityInfo, #readabilityTip, #extras { display: none; }
+  .bar, #panel, #exportMenu, #fragment, #toast, #langNotice, .cite-tools, #citation .hint, #readabilityInfo, #readabilityTip, #extras, .copy-tools { display: none; }
   #article { max-width: none; padding: 0; }
   /* Ni una línea suelta al final de una página ni al principio de la siguiente. */
   #content p { orphans: 2; widows: 2; }
