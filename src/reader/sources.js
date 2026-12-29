@@ -1,7 +1,7 @@
 // Fuentes que cita el artículo: enlaces y DOI agrupados por dominio y exportables a BibTeX o RIS, y el índice
 // de Price de su bibliografía. Módulo puro: solo lee el DOM ya saneado, no hace ninguna petición.
 import { articleLinks } from './links.js';
-import { doiUrl, isoDate, localDate, tex } from './citation.js';
+import { braces, doiUrl, isoDate, localDate, tex } from './citation.js';
 
 // Título del apartado, con o sin numeración. «Fuentes» queda fuera: suele ser otra cosa.
 const HEADING = /^(?:(?:\d+|[ivxlc]+)[.)]?\s+)?(?:references(?: and notes)?|bibliography|works cited|literature(?: cited)?|referencias(?: bibliográficas)?|bibliografía|obras citadas|références(?: bibliographiques)?|bibliographie|literatur(?:verzeichnis)?|bibliografia|riferimenti(?: bibliografici)?|referências(?: bibliográficas)?|referències)\s*:?$/i;
@@ -143,7 +143,6 @@ export function groupByHost(sources) {
 // `savedAt` es cuando se consultó el artículo; con él se fecha la consulta de sus fuentes.
 export function toBibtex(sources, savedAt) {
   const urldate = isoDate(localDate(savedAt));
-  const braces = (s) => s.replace(/\{/g, '%7B').replace(/\}/g, '%7D');
   return sources.map(({ url, host, text, doi, ref, year }, i) => {
     const fields = {
       title: `{${tex(clean(text))}}`,

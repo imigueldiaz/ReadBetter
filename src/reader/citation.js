@@ -127,6 +127,8 @@ const joinAll = (names, and) => (names.length < 3 ? names.join(and) : `${names.s
 export const doiUrl = (doi) => `https://doi.org/${encodeURI(doi).replaceAll('#', '%23').replaceAll('?', '%3F')}`;
 export const tex = (s) => s.replace(/[\\{}]/g, '').replace(/[&%$#_]/g, '\\$&')
   .replaceAll('^', '\\textasciicircum{}').replaceAll('~', '\\textasciitilde{}');
+// Una llave suelta en una dirección descuadraría el .bib.
+export const braces = (s) => s.replace(/\{/g, '%7B').replace(/\}/g, '%7D');
 const pageRange = ({ firstPage, lastPage }, dash = '–') => (firstPage && lastPage && lastPage !== firstPage ? `${firstPage}${dash}${lastPage}` : firstPage);
 const volumeNumber = ({ volume, issue }, l) => [volume && `vol. ${volume}`, issue && `${l.number} ${issue}`].filter(Boolean);
 const pageLocator = (a) => (a.firstPage ? [`${pageRange(a) === a.firstPage ? 'p.' : 'pp.'} ${pageRange(a)}`] : []);
@@ -209,7 +211,7 @@ const styles = {
       } : { organization: site && tex(site) }),
       date: date && isoDate(date),
       doi: a.doi?.replace(/[\\{}]/g, ''), // sin más escapes: biblatex lo trata como una dirección
-      url,
+      url: braces(url),
       urldate: isoDate(accessed),
     };
     const body = Object.entries(fields).filter(([, v]) => v).map(([k, v]) => `  ${k} = {${v}}`).join(',\n');

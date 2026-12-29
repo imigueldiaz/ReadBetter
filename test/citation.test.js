@@ -83,6 +83,7 @@ test('BibTeX', () => {
   urldate = {2026-12-25}
 }`);
   assert.ok(text('bibtex', 'es', { title: '10^6 ~ {C} a_b' }).includes('title = {{10\\textasciicircum{}6 \\textasciitilde{} C a\\_b}}'));
+  assert.ok(text('bibtex', 'es', { url: 'https://a.es/?q={y' }).includes('url = {https://a.es/?q=%7By}'));
 });
 test('fechas y direcciones', () => {
   assert.deepEqual(parseDate('2026-12-24T23:30:00Z'), { y: '2026', m: 12, d: 24 });
