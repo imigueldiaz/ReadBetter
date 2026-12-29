@@ -4,6 +4,8 @@ All notable changes to ReadBetter are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.20.1] - 2026-12-29
+
 ### Fixed
 
 - BibTeX citation: a brace in the article’s address no longer breaks the entry.
