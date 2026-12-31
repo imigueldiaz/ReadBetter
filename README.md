@@ -15,7 +15,7 @@ Para Chrome, Firefox (también en Android) y LibreWolf.
 </div>
 
 > [!NOTE]
-> **Ya está publicada en la [Chrome Web Store](https://chromewebstore.google.com/detail/readbetter/hahahpdcgpejnjmcanonecfiplcdiclm)**, por ahora en la versión 0.15.0. Los cambios posteriores se irán subiendo poco a poco.
+> **Ya está publicada en la [Chrome Web Store](https://chromewebstore.google.com/detail/readbetter/hahahpdcgpejnjmcanonecfiplcdiclm)**, por ahora en la versión 0.20.1. Los cambios posteriores se irán subiendo poco a poco.
 >
 > **En Firefox**, el `.xpi` de cada [versión publicada](https://github.com/imigueldiaz/ReadBetter/releases) va firmado por Mozilla.
 
