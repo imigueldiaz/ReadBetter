@@ -24,9 +24,13 @@ export const DEFAULTS = Object.freeze({
   autoTags: false, // muestra las palabras clave del artículo y las añade a las etiquetas
   css: '', // hoja de estilos del usuario
   rules: '', // sus reglas por sitio, en JSON ya validado (user-rules.js)
+  customBase: '', // tema del que partieron los colores a medida
   customBg: '#fdf6e3',
   customFg: '#2b2b2b',
   customLink: '#1a5fb4',
+  customUnderline: true,
+  customLinkFill: false,
+  customLinkBg: '#dbe9fa',
 });
 
 export async function loadSettings() {

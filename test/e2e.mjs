@@ -296,6 +296,13 @@ async function check({ name, dist, options }) {
     assert.match(await tab.$eval('#content', (el) => el.textContent), /“buenas tardes”/);
     await set('theme', 'ember');
     await tab.click('[popovertarget=panel]');
+    const unfolded = () => tab.$$eval('#panel #appearance, #panel #themes details', (list) => list.map((el) => el.open));
+    assert.deepEqual(await unfolded(), [false, false, false], '«Aspecto» y sus grupos empiezan plegados');
+    await shot('panel-plegado');
+    await tab.click('#appearance > summary');
+    await tab.click('#themes details:nth-of-type(1) > summary');
+    await tab.click('#themes details:nth-of-type(2) > summary');
+    assert.deepEqual(await unfolded(), [true, true, true]);
     await shot('panel');
     assert.doesNotMatch(await tab.$eval('#panel', (el) => el.innerText), /theme_/, 'todos los temas tienen nombre');
     const overflow = await tab.evaluate(() => {
@@ -308,6 +315,24 @@ async function check({ name, dist, options }) {
       return extra;
     });
     assert.equal(overflow, 0, 'un nombre largo no ensancha el panel');
+    const linkStyle = () => tab.$eval('#content a:not(:has(img, video))', (el) => {
+      const { textDecorationLine, backgroundColor } = getComputedStyle(el);
+      return [textDecorationLine, backgroundColor];
+    });
+    await set('theme', 'custom');
+    const customColors = () => tab.$$eval('#custom [type=color]', (inputs) => inputs.slice(0, 3).map((el) => el.value));
+    assert.deepEqual(await customColors(), ['#282320', '#e6d8c3', '#e8a765'], 'a medida parte del tema activo');
+    await set('customLinkBg', '#ffcc00');
+    await tab.click('[name=customUnderline]');
+    await tab.click('[name=customLinkFill]');
+    assert.deepEqual(await linkStyle(), ['none', 'rgb(255, 204, 0)'], 'a medida: sin subrayado y con fondo');
+    await shot('panel-a-medida');
+    await set('theme', 'ember');
+    assert.deepEqual(await linkStyle(), ['underline', 'rgba(0, 0, 0, 0)'], 'los demás temas no cambian');
+    await tab.click('[name=theme][value=custom] + span');
+    await tab.click('[name=customUnderline]');
+    await tab.click('[name=customLinkFill]');
+    await set('theme', 'ember');
     // Un cambio hecho en otro lector se aplica en este
     const elsewhere = (patch) => tab.evaluate(async (values) => {
       document.hasFocus = () => false;
@@ -538,6 +563,11 @@ async function check({ name, dist, options }) {
     await tab.click('[popovertarget=panel]');
     assert.deepEqual(await outside(), [], 'panel');
     await shot('movil-panel');
+    await tab.click('#appearance > summary');
+    await tab.click('#themes details:nth-of-type(1) > summary');
+    await tab.click('#themes details:nth-of-type(2) > summary');
+    assert.deepEqual(await outside(), [], 'panel desplegado');
+    await shot('movil-panel-temas');
     await tab.click('#openAdvanced');
     assert.deepEqual(await outside(), [], 'avanzado');
     await shot('movil-avanzado');

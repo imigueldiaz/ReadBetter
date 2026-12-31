@@ -34,7 +34,7 @@ Para Chrome, Firefox (también en Android) y LibreWolf.
 
 ## Características
 
-- **Temas:** catorce, con cinco claros de fondo mate, más el automático y uno con tus colores.
+- **Temas:** treinta y cuatro, con cinco claros de fondo mate, los de GitHub y otros inspirados en editores de código, más el automático y uno con tus colores.
 - **Fuentes incluidas:** Literata, Source Serif 4, EB Garamond, Inter, Atkinson Hyperlegible Next y OpenDyslexic.
 - **Composición:** tamaño, ancho de línea, interlineado, sangría, espacio entre párrafos y alineación. El ancho, el interlineado y el espacio pueden tener valores por defecto distintos en cada idioma.
 - **Idioma:** el que indica la página; si falta, tu idioma de reserva o el del navegador. Se puede cambiar a mano en cada artículo.

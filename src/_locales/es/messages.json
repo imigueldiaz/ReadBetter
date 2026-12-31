@@ -23,6 +23,21 @@
   "appearance": {
     "message": "Aspecto"
   },
+  "underlineLinks": {
+    "message": "Subrayar enlaces"
+  },
+  "linkFill": {
+    "message": "Fondo en los enlaces"
+  },
+  "linkFillColor": {
+    "message": "Color de fondo de los enlaces"
+  },
+  "lightThemes": {
+    "message": "Temas claros"
+  },
+  "darkThemes": {
+    "message": "Temas oscuros"
+  },
   "theme": {
     "message": "Tema"
   },
@@ -194,6 +209,66 @@
   },
   "theme_night": {
     "message": "Noche"
+  },
+  "theme_githubLight": {
+    "message": "GitHub claro"
+  },
+  "theme_githubLightColorblind": {
+    "message": "GitHub claro protanopía y deuteranopía"
+  },
+  "theme_githubLightTritanopia": {
+    "message": "GitHub claro tritanopía"
+  },
+  "theme_githubLightContrast": {
+    "message": "GitHub claro contraste"
+  },
+  "theme_githubDark": {
+    "message": "GitHub oscuro"
+  },
+  "theme_githubDarkColorblind": {
+    "message": "GitHub oscuro protanopía y deuteranopía"
+  },
+  "theme_githubDarkTritanopia": {
+    "message": "GitHub oscuro tritanopía"
+  },
+  "theme_githubDimmed": {
+    "message": "GitHub atenuado"
+  },
+  "theme_githubDarkContrast": {
+    "message": "GitHub oscuro contraste"
+  },
+  "theme_oneLight": {
+    "message": "One Light"
+  },
+  "theme_gruvboxLight": {
+    "message": "Gruvbox claro"
+  },
+  "theme_latte": {
+    "message": "Catppuccin Latte"
+  },
+  "theme_darcula": {
+    "message": "Darcula"
+  },
+  "theme_dracula": {
+    "message": "Dracula"
+  },
+  "theme_monokai": {
+    "message": "Monokai"
+  },
+  "theme_oneDark": {
+    "message": "One Dark"
+  },
+  "theme_gruvboxDark": {
+    "message": "Gruvbox oscuro"
+  },
+  "theme_tokyoNight": {
+    "message": "Tokyo Night"
+  },
+  "theme_mocha": {
+    "message": "Catppuccin Mocha"
+  },
+  "theme_solarizedDark": {
+    "message": "Solarized oscuro"
   },
   "theme_custom": {
     "message": "A medida"

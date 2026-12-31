@@ -4,6 +4,21 @@ All notable changes to ReadBetter are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added
+
+- 20 new themes: GitHub (light, dark, dimmed, both high-contrast ones and the colour-blind ones, which use the same reading colours as light and dark) and themes inspired by One Light and One Dark, Gruvbox, Catppuccin, Darcula, Dracula, Monokai, Tokyo Night and Solarized Dark. All keep WCAG AA text contrast.
+- Custom theme: links can be left without underline, and be given a background colour.
+
+### Changed
+
+- Settings panel: the appearance section is collapsed by default, and themes are split into two collapsible groups, light and dark, each in alphabetical order.
+- Custom theme: it starts from the colours of the theme in use instead of a fixed light palette. Your own colours are kept if you switch away and come back from that same theme.
+
+### Fixed
+
+- An ISSN written after its label (“ISSN 2045-2322”) is no longer turned into a year range with an en dash.
+- Citations with many authors: APA lists the first 19 and the last one when there are more than 20, and Chicago lists the first three and “et al.” when there are more than six.
+
 ## [0.20.1] - 2026-12-29
 
 ### Fixed

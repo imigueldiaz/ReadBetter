@@ -30,20 +30,39 @@
   </div>
 
   <form id="panel" popover autocomplete="off">
-    <fieldset>
-      <legend data-i18n="appearance"></legend>
-      <div class="swatches" id="themes" role="radiogroup" data-i18n-label="theme"></div>
-      <div class="custom" id="custom" hidden>
-        <label><input type="color" name="customBg"><span data-i18n="background"></span></label>
-        <label><input type="color" name="customFg"><span data-i18n="text"></span></label>
-        <label><input type="color" name="customLink"><span data-i18n="links"></span></label>
+    <details id="appearance">
+      <summary data-i18n="appearance"></summary>
+      <div class="stack">
+        <div class="stack" id="themes" role="radiogroup" data-i18n-label="theme">
+          <div class="swatches" id="otherThemes"></div>
+          <div class="stack" id="custom" hidden>
+            <div class="custom">
+              <label><input type="color" name="customBg"><span data-i18n="background"></span></label>
+              <label><input type="color" name="customFg"><span data-i18n="text"></span></label>
+              <label><input type="color" name="customLink"><span data-i18n="links"></span></label>
+            </div>
+            <label class="check"><input type="checkbox" name="customUnderline"><span data-i18n="underlineLinks"></span></label>
+            <div class="custom">
+              <label class="check"><input type="checkbox" name="customLinkFill"><span data-i18n="linkFill"></span></label>
+              <input type="color" name="customLinkBg" data-i18n-label="linkFillColor">
+            </div>
+          </div>
+          <details>
+            <summary data-i18n="lightThemes"></summary>
+            <div class="swatches" id="lightThemes"></div>
+          </details>
+          <details>
+            <summary data-i18n="darkThemes"></summary>
+            <div class="swatches" id="darkThemes"></div>
+          </details>
+        </div>
+        <label class="row"><span data-i18n="font"></span><select name="font"></select></label>
+        <label class="row"><span data-i18n="size"></span><input type="range" name="size" min="14" max="34" step="1"></label>
+        <label class="row"><span data-i18n="width"></span><input type="range" name="width" min="40" max="100" step="2"></label>
+        <label class="row"><span data-i18n="leading"></span><input type="range" name="leading" min="1.2" max="2.2" step="0.05"></label>
+        <label class="check"><input type="checkbox" id="langDefault"><span id="langDefaultLabel"></span></label>
       </div>
-      <label class="row"><span data-i18n="font"></span><select name="font"></select></label>
-      <label class="row"><span data-i18n="size"></span><input type="range" name="size" min="14" max="34" step="1"></label>
-      <label class="row"><span data-i18n="width"></span><input type="range" name="width" min="40" max="100" step="2"></label>
-      <label class="row"><span data-i18n="leading"></span><input type="range" name="leading" min="1.2" max="2.2" step="0.05"></label>
-      <label class="check"><input type="checkbox" id="langDefault"><span id="langDefaultLabel"></span></label>
-    </fieldset>
+    </details>
 
     <fieldset>
       <legend data-i18n="typography"></legend>

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { THEMES, luminance } from '../src/reader/themes.js';
+import { THEMES, luminance, customStart } from '../src/reader/themes.js';
 
 const contrast = (a, b) => {
   const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
@@ -23,4 +23,14 @@ for (const [name, theme] of Object.entries(THEMES)) {
 test('las traducciones tienen las mismas claves', () => {
   const keys = (l) => Object.keys(JSON.parse(readFileSync(new URL(`../src/_locales/${l}/messages.json`, import.meta.url)))).sort();
   assert.deepEqual(keys('es'), keys('en'));
+});
+
+test('a medida parte del tema activo y conserva los retoques del mismo tema', () => {
+  const colors = (id) => ({ customBase: id, customBg: THEMES[id].bg, customFg: THEMES[id].fg, customLink: THEMES[id].link });
+  assert.deepEqual(customStart({ theme: 'ember', customBase: '' }, false), colors('ember'));
+  assert.deepEqual(customStart({ theme: 'auto', customBase: '' }, true), colors('slate'));
+  assert.deepEqual(customStart({ theme: 'auto', customBase: '' }, false), colors('paper'));
+  assert.deepEqual(customStart({ theme: 'nord', customBase: 'ember' }, false), colors('nord'));
+  assert.deepEqual(customStart({ theme: 'ember', customBase: 'ember' }, false), {}, 'los retoques se quedan');
+  assert.deepEqual(customStart({ theme: 'custom', customBase: '' }, false), {}, 'ya estaba a medida');
 });

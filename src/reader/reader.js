@@ -1,5 +1,5 @@
 import { DEFAULTS, loadSettings, saveSettings, loadArticle, updateArticle, loadSites, saveSiteLang } from './store.js';
-import { THEMES, FONTS, themeColors } from './themes.js';
+import { THEMES, FONTS, themeColors, customStart } from './themes.js';
 import { parseRules } from './user-rules.js';
 import '../extract/site-rules.js'; // deja globalThis.siteRules, para enseñarlas
 import { safeFragment } from './content.js';
@@ -77,6 +77,8 @@ function applyStyle() {
   const colors = themeColors(settings, darkQuery.matches);
   root.style.colorScheme = colors.scheme;
   for (const name of ['bg', 'fg', 'muted', 'link', 'line']) root.style.setProperty(`--${name}`, colors[name]);
+  root.style.setProperty('--link-bg', colors.linkBg ?? 'transparent');
+  root.style.setProperty('--link-line', colors.underline === false ? 'none' : 'underline');
   root.style.setProperty('--font', (FONTS[settings.font] ?? FONTS.literata).stack);
   root.style.setProperty('--size', `${settings.size}px`);
   root.style.setProperty('--width', `${width}ch`);
@@ -548,14 +550,16 @@ function translate() {
 }
 
 function buildPanel() {
-  for (const id of ['auto', ...Object.keys(THEMES), 'custom']) {
+  // Cada tema en su grupo, claros u oscuros, por orden alfabético.
+  const themes = Object.keys(THEMES).sort((a, b) => t(`theme_${a}`).localeCompare(t(`theme_${b}`), uiLang));
+  for (const id of ['auto', 'custom', ...themes]) {
     const label = document.createElement('label');
     const input = Object.assign(document.createElement('input'), { type: 'radio', name: 'theme', value: id });
     const name = document.createElement('span');
     name.textContent = t(`theme_${id}`);
     if (THEMES[id]) Object.assign(label.style, { background: THEMES[id].bg, color: THEMES[id].fg });
     label.append(input, name);
-    $('themes').append(label);
+    $(`${THEMES[id]?.scheme ?? 'other'}Themes`).append(label);
   }
   for (const [id, font] of Object.entries(FONTS)) {
     panel.elements.font.add(new Option(font.label ?? t(`font_${id}`), id));
@@ -608,7 +612,10 @@ function onInput({ target }) {
   if (!(target.name in DEFAULTS)) return;
   if (target.name === 'rules' && !checkRules(target.value)) return;
   const value = target.type === 'checkbox' ? target.checked : target.type === 'range' ? Number(target.value) : target.value;
+  const fromTheme = target.name === 'theme' && value === 'custom' ? customStart(settings, darkQuery.matches) : {};
+  settings = { ...settings, ...fromTheme };
   change(target.name, value);
+  if (fromTheme.customBase) fillPanel(); // los selectores de color enseñan los del tema de partida
   if (target.name === 'paragraph') change('gap', null); // cada tipo de párrafo tiene su espacio habitual
   if (TEXT_SETTINGS.has(target.name)) renderText();
   if (target.name === 'autoTags') renderKeywords();
