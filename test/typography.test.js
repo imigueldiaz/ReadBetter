@@ -145,6 +145,8 @@ test('typeset informa de los tramos cambiados', () => {
 cases('en', [
   ['From 1990-1995', 'From 1990–1995'],
   ['Call 1900-1234', 'Call 1900-1234'],
+  ['ISSN 2045-2322', 'ISSN 2045-2322'],
+  ['ISSN: 0028-0836 (print), 1476-4687', 'ISSN: 0028-0836 (print), 1476-4687'],
 ]);
 
 // Sustantivo y numeral: un espacio no separable, sin tocar las palabras que solo se parecen.

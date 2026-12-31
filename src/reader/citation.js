@@ -139,7 +139,10 @@ const pageLocator = (a) => (a.firstPage ? [`${pageRange(a) === a.firstPage ? 'p.
 const styles = {
   apa({ authors, title, site, date, url, a }, l) {
     const names = authors.map((a) => (a.given ? `${a.family}, ${initials(a.given)}` : a.family));
-    const who = joinAll(names, l === L10N.es ? ' y ' : ', & ');
+    // APA 7: con más de veinte, los diecinueve primeros y el último.
+    const who = names.length > 20
+      ? `${names.slice(0, 19).join(', ')}, . . . ${names.at(-1)}`
+      : joinAll(names, l === L10N.es ? ' y ' : ', & ');
     const when = date ? [date.y, l.apaDate(date, l.months[date.m - 1])].filter(Boolean).join(', ') : l.noDate;
     const link = a.doi ? doiUrl(a.doi) : url;
     if (a.journal) {
@@ -170,7 +173,10 @@ const styles = {
 
   chicago({ authors, title, site, date, accessed, url, a }, l) {
     const names = authors.map((n, i) => (i ? natural(n) : inverted(n)));
-    const who = joinAll(names, names.length === 2 && authors[0].given && l === L10N.es ? ', y ' : l.and);
+    // Chicago 18.ª: con más de seis, los tres primeros.
+    const who = names.length > 6
+      ? `${names.slice(0, 3).join(', ')}, ${l.etal}`
+      : joinAll(names, names.length === 2 && authors[0].given && l === L10N.es ? ', y ' : l.and);
     const long = (d) => l.longDate(d, l.months[d.m - 1]);
     const when = date ? long(date) : `${l.accessed}${long(accessed)}`;
     const head = [who && `${who}${stop(who)} `, ...quoted(title, l)];

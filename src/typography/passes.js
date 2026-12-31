@@ -202,6 +202,8 @@ export function dashes(text, profile, { dialogue = false } = {}) {
   if (profile.ranges) {
     for (const m of text.matchAll(YEAR_RANGE)) {
       // Si no crece no es un intervalo de años, sino un teléfono o una referencia.
+      // Cerca de «ISSN» es un identificador, también el segundo de «ISSN 0028-0836, 1476-4687».
+      if (/ISSN[^.]{0,40}$/.test(text.slice(0, m.index))) continue;
       if (Number(m[2]) > Number(m[1])) edits.push({ start: m.index + 4, end: m.index + 5, text: '–' });
     }
   }

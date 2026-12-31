@@ -70,6 +70,13 @@ test('Chicago', () => {
   assert.equal(text('chicago', 'en'), `García Márquez, Gabriel, and José Luis Pérez. “La soledad de América Latina.” El País. December 24, 2026. ${URL_}.`);
   assert.equal(text('chicago', 'es', { published: null, authors: '' }), `«La soledad de América Latina». El País. Consultado el 25 de diciembre de 2026. ${URL_}.`);
 });
+test('muchos autores: APA y Chicago recortan la lista', () => {
+  const many = (n) => ({ authors: Array.from({ length: n }, (_, i) => `A${i + 1}, B`).join('; ') });
+  assert.ok(text('apa', 'en', many(20)).includes('A19, B., & A20, B.'));
+  assert.ok(text('apa', 'en', many(25)).includes('A19, B., . . . A25, B. (2026'));
+  assert.ok(text('chicago', 'en', many(6)).includes('B A5, and B A6.'));
+  assert.ok(text('chicago', 'en', many(7)).startsWith('A1, B, B A2, B A3, et al. “'));
+});
 test('ISO 690', () => {
   assert.equal(text('iso690', 'es'), `GARCÍA MÁRQUEZ, Gabriel y PÉREZ, José Luis. La soledad de América Latina. El País [en línea]. 24 diciembre 2026 [consulta: 25 diciembre 2026]. Disponible en: ${URL_}`);
 });
