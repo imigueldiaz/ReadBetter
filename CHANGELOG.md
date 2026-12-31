@@ -4,6 +4,8 @@ All notable changes to ReadBetter are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-31
+
 ### Added
 
 - 20 new themes: GitHub (light, dark, dimmed, both high-contrast ones and the colour-blind ones, which use the same reading colours as light and dark) and themes inspired by One Light and One Dark, Gruvbox, Catppuccin, Darcula, Dracula, Monokai, Tokyo Night and Solarized Dark. All keep WCAG AA text contrast.
